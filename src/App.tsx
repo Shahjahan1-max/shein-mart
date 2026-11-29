@@ -7668,7 +7668,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     onError: (e, args) => setNoticeResult({ key: args.key, ok: false, text: String(e) }),
   });
   const saveDesign = useMutation({
-    mutationFn: () => api.updateStoreDesign({ adminId: user!.id, colorScheme: (schemeDraft ?? settings?.colorScheme ?? "navy") as "navy" | "emerald" | "royal" | "charcoal" | "teal" | "crimson" | "sunset" | "rose", layoutDesign: (layoutDraft ?? settings?.layoutDesign ?? "classic") as "classic" | "menu" | "topsearch" | "minimal" | "wide", headerBrandMode: (brandModeDraft ?? settings?.headerBrandMode ?? "both") as "both" | "logo" | "text" }),
+    mutationFn: () => api.updateStoreDesign({ adminId: user!.id, colorScheme: (schemeDraft ?? settings?.colorScheme ?? "navy") as "navy" | "emerald" | "royal" | "charcoal" | "teal" | "crimson" | "sunset" | "rose" | "midnight", layoutDesign: (layoutDraft ?? settings?.layoutDesign ?? "classic") as "classic" | "menu" | "topsearch" | "minimal" | "wide", headerBrandMode: (brandModeDraft ?? settings?.headerBrandMode ?? "both") as "both" | "logo" | "text" }),
     onSuccess: (r) => {
       if (!r.ok) { setDesignErr(r.error ?? "Failed."); setDesignOk(null); return; }
       setDesignErr(null);
@@ -8471,6 +8471,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
       { id: "crimson", label: "theme.scheme.crimson", pal: { accent: "#b91c1c", strong: "#991b1b", soft: "#fee2e2", gold: "#d97706", bg: "#fdf6f6" } },
       { id: "sunset", label: "theme.scheme.sunset", pal: { accent: "#c2410c", strong: "#9a3412", soft: "#ffedd5", gold: "#b45309", bg: "#fdf8f4" } },
       { id: "rose", label: "theme.scheme.rose", pal: { accent: "#be185d", strong: "#9d174d", soft: "#fce7f3", gold: "#d97706", bg: "#fdf5f8" } },
+      { id: "midnight", label: "theme.scheme.midnight", pal: { accent: "#1E9BF0", strong: "#0E4A7C", soft: "#D6E9F8", gold: "#F08C3C", bg: "#0A1424" } },
     ];
     const layouts: Array<{ id: string; label: StrKey; desc: StrKey }> = [
       { id: "classic", label: "theme.layout.classic", desc: "theme.layout.classicD" },

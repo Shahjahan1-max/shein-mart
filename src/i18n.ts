@@ -1477,6 +1477,7 @@ export const STR = {
   "theme.scheme.crimson": { en: "Crimson Red", hi: "गहरा लाल" , ar: "أحمر قرمزي"},
   "theme.scheme.sunset": { en: "Sunset Orange", hi: "सूर्यास्त नारंगी" , ar: "برتقالي الغروب"},
   "theme.scheme.rose": { en: "Rose Pink", hi: "गुलाबी" , ar: "وردي"},
+  "theme.scheme.midnight": { en: "Midnight Blue", hi: "मिडनाइट ब्लू" , ar: "أزرق منتصف الليل"},
   "theme.layoutTitle": { en: "Store Layout Design", hi: "स्टोर लेआउट डिज़ाइन" , ar: "تصميم تخطيط المتجر"},
   "theme.layoutSub": { en: "Pick how the store is arranged. The design changes for every visitor immediately.", hi: "चुनें कि स्टोर कैसा दिखेगा। डिज़ाइन हर आगंतुक के लिए तुरंत बदल जाएगा।" , ar: "اختر كيفية ترتيب المتجر. يتغير التصميم لكل زائر فورًا."},
   "theme.layout.classic": { en: "Design 1 — Classic", hi: "डिज़ाइन 1 — क्लासिक" , ar: "تصميم 1 — كلاسيكي"},
