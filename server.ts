@@ -206,6 +206,12 @@ ALTER TABLE settings ADD COLUMN IF NOT EXISTS plan_growth_price_usd INTEGER NOT 
 ALTER TABLE settings ADD COLUMN IF NOT EXISTS plan_business_price_usd INTEGER NOT NULL DEFAULT 500;
 ALTER TABLE settings ADD COLUMN IF NOT EXISTS plan_growth_enabled INTEGER NOT NULL DEFAULT 1;
 ALTER TABLE settings ADD COLUMN IF NOT EXISTS plan_business_enabled INTEGER NOT NULL DEFAULT 1;
+-- Business identity (2026-11-28): legal business/owner name, business
+-- address and registration/NTN number (Admin → Settings → Business
+-- Details). All start empty — nothing invented is ever shown publicly.
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS business_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS business_address TEXT NOT NULL DEFAULT '';
+ALTER TABLE settings ADD COLUMN IF NOT EXISTS business_reg_no TEXT NOT NULL DEFAULT '';
 CREATE TABLE IF NOT EXISTS store_reviews (
   id SERIAL PRIMARY KEY, text TEXT NOT NULL DEFAULT '',
   visible INTEGER NOT NULL DEFAULT 1,
