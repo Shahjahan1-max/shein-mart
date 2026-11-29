@@ -2998,7 +2998,7 @@ export const Actions = {
     auth: { arg: "adminId", role: "admin" },
     request: z.object({
       adminId: z.number(),
-      colorScheme: z.enum(["navy", "emerald", "royal", "charcoal", "teal", "crimson", "sunset", "rose"]),
+      colorScheme: z.enum(["navy", "emerald", "royal", "charcoal", "teal", "crimson", "sunset", "rose", "midnight"]),
       layoutDesign: z.enum(["classic", "menu", "topsearch", "minimal", "wide"]),
       headerBrandMode: z.enum(["both", "logo", "text"]),
     }),
