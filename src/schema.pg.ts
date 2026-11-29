@@ -397,6 +397,13 @@ export const settings = pgTable("settings", {
   // ever shown publicly; the Admin fills them when real details exist.
   supportPhone: text("support_phone").notNull().default(""),
   operatingMarkets: text("operating_markets").notNull().default(""),
+  // Business identity (Admin → Settings → Business Details): the legal
+  // business/owner name, business address and registration/NTN number.
+  // All start empty — shown on About / Terms / Privacy / footer only
+  // when the Admin fills them in with real details.
+  businessName: text("business_name").notNull().default(""),
+  businessAddress: text("business_address").notNull().default(""),
+  businessRegNo: text("business_reg_no").notNull().default(""),
   defaultProfitPercent: integer("default_profit_percent").notNull().default(20),
   colorScheme: text("color_scheme").notNull().default("navy"),
   layoutDesign: text("layout_design").notNull().default("classic"),
@@ -620,6 +627,12 @@ export const productReviews = pgTable(
     buyerId: integer("buyer_id")
       .notNull()
       .references(() => users.id),
+    // Buyer-name snapshot (2026-11-25): the buyer's name at review
+    // time. Reviews are NEVER deleted with the account, so the public
+    // lists read the name from here first — after an account deletion
+    // the review keeps its original displayed name instead of showing
+    // the deleted-placeholder user's name.
+    buyerName: text("buyer_name"),
     orderId: integer("order_id")
       .notNull()
       .references(() => orders.id),
