@@ -1336,8 +1336,27 @@ function ShopView({
   }
 
   const [detailProduct, setDetailProduct] = useState<Product | null>(null);
+  // Scroll restore (2026-11-29): the shop grid unmounts while a product
+  // detail is open, so the grid's scroll position is saved when a product
+  // opens and restored when the visitor comes back -- otherwise back
+  // always lands at the top of the home page.
+  const savedShopScrollRef = useRef<number | null>(null);
+  const skipShopRestoreRef = useRef(false);
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (detailProduct) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    const saved = savedShopScrollRef.current;
+    savedShopScrollRef.current = null;
+    if (skipShopRestoreRef.current) {
+      skipShopRestoreRef.current = false;
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (saved !== null) {
+      requestAnimationFrame(() => window.scrollTo(0, saved));
+    }
   }, [detailProduct]);
   // Mobile back button: opening a product pushes a history entry, so
   // the phone's back button walks back through opened products to the
@@ -1345,6 +1364,9 @@ function ShopView({
   // in-page view — without an entry the URL never changes and back
   // exits the app entirely).
   function openDetail(p: Product) {
+    // Save the grid position only when coming from the grid (not when
+    // hopping between related products inside a detail).
+    if (!detailProduct) savedShopScrollRef.current = window.scrollY;
     try { window.history.pushState({ productDetail: p.id }, ""); } catch { /* history unavailable */ }
     setDetailProduct(p);
   }
@@ -1451,6 +1473,8 @@ function ShopView({
         onOpenProduct={openDetail}
         onMoreInCategory={() => {
           setCategory(detailProduct.category);
+          // New filtered grid -- start at the top, don't restore the old spot.
+          skipShopRestoreRef.current = true;
           closeDetail();
         }}
       />
