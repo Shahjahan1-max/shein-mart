@@ -5489,10 +5489,6 @@ function WalletPanel({ user, compact, onGoSupport }: { user: NonNullable<User>; 
         {financeView.earningsCleared !== undefined && <p><span className="text-[var(--dim)]">{t("fin.profit")} ({t("sord.secCompleted")}):</span> <strong>{fmt(financeView.earningsCleared)}</strong></p>}
       </div>
 
-      <p className="mt-3 rounded-lg bg-[var(--surface-alt)] px-3 py-2 text-xs text-[var(--text)]">
-        {t("w.ledgerNote")}
-      </p>
-
       <h4 className="mt-6 font-display text-xl font-extrabold text-[var(--text)]">{t("w.history")}</h4>
       {w.ledger.length === 0 ? (
         <p className="mt-2 text-sm text-[var(--dim)]">{t("w.noHistory")}</p>
