@@ -6623,7 +6623,7 @@ const ORDER_STATUSES = [
   "Cancelled",
 ] as const;
 
-type AdminSection = "overview" | "sellers" | "users" | "products" | "sellerProducts" | "external" | "profit" | "orders" | "wallet" | "support" | "reviews" | "plans" | "theme" | "settings";
+type AdminSection = "overview" | "sellers" | "users" | "products" | "sellerProducts" | "profit" | "orders" | "wallet" | "support" | "reviews" | "plans" | "theme" | "settings";
 type DocKind = "photo" | "logo" | "docFront" | "docBack";
 
 // Admin → Reviews (2026-10-31): manages BOTH kinds of homepage
@@ -7358,63 +7358,6 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   // External Products (Shop from Other Platforms): Admin add/edit/delete
   // + whole-section ON/OFF. Any real merchant URL can be pasted here —
   // including an Amazon product page; no Amazon API is needed.
-  const extAdminList = useQuery({ queryKey: ["admin-external-products", user?.id], queryFn: () => api.adminListExternalProducts({ adminId: user!.id }), enabled: !!user && user.role === "admin" });
-  const [extEditing, setExtEditing] = useState<ExternalProduct | null>(null);
-  const [extShowForm, setExtShowForm] = useState(false);
-  const [extForm, setExtForm] = useState({ name: "", brand: "", category: "Mobiles", priceInr: "", merchant: "", productUrl: "" });
-  const [extErr, setExtErr] = useState<string | null>(null);
-  const [extOk, setExtOk] = useState<string | null>(null);
-  const [extDeleteId, setExtDeleteId] = useState<number | null>(null);
-  const extUpsert = useMutation({
-    mutationFn: () => api.adminUpsertExternalProduct({ adminId: user!.id, id: extEditing?.id ?? null, name: extForm.name, brand: extForm.brand, category: extForm.category, priceInr: parseInt(extForm.priceInr, 10) || 0, merchant: extForm.merchant, productUrl: extForm.productUrl }),
-    onSuccess: (r) => {
-      if (!r.ok) { setExtErr(r.error ?? "Could not save."); setExtOk(null); return; }
-      setExtErr(null);
-      setExtOk(extEditing ? "External product updated ✓" : "External product added ✓ — it now shows in Shop from Other Platforms.");
-      setExtShowForm(false);
-      setExtEditing(null);
-      queryClient.invalidateQueries({ queryKey: ["admin-external-products"] });
-      queryClient.invalidateQueries({ queryKey: ["external-products"] });
-    },
-    onError: (e) => setExtErr(String(e)),
-  });
-  const extDelete = useMutation({
-    mutationFn: (productId: number) => api.adminDeleteExternalProduct({ adminId: user!.id, productId }),
-    onSuccess: (r) => {
-      if (!r.ok) { setExtErr(r.error ?? "Could not delete."); return; }
-      setExtDeleteId(null);
-      setExtOk("External product deleted ✓");
-      queryClient.invalidateQueries({ queryKey: ["admin-external-products"] });
-      queryClient.invalidateQueries({ queryKey: ["external-products"] });
-    },
-    onError: (e) => setExtErr(String(e)),
-  });
-  const extToggle = useMutation({
-    mutationFn: (enabled: boolean) => api.setExternalProductsEnabled({ adminId: user!.id, enabled }),
-    onSuccess: (r) => {
-      if (!r.ok) { setExtErr(r.error ?? "Could not change the switch."); return; }
-      setExtOk(r.enabled ? "External Products section is ON — visitors can see it." : "External Products section is OFF — visitors cannot see it. Products are kept.");
-      queryClient.invalidateQueries({ queryKey: ["admin-external-products"] });
-      queryClient.invalidateQueries({ queryKey: ["external-products"] });
-      queryClient.invalidateQueries({ queryKey: ["settings"] });
-    },
-    onError: (e) => setExtErr(String(e)),
-  });
-  function extStartNew() { setExtEditing(null); setExtForm({ name: "", brand: "", category: "Mobiles", priceInr: "", merchant: "", productUrl: "" }); setExtErr(null); setExtOk(null); setExtShowForm(true); }
-  function extStartEdit(p: ExternalProduct) { setExtEditing(p); setExtForm({ name: p.name, brand: p.brand, category: p.category, priceInr: String(p.priceInr), merchant: p.merchant, productUrl: p.productUrl }); setExtErr(null); setExtOk(null); setExtShowForm(true); }
-  function extClientError(): string | null {
-    const missing: string[] = [];
-    if (!extForm.name.trim()) missing.push("Product Name");
-    if (!extForm.brand.trim()) missing.push("Brand");
-    if (!extForm.category.trim()) missing.push("Category");
-    if (!extForm.merchant.trim()) missing.push("Merchant Name");
-    if (!extForm.productUrl.trim()) missing.push("Product URL");
-    if (missing.length > 0) return `Missing: ${missing.join(", ")} — please fill in ${missing.length === 1 ? "this field" : "these fields"} and save again.`;
-    if (!(parseInt(extForm.priceInr, 10) > 0)) return "Price (INR) must be a positive number — please enter the price as listed on the merchant's site (more than ₹0).";
-    const url = extForm.productUrl.trim();
-    if (!url.startsWith("http://") && !url.startsWith("https://")) return "Product URL must start with http:// or https:// — please paste the full product link from the merchant's website.";
-    return null;
-  }
   const [spSearch, setSpSearch] = useState("");
   const [spSellerFilter, setSpSellerFilter] = useState("all");
   // New Activity (customer orders / chats / wallet / tickets / resets)
@@ -8962,7 +8905,6 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     { id: "users", label: t("adm.sec.users"), badge: ov.users.length + ((resetRequests.data?.requests ?? []).filter((r) => r.status === "pending" && r.accountRole === "buyer").length) },
     { id: "products", label: t("adm.sec.products"), badge: products.data?.products.length ?? ov.totalProducts },
     { id: "sellerProducts", label: t("adm.sec.sellerProducts"), badge: spRows.length },
-    { id: "external", label: t("adm.sec.external"), badge: extAdminList.data?.products.length ?? 0 },
     { id: "profit", label: t("adm.sec.profit") },
     { id: "orders", label: t("adm.sec.orders"), badge: ov.orders.length, alert: actCounts.orders },
     { id: "wallet", label: t("adm.sec.wallet"), badge: (walletRequests.data?.requests ?? []).filter((r) => r.status === "pending").length, alert: actCounts.wallet },
@@ -8972,6 +8914,24 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     { id: "theme", label: t("adm.sec.theme") },
     { id: "settings", label: t("adm.sec.settings") },
   ];
+  // Admin nav groups (DealX-style): the 13 sections folded into 8 clear
+  // groups, so the sidebar shows one clean list instead of a scattered
+  // pile. A group's badge/alert is the sum of its sections'. The tab
+  // row under the top bar shows only the current group's pages.
+  const ADMIN_GROUPS: Array<{ id: string; label: string; sections: AdminSection[] }> = [
+    { id: "dashboard", label: t("adm.sec.overview"), sections: ["overview"] },
+    { id: "sellers", label: t("adm.sec.sellers"), sections: ["sellers"] },
+    { id: "customers", label: t("adm.sec.users"), sections: ["users"] },
+    { id: "products", label: t("adm.sec.products"), sections: ["products", "sellerProducts"] },
+    { id: "orders", label: t("adm.sec.orders"), sections: ["orders"] },
+    { id: "finance", label: "Finance", sections: ["wallet", "profit", "plans"] },
+    { id: "support", label: "Support", sections: ["support", "reviews"] },
+    { id: "settings", label: t("adm.sec.settings"), sections: ["theme", "settings"] },
+  ];
+  const groupOf = (sec: AdminSection) => ADMIN_GROUPS.find((g) => g.sections.includes(sec)) ?? ADMIN_GROUPS[0];
+  const activeGroup = groupOf(section);
+  const groupBadge = (g: (typeof ADMIN_GROUPS)[number]) => sections.filter((sec) => g.sections.includes(sec.id)).reduce((n, sec) => n + (sec.badge ?? 0), 0);
+  const groupAlert = (g: (typeof ADMIN_GROUPS)[number]) => sections.filter((sec) => g.sections.includes(sec.id)).reduce((n, sec) => n + (sec.alert ?? 0), 0);
   function startEdit(pr: Product) { setEditing(pr); setPform({ name: pr.name, category: pr.category, description: pr.description, basePrice: String(pr.basePrice), oldPrice: pr.oldPrice ? String(pr.oldPrice) : "", profitPercent: String(pr.profitPercent), stock: String(pr.stock) }); setShowForm(true); }
   function startNew() { setEditing(null); setPform({ name: "", category: "Electronics", description: "", basePrice: "", oldPrice: "", profitPercent: String(settings?.defaultProfitPercent ?? 20), stock: "50" }); setShowForm(true); }
   const finForApp = (a: SellerApplication) => ({ availableBalance: a.walletBalance, totalBalance: a.totalBalance, pendingOrderHolds: a.pendingOrderHolds, usedAmount: a.usedAmount, pendingWithdrawal: a.pendingWithdrawal, pendingDeposit: a.pendingDeposit, pendingOrderEarnings: a.pendingOrderEarnings, totalPending: a.totalPending, totalOrderValue: a.totalOrderValue, orderCount: a.orderCount, totalDeposited: a.totalDeposited, totalWithdrawn: a.totalWithdrawn, totalAdminCredit: a.totalAdminCredit, earningsCleared: a.earnings });
@@ -9009,30 +8969,20 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             </span>
             <button type="button" aria-label={t("menu.close")} onClick={() => setAdminNavOpen(false)} className="ml-auto rounded-lg px-2 py-1 text-lg text-[#A8A29A] lg:hidden">×</button>
           </div>
-          <nav className="flex flex-col gap-5">
-            {[
-              { title: "", ids: ["overview", "sellers", "users", "products"] },
-              { title: "Product Management", ids: ["sellerProducts", "external"] },
-              { title: "Operations", ids: ["orders"] },
-              { title: "Finance", ids: ["wallet", "profit", "plans"] },
-              { title: "Support", ids: ["support", "reviews"] },
-              { title: "System", ids: ["theme", "settings"] },
-            ].map((g) => (
-              <div key={g.title}>
-                {g.title !== "" && (<p className="px-3 pb-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#8B8F94]">{g.title}</p>)}
-                <div className="flex flex-col gap-0.5">
-                  {sections.filter((sec) => g.ids.includes(sec.id)).map((sec) => (
-                    <button key={sec.id} type="button" aria-label={sec.label} aria-current={section === sec.id ? "page" : undefined} onClick={() => { setSection(sec.id); setAdminNavOpen(false); }}
-                      className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-bold ${section === sec.id ? "bg-[#A67C2E] text-white" : "text-[#E8E6E1] hover:bg-white/10"}`}>
-                      <span className="flex-1">{sec.label}</span>
-                      {sec.isNew && <NewBadge id={`sec-nav-${sec.id}`} />}
-                      {sec.alert !== undefined && sec.alert > 0 && <span className="rounded-full bg-[#DC2626] px-2 py-0.5 text-[11px] font-bold text-white">{sec.alert}</span>}
-                      {sec.badge !== undefined && sec.badge > 0 && <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${section === sec.id ? "bg-white/20 text-white" : "bg-white/10 text-[#C9C4BC]"}`}>{sec.badge}</span>}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
+          <nav className="flex flex-col gap-0.5">
+            {ADMIN_GROUPS.map((g) => {
+              const isActive = g.sections.includes(section);
+              const badge = groupBadge(g);
+              const alert = groupAlert(g);
+              return (
+                <button key={g.id} type="button" aria-label={g.label} aria-current={isActive ? "page" : undefined} onClick={() => { setSection(g.sections[0]); setAdminNavOpen(false); }}
+                  className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-bold ${isActive ? "bg-[#A67C2E] text-white" : "text-[#E8E6E1] hover:bg-white/10"}`}>
+                  <span className="flex-1">{g.label}</span>
+                  {alert > 0 && <span className="rounded-full bg-[#DC2626] px-2 py-0.5 text-[11px] font-bold text-white">{alert}</span>}
+                  {badge > 0 && <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${isActive ? "bg-white/20 text-white" : "bg-white/10 text-[#C9C4BC]"}`}>{badge}</span>}
+                </button>
+              );
+            })}
           </nav>
           <div className="mt-auto pt-6">
             <p className="px-3 pb-3 text-center text-[11px] font-bold uppercase tracking-[0.25em] text-[#8B8F94]">{t("adm.sidebarTagline")}</p>
@@ -9062,40 +9012,38 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <span className="hidden min-w-0 sm:block"><span className="block max-w-32 truncate text-sm font-bold leading-tight text-[var(--text)]">{user.name}</span><span className="block text-[11px] font-semibold leading-tight text-[var(--dim)]">Admin</span></span>
             </span>
           </div>
-          {/* Section nav: every admin section as a horizontally
-              scrollable pill row above the content, so no section hides
-              behind the hamburger drawer on phones — and, since
-              2026-11-07 at the owner's request, the same quick sideways
-              access on laptops too (the sidebar stays alongside it).
-              Sticky under the site header so it stays reachable while
-              scrolling. Same labels, alert counts and badges as the
-              sidebar; the sidebar NEW pills are deliberately not
-              duplicated here (same ids). */}
-          <div className="sticky top-[var(--header-h,56px)] z-30 mb-4 overflow-x-auto bg-[var(--bg)] py-2" role="navigation" aria-label={t("adm.title")}>
-            <div className="flex gap-2 whitespace-nowrap">
-              {sections.map((sec) => (
-                <button key={sec.id} type="button" aria-current={section === sec.id ? "page" : undefined} onClick={() => setSection(sec.id)}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${section === sec.id ? "bg-[var(--accent)] text-[var(--accent-ink)] ring-2 ring-[var(--gold)]" : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"}`}>
-                  {sec.label}
-                  {sec.alert !== undefined && sec.alert > 0 && <span className="rounded-full bg-[#DC2626] px-1.5 py-0.5 text-[10px] font-bold text-white">{sec.alert}</span>}
-                  {sec.badge !== undefined && sec.badge > 0 && <span className="rounded-full bg-[var(--surface-alt)] px-1.5 py-0.5 text-[10px] font-bold">{sec.badge}</span>}
-                </button>
-              ))}
+          {/* Group tabs (DealX-style): only the current group's pages,
+              so the admin switches between related pages (Products /
+              Seller Products, Wallet / Profit / Plans, …) without a
+              13-pill row crowding every page. Single-page groups show
+              no tab row at all. */}
+          {activeGroup.sections.length > 1 && (
+            <div className="sticky top-[var(--header-h,56px)] z-30 mb-4 overflow-x-auto bg-[var(--bg)] py-2" role="navigation" aria-label={activeGroup.label}>
+              <div className="flex gap-2 whitespace-nowrap">
+                {sections.filter((sec) => activeGroup.sections.includes(sec.id)).map((sec) => (
+                  <button key={sec.id} type="button" aria-current={section === sec.id ? "page" : undefined} onClick={() => setSection(sec.id)}
+                    className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${section === sec.id ? "bg-[var(--accent)] text-[var(--accent-ink)] ring-2 ring-[var(--gold)]" : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"}`}>
+                    {sec.label}
+                    {sec.alert !== undefined && sec.alert > 0 && <span className="rounded-full bg-[#DC2626] px-1.5 py-0.5 text-[10px] font-bold text-white">{sec.alert}</span>}
+                    {sec.badge !== undefined && sec.badge > 0 && <span className="rounded-full bg-[var(--surface-alt)] px-1.5 py-0.5 text-[10px] font-bold">{sec.badge}</span>}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
           {deleteMsg && <p role="status" className="mb-3 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">{deleteMsg}</p>}
           {section === "overview" && (<div>
             <h2 className="font-display text-3xl font-extrabold tracking-tight text-[var(--text)] sm:text-4xl">{t("adm.welcomeBack")}</h2>
             <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {[
-                { label: t("adm.totalOrders"), value: String(ordCounts.total), go: "orders" as AdminSection, icon: (<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></svg>), delta: ordersDeltaPct !== null ? `${ordersDeltaPct >= 0 ? "+" : ""}${ordersDeltaPct}% ${t("adm.delta7")}` : ordersLast7 > 0 ? `${ordersLast7} ${t("adm.newIn7")}` : null, trend: ordersDeltaPct !== null ? (ordersDeltaPct >= 0 ? "up" : "down") : null },
-                { label: t("adm.products"), value: String(ov.totalProducts), go: "products" as AdminSection, icon: (<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="M3.3 7 12 12l8.7-5" /><path d="M12 22V12" /></svg>), delta: productCategoryCount > 0 ? `${productCategoryCount} ${t("adm.categories")}` : null, trend: null },
-                { label: t("adm.sellers"), value: String(sellersCount), go: "sellers" as AdminSection, icon: (<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>), delta: `${sellersNew7} ${t("adm.newIn7")}`, trend: null },
-                { label: t("act.title"), value: String(actCounts.total), go: "overview" as AdminSection, action: () => { setSection("overview"); window.setTimeout(() => document.getElementById("admin-activity")?.scrollIntoView({ behavior: "smooth", block: "start" }), 150); }, icon: (<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>), delta: null, trend: null },
+                { label: t("adm.totalOrders"), value: String(ordCounts.total), go: "orders" as AdminSection, color: "#2563EB", icon: (<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></svg>), delta: ordersDeltaPct !== null ? `${ordersDeltaPct >= 0 ? "+" : ""}${ordersDeltaPct}% ${t("adm.delta7")}` : ordersLast7 > 0 ? `${ordersLast7} ${t("adm.newIn7")}` : null, trend: ordersDeltaPct !== null ? (ordersDeltaPct >= 0 ? "up" : "down") : null },
+                { label: t("adm.products"), value: String(ov.totalProducts), go: "products" as AdminSection, color: "#059669", icon: (<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="M3.3 7 12 12l8.7-5" /><path d="M12 22V12" /></svg>), delta: productCategoryCount > 0 ? `${productCategoryCount} ${t("adm.categories")}` : null, trend: null },
+                { label: t("adm.sellers"), value: String(sellersCount), go: "sellers" as AdminSection, color: "#7C3AED", icon: (<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>), delta: `${sellersNew7} ${t("adm.newIn7")}`, trend: null },
+                { label: t("act.title"), value: String(actCounts.total), go: "overview" as AdminSection, color: "#EA580C", action: () => { setSection("overview"); window.setTimeout(() => document.getElementById("admin-activity")?.scrollIntoView({ behavior: "smooth", block: "start" }), 150); }, icon: (<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>), delta: null, trend: null },
               ].map((c) => (
                 <button key={c.label} type="button" aria-label={`${c.label}: ${c.value}`} onClick={() => { if ((c as { action?: () => void }).action) (c as { action: () => void }).action(); else setSection(c.go); }} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left shadow-sm transition-shadow hover:shadow-md">
                   <span className="flex items-start justify-between gap-2">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)]">{c.icon}</span>
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full text-white" style={{ backgroundColor: (c as { color?: string }).color ?? "#A67C2E" }}>{c.icon}</span>
                     {c.trend ? (<span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-soft)] text-sm font-bold text-[var(--accent-strong)]">{c.trend === "up" ? "↑" : "↓"}</span>) : (<span aria-hidden className="text-[var(--gold)]">→</span>)}
                   </span>
                   <span className="mt-3 block text-xs font-semibold text-[var(--dim)]">{c.label}</span>
@@ -9168,6 +9116,31 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   <button type="button" onClick={() => setSection("support")} className="shrink-0 text-sm font-bold text-[var(--gold)]">{t("adm.viewAll")} →</button>
                 </div>
                 <div className="mt-3 flex flex-col gap-4">
+                  {/* New seller applications + pending orders first: the
+                      two jobs the owner does most (approve a new seller,
+                      complete an order) — one tap from the Dashboard. */}
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)]">
+                      <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-[var(--text)]">{t("adm.sec.sellers")}</p>
+                      <p className="text-xs leading-snug text-[var(--dim)]">{t("adm.viewSellersSub")}</p>
+                    </div>
+                    <span className="shrink-0 font-display text-xl font-extrabold text-[var(--text)]">{pendingSellerCount}</span>
+                    <button type="button" aria-label={t("adm.sec.sellers")} onClick={() => setSection("sellers")} className="shrink-0 text-[var(--gold)]">→</button>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)]">
+                      <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></svg>
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-[var(--text)]">{t("adm.pendingOrders")}</p>
+                      <p className="text-xs leading-snug text-[var(--dim)]">{t("adm.manageOrdersSub")}</p>
+                    </div>
+                    <span className="shrink-0 font-display text-xl font-extrabold text-[var(--text)]">{ordCounts.pending}</span>
+                    <button type="button" aria-label={t("adm.pendingOrders")} onClick={() => setSection("orders")} className="shrink-0 text-[var(--gold)]">→</button>
+                  </div>
                   <div className="flex items-center gap-3">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)]">
                       <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
@@ -9635,72 +9608,6 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               ))}
             </div>
             <div className="mt-3 flex flex-col gap-2">{(products.data?.products ?? []).filter((pr) => prodSourceFilter === "all" || (pr.source ?? "curated") === prodSourceFilter).map((pr) => (<div key={pr.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3"><div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg"><ProductImage product={pr} /></div><div className="min-w-[9rem] flex-1"><p className="line-clamp-2 text-sm font-semibold text-[var(--text)] sm:line-clamp-1">{pr.name}{pr.source === "bulk" && <span className="ml-2 rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 align-middle text-[10px] font-bold text-[var(--accent-strong)]">{t("bgen.badge")}</span>}</p><p className="text-xs text-[var(--dim)]">{pr.category} · {t("shop.base")} {fmt(pr.basePrice)} · {fmt(pr.buyerPrice)} · {t("sd.profit")} {pr.profitPercent}% · {t("shop.stock")} {pr.stock}</p></div><button type="button" aria-label={`Edit ${pr.name}`} onClick={() => startEdit(pr)} className="px-2 py-2 text-sm font-semibold text-[var(--accent)]">{t("adm.edit")}</button>{confirmDeleteId === pr.id ? <><button type="button" aria-label={`Confirm delete ${pr.name}`} onClick={() => { delProduct.mutate(pr.id); setConfirmDeleteId(null); }} className="rounded-md bg-rose-600 px-2 py-2 text-sm font-semibold text-white">{t("adm.confirmQ")}</button><button type="button" aria-label={`Cancel delete ${pr.name}`} onClick={() => setConfirmDeleteId(null)} className="px-2 py-2 text-sm font-semibold text-[var(--dim)]">{t("adm.cancel")}</button></> : <button type="button" aria-label={`Delete ${pr.name}`} onClick={() => setConfirmDeleteId(pr.id)} className="px-2 py-2 text-sm font-semibold text-rose-600">{t("adm.delete")}</button>}</div>))}</div>
-          </div>)}
-
-          {section === "external" && (<div>
-            <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">🌐 {t("adm.sec.external")} ({extAdminList.data?.products.length ?? 0}) <NewBadge id="sec-external" /></h3>
-            <p className="mt-1 max-w-2xl text-sm leading-snug text-[var(--dim)]">Products shown in the store's “Shop from Other Platforms” section. They are sold on the merchant's own website — visitors click through and buy there, never on sheinstore. Paste any real product URL here, including an Amazon product page — no Amazon API is needed. Prices are as listed on the merchant's site; the visitor sees the final price there.</p>
-            <div className="mt-3">
-              <SwitchRow label="External Products section" note="ON: visitors see “Shop from Other Platforms” on the home page and in the menu. OFF: the section is hidden from visitors entirely (products are kept)." checked={extAdminList.data?.enabled ?? true} onToggle={() => extToggle.mutate(!(extAdminList.data?.enabled ?? true))} switchLabel="Toggle External Products section on or off" />
-            </div>
-            {extErr && <p role="alert" className="mt-3 text-sm font-semibold text-rose-600">⚠ {extErr}</p>}
-            {extOk && <p role="status" className="mt-3 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {extOk}</p>}
-            {!extShowForm && (
-              <button type="button" aria-label="Add a new external product" onClick={extStartNew} className={primaryBtn + " mt-4"}>+ Add External Product</button>
-            )}
-            {extShowForm && (
-              <form className="mt-4 rounded-2xl border-2 border-[var(--accent)]/30 bg-[var(--surface)] p-4" onSubmit={(e) => { e.preventDefault(); const err = extClientError(); if (err) { setExtErr(err); setExtOk(null); return; } setExtErr(null); extUpsert.mutate(); }}>
-                <h4 className="font-display font-bold text-[var(--text)]">{extEditing ? `Edit — ${extEditing.name}` : "Add External Product"}</h4>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <Field label="Product Name"><input value={extForm.name} onChange={(e) => setExtForm({ ...extForm, name: e.target.value })} className={inputCls} aria-label="External product name" placeholder="e.g. Sony WH-1000XM5 Wireless Headphones" /></Field>
-                  <Field label="Brand"><input value={extForm.brand} onChange={(e) => setExtForm({ ...extForm, brand: e.target.value })} className={inputCls} aria-label="External product brand" placeholder="e.g. Sony" /></Field>
-                  <Field label="Category"><input value={extForm.category} onChange={(e) => setExtForm({ ...extForm, category: e.target.value })} className={inputCls} aria-label="External product category" placeholder="Mobiles / Audio / Fashion / Beauty" list="ext-category-list" /><datalist id="ext-category-list"><option value="Mobiles" /><option value="Audio" /><option value="Fashion" /><option value="Beauty" /><option value="Electronics" /><option value="Home & Kitchen" /></datalist></Field>
-                  <Field label="Price (INR ₹)"><input type="number" min={0} step={1} value={extForm.priceInr} onChange={(e) => setExtForm({ ...extForm, priceInr: e.target.value })} className={inputCls} aria-label="External product price in INR" placeholder="e.g. 6990" /></Field>
-                  <Field label="Merchant Name"><input value={extForm.merchant} onChange={(e) => setExtForm({ ...extForm, merchant: e.target.value })} className={inputCls} aria-label="External product merchant name" placeholder="e.g. Amazon, Flipkart, Myntra" /></Field>
-                  <Field label="Product URL"><input value={extForm.productUrl} onChange={(e) => setExtForm({ ...extForm, productUrl: e.target.value })} className={inputCls} aria-label="External product URL" placeholder="https://…" /></Field>
-                </div>
-                <p className="mt-2 text-xs leading-snug text-[var(--dim)]">The button on the visitor's card reads “View on {'{Merchant}'} ↗” and opens this URL in a new tab. Paste the merchant's real product page — for Amazon, open the product on amazon.in and copy its address.</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button type="submit" disabled={extUpsert.isPending} className={primaryBtn}>{extEditing ? "Save Changes" : "Add Product"}</button>
-                  <button type="button" aria-label="Cancel editing external product" onClick={() => { setExtShowForm(false); setExtEditing(null); }} className={ghostBtn}>{t("adm.cancel")}</button>
-                </div>
-              </form>
-            )}
-            {extAdminList.isPending ? (
-              <p className="mt-4 text-sm text-[var(--dim)]">{t("common.loading")}</p>
-            ) : (extAdminList.data?.products ?? []).length === 0 ? (
-              <p className="mt-4 text-sm text-[var(--dim)]">No external products yet — add the first one above.</p>
-            ) : (
-              <div className="mt-4 flex flex-col gap-2">
-                {(extAdminList.data?.products ?? []).map((p) => {
-                  let host = p.productUrl;
-                  try { host = new URL(p.productUrl).hostname; } catch { /* keep raw */ }
-                  return (
-                    <div key={p.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
-                      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                        <strong className="text-sm text-[var(--text)]">{p.name}</strong>
-                        <span className="text-xs text-[var(--dim)]">{p.category}</span>
-                        <span className="ml-auto font-display text-sm font-bold text-[var(--text)]">{fmt(p.priceInr)}</span>
-                      </div>
-                      <p className="mt-1 break-words text-xs text-[var(--dim)]">Brand: {p.brand} · Merchant: <strong className="text-[var(--text)]">{p.merchant}</strong> · {host}</p>
-                      <p className="mt-0.5 break-all text-xs text-[var(--accent)]">{p.productUrl}</p>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        <a href={p.productUrl} target="_blank" rel="noreferrer" aria-label={`Open ${p.name} on ${p.merchant}`} className={ghostBtn + " px-3 py-1.5 text-xs"}>Open link ↗</a>
-                        <button type="button" aria-label={`Edit external product ${p.name}`} onClick={() => extStartEdit(p)} className="text-sm font-semibold text-[var(--accent)]">{t("adm.edit")}</button>
-                        {extDeleteId === p.id ? (
-                          <>
-                            <button type="button" aria-label={`Confirm delete external product ${p.name}`} disabled={extDelete.isPending} onClick={() => extDelete.mutate(p.id)} className="rounded-md bg-rose-600 px-2 py-1 text-sm font-semibold text-white disabled:opacity-50">{t("adm.confirmQ")}</button>
-                            <button type="button" aria-label={`Cancel delete external product ${p.name}`} onClick={() => setExtDeleteId(null)} className="text-sm font-semibold text-[var(--dim)]">{t("adm.cancel")}</button>
-                          </>
-                        ) : (
-                          <button type="button" aria-label={`Delete external product ${p.name}`} onClick={() => setExtDeleteId(p.id)} className="text-sm font-semibold text-rose-600">{t("adm.delete")}</button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
           </div>)}
 
           {section === "sellerProducts" && (<div>
