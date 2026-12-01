@@ -4237,6 +4237,14 @@ function AccountView({
   const [forgotStore, setForgotStore] = useState("");
   const [forgotErr, setForgotErr] = useState<string | null>(null);
   const [forgotSent, setForgotSent] = useState(false);
+  // Forgot-password panel belongs to the sign-in form only: close it
+  // whenever the user switches tab (Sign in / Register / Admin) or
+  // switches the Gmail/Mobile method, so it never lingers below the form.
+  useEffect(() => {
+    setShowForgot(false);
+    setForgotSent(false);
+    setForgotErr(null);
+  }, [mode, method]);
   // Signed-in Account is a tidy menu ("menu") with a separate Profile
   // section ("profile") inside it — photo/logo/password editing lives
   // ONLY in the Profile section, never dumped on the menu itself.
@@ -4855,7 +4863,7 @@ function AccountView({
           </Field>
           {mode === "login" && (
             <div className="-mt-1">
-              <button type="button" onClick={() => { setShowForgot(!showForgot); setForgotSent(false); setForgotErr(null); }} aria-expanded={showForgot} className="text-sm font-bold text-[var(--accent)] underline underline-offset-2">{t("fp.link")}</button>
+              <button type="button" onClick={() => { setShowForgot(!showForgot); setForgotSent(false); setForgotErr(null); }} aria-expanded={showForgot} className="text-sm font-bold text-[var(--accent)] underline underline-offset-2">{showForgot ? t("fp.backToLogin") : t("fp.link")}</button>
               {showForgot && (
                 <div className="mt-2 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-3">
                   <p className="font-display text-sm font-bold text-[var(--text)]">{t("fp.title")}</p>
