@@ -1524,7 +1524,7 @@ function ShopView({
           >
             <span className="relative block overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
               {heroPrev && heroPrev.id !== heroProduct.id && (
-                <span key={`hero-out-${heroPrev.id}`} aria-hidden="true" className="hero-spot-out absolute inset-0 z-10 block">
+                <span key={`hero-out-${heroPrev.id}`} aria-hidden="true" className="hero-spot-out absolute inset-0 z-0 block">
                   <span className="block aspect-[4/3] md:aspect-[4/5]">
                     <ProductImage
                       product={heroPrev}
@@ -1533,7 +1533,7 @@ function ShopView({
                   </span>
                 </span>
               )}
-              <span key={heroProduct.id} className="hero-spot-in relative z-0 block">
+              <span key={heroProduct.id} className="hero-spot-in relative z-10 block">
                 <span className="block aspect-[4/3] md:aspect-[4/5]">
                   <ProductImage
                     product={heroProduct}
