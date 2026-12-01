@@ -1,15 +1,22 @@
 // Fetch-based action client for standalone hosting (Vercel frontend +
-// Render backend). Same call shape as before, so no App.tsx call site
+// Prisma backend). Same call shape as before, so no App.tsx call site
 // changes: api.listProducts(args), api.getCart(args), ...
 // Each call POSTs { action, args, token } to the backend's /actions
 // endpoint. The token is the login session issued at sign-in (stored in
 // localStorage); it is omitted when absent, so calls from a signed-out
 // visitor — and calls to an older backend that predates sessions —
 // carry exactly the old { action, args } shape.
-// Backend URL comes from VITE_API_URL (set it in Vercel to the Render
-// service URL once the backend actions adapter is live). Until then the
-// bundle still builds fine; data calls fail at runtime only.
-const API_URL = import.meta.env.VITE_API_URL ?? "";
+// Backend URL: the live backend moved from Render (suspended for
+// non-payment) to Prisma Compute. Vercel's VITE_API_URL still points at
+// the dead Render service, so ignore any onrender.com value and use the
+// Prisma URL instead. Once VITE_API_URL is updated in the Vercel
+// dashboard to the Prisma URL, the env value takes over again.
+const PRISMA_API_URL = "https://kbpquqxrz4tts8zzyymbewm5.sin.prisma.build";
+const _envApiUrl = import.meta.env.VITE_API_URL ?? "";
+const API_URL =
+  _envApiUrl && !_envApiUrl.includes("onrender.com")
+    ? _envApiUrl.replace(/\/$/, "")
+    : PRISMA_API_URL;
 
 // Login-session token (opaque; the server stores only its hash).
 const TOKEN_KEY = "sheinstore-session-token";
