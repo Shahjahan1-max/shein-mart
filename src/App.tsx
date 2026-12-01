@@ -7359,6 +7359,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   // + whole-section ON/OFF. Any real merchant URL can be pasted here —
   // including an Amazon product page; no Amazon API is needed.
   const [spSearch, setSpSearch] = useState("");
+  const [walletSearch, setWalletSearch] = useState("");
   const [spSellerFilter, setSpSellerFilter] = useState("all");
   // New Activity (customer orders / chats / wallet / tickets / resets)
   const activity = useQuery({ queryKey: ["admin-activity", user?.id], queryFn: () => api.adminActivityFeed({ adminId: user!.id }), enabled: !!user && user.role === "admin", refetchInterval: 15000 });
@@ -8676,6 +8677,10 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   if (overview.isError) return <p className="py-10 text-center text-[var(--dim)]">{t("adm.loadError")}</p>;
   const ov = overview.data!;
   const apps = applications.data?.applications ?? [];
+  // Wallet seller search: with many sellers the wallet cards stack into a
+  // long scroll, so the admin can type a store/seller name and jump straight
+  // to that wallet instead of scrolling to find it.
+  const walletApps = apps.filter((a) => { const q = walletSearch.trim().toLowerCase(); if (!q) return true; return (a.storeName ?? "").toLowerCase().includes(q) || a.name.toLowerCase().includes(q); });
   const pendingSellerCount = apps.filter((a) => a.verificationStatus === "pending").length;
   const selectedSeller = apps.find((a) => a.id === selectedSellerId) ?? null;
   const selectedSellerPicks = (sellerProductsList.data?.rows ?? []).filter((r) => r.sellerId === selectedSellerId);
@@ -9810,7 +9815,14 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-center"><p className="font-display text-base font-extrabold min-[400px]:text-lg">{fmt(ov.totalPendingAmount)}</p><p className="text-xs text-[var(--dim)]">{t("fin.pending")} (all)</p></div>
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-center"><p className="font-display text-base font-extrabold min-[400px]:text-lg">{fmt(ov.totalUsedAmount)}</p><p className="text-xs text-[var(--dim)]">{t("fin.used")} (all)</p></div>
             </div>
-            <div className="mt-4 flex flex-col gap-3">{apps.map((a) => (<button key={a.id} type="button" aria-label={`Open wallet details for ${a.name}`} onClick={() => { setSection("sellers"); setSelectedSellerId(a.id); setSellerTab("wallet"); }} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-left"><span className="flex items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><span><strong>{a.storeName ?? a.name}</strong><span className="ml-2 text-xs text-[var(--dim)]">{a.name}</span></span></span><div className="mt-2"><FinanceSummary finance={finForApp(a)} compact /></div></button>))}</div>
+            <div className="mt-4">
+              <Field label={t("aord.searchShopsLabel")}><input value={walletSearch} onChange={(e) => setWalletSearch(e.target.value)} placeholder={t("aord.searchShopsPh")} className={inputCls} aria-label="Search seller wallets by shop name, seller name or login ID" /></Field>
+              {walletApps.length === 0 ? (
+                <p className="mt-2 text-sm text-[var(--dim)]">{t("aord.noShopMatch")}</p>
+              ) : (
+                <div className="mt-2 flex flex-col gap-3">{walletApps.map((a) => (<button key={a.id} type="button" aria-label={`Open wallet details for ${a.name}`} onClick={() => { setSection("sellers"); setSelectedSellerId(a.id); setSellerTab("wallet"); }} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-left"><span className="flex items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><span><strong>{a.storeName ?? a.name}</strong><span className="ml-2 text-xs text-[var(--dim)]">{a.name}</span></span></span><div className="mt-2"><FinanceSummary finance={finForApp(a)} compact /></div></button>))}</div>
+              )}
+            </div>
             <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
               <p className="min-w-0 flex-1 text-sm text-[var(--dim)]">💠 {t("dep.manageLink")}</p>
               <button type="button" onClick={() => setSection("settings")} aria-label="Open Deposit Settings in Settings" className={primaryBtn + " px-3 py-2 text-[13px]"}>{t("dep.openSettings")}</button>
