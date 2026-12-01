@@ -7360,6 +7360,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   // including an Amazon product page; no Amazon API is needed.
   const [spSearch, setSpSearch] = useState("");
   const [walletSearch, setWalletSearch] = useState("");
+  const [sellerSearch, setSellerSearch] = useState("");
+  const [userSearch, setUserSearch] = useState("");
   const [spSellerFilter, setSpSellerFilter] = useState("all");
   // New Activity (customer orders / chats / wallet / tickets / resets)
   const activity = useQuery({ queryKey: ["admin-activity", user?.id], queryFn: () => api.adminActivityFeed({ adminId: user!.id }), enabled: !!user && user.role === "admin", refetchInterval: 15000 });
@@ -8681,6 +8683,10 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   // long scroll, so the admin can type a store/seller name and jump straight
   // to that wallet instead of scrolling to find it.
   const walletApps = apps.filter((a) => { const q = walletSearch.trim().toLowerCase(); if (!q) return true; return (a.storeName ?? "").toLowerCase().includes(q) || a.name.toLowerCase().includes(q); });
+  // Sellers + Customers search: same "find a name without scrolling" fix as
+  // the Wallet — both lists grow into long card stacks as sellers/clients grow.
+  const sellerApps = apps.filter((a) => { const q = sellerSearch.trim().toLowerCase(); if (!q) return true; return (a.storeName ?? "").toLowerCase().includes(q) || a.name.toLowerCase().includes(q) || (a.email ?? "").toLowerCase().includes(q) || (a.phone ?? "").toLowerCase().includes(q) || (a.city ?? "").toLowerCase().includes(q); });
+  const userList = ov.users.filter((u) => { const q = userSearch.trim().toLowerCase(); if (!q) return true; return u.name.toLowerCase().includes(q) || (u.email ?? "").toLowerCase().includes(q) || (u.phone ?? "").toLowerCase().includes(q) || (u.storeName ?? "").toLowerCase().includes(q); });
   const pendingSellerCount = apps.filter((a) => a.verificationStatus === "pending").length;
   const selectedSeller = apps.find((a) => a.id === selectedSellerId) ?? null;
   const selectedSellerPicks = (sellerProductsList.data?.rows ?? []).filter((r) => r.sellerId === selectedSellerId);
@@ -9238,7 +9244,9 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             {!selectedSeller ? (<>
               <h3 className="font-display text-lg font-bold text-[var(--text)]">{t("adm.sec.sellers")} ({apps.length}){pendingSellerCount > 0 && <span className="ml-2 rounded-full bg-[var(--gold)] px-2 py-0.5 align-middle text-xs font-bold text-[var(--gold-ink)]">⏳ {pendingSellerCount} {t("adm.pendingCount")}</span>}</h3>
               {renderResetRequests("seller", "adm.resetRequests")}
-              {apps.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noApplications")}</p> : <div className="mt-3 flex flex-col gap-3">{apps.map((a) => (<div key={a.id} className={`rounded-xl border bg-[var(--surface)] p-4 ${a.verificationStatus === "pending" ? "border-2 border-[var(--gold)] shadow-[0_0_0_3px_var(--amber-bg)]" : "border-[var(--border)]"}`}>
+              <div className="mt-3"><Field label={t("aord.searchShopsLabel")}><input value={sellerSearch} onChange={(e) => setSellerSearch(e.target.value)} placeholder={t("aord.searchShopsPh")} className={inputCls} aria-label="Search sellers by shop name, seller name, email or phone" /></Field></div>
+              {sellerSearch.trim() !== "" && sellerApps.length === 0 && apps.length > 0 && <p className="mt-2 text-sm text-[var(--dim)]">{t("aord.noShopMatch")}</p>}
+              {apps.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noApplications")}</p> : <div className="mt-3 flex flex-col gap-3">{sellerApps.map((a) => (<div key={a.id} className={`rounded-xl border bg-[var(--surface)] p-4 ${a.verificationStatus === "pending" ? "border-2 border-[var(--gold)] shadow-[0_0_0_3px_var(--amber-bg)]" : "border-[var(--border)]"}`}>
                 <div className="flex flex-wrap items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><div className="min-w-0"><strong className="text-[var(--text)]">{a.storeName ?? a.name}</strong><p className="text-xs text-[var(--dim)]">{a.name} · {a.email ?? ""}{a.phone ? ` · ${fmtPhone(a.phone, a.country)}` : ""} · {a.city ?? ""}{a.state ? `, ${a.state}` : ""}</p></div>{a.verificationStatus === "approved" ? <VerifiedBadge /> : <StatusBadge status={a.verificationStatus} />}{a.verificationStatus === "pending" && <span className="rounded-full bg-[var(--amber-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--gold)]">⏳ {t("verif.pendingBadge")}</span>}{awaitingChat.has(a.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">💬 {t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{t("adm.joined")}: {new Date(a.createdAt).toLocaleDateString()}</span></div>
                 <div className="mt-3"><FinanceSummary finance={finForApp(a)} compact /></div>
                 <p className="mt-2 text-xs text-[var(--dim)]">{t("adm.productsInStore")}: {a.productCount} · {t("adm.orders")}: {a.orderCount} · {t("adm.totalSales")}: {fmt(a.totalSales)}</p>
@@ -9563,7 +9571,9 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             </>) : (<>
             <h3 className="font-display text-lg font-bold text-[var(--text)]">{t("adm.sec.users")} ({ov.users.length})</h3>
             {renderResetRequests("buyer", "adm.resetRequests")}
-            <div className="mt-3 flex flex-col gap-2">{ov.users.map((u) => { const st = buyerStatById.get(u.id); return (<div key={u.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 text-sm">
+            <div className="mt-3"><Field label={t("adm.searchUsersLabel")}><input value={userSearch} onChange={(e) => setUserSearch(e.target.value)} placeholder={t("adm.searchUsersPh")} className={inputCls} aria-label="Search customers by name, email or phone" /></Field></div>
+            {userSearch.trim() !== "" && userList.length === 0 && ov.users.length > 0 && <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noUserMatch")}</p>}
+            <div className="mt-3 flex flex-col gap-2">{userList.map((u) => { const st = buyerStatById.get(u.id); return (<div key={u.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 text-sm">
               <div className="flex flex-wrap items-center gap-2"><strong className="text-[var(--text)]">{u.name}</strong><span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-xs font-semibold capitalize">{u.role}</span>{u.role === "seller" && <StatusBadge status={u.verificationStatus} />}{awaitingChat.has(u.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">💬 {t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{u.email ?? ""}{u.phone ? ` · ${fmtPhone(u.phone, u.country)}` : ""}</span></div>
               {u.storeName && <p className="mt-1 text-xs text-[var(--dim)]">{t("acc.storeWord")}: {u.storeName}</p>}
               {u.role === "buyer" && <p className="mt-1 text-xs text-[var(--dim)]">{t("adm.buyerOrders")}: {st?.orderCount ?? 0} · {t("adm.buyerSpent")}: {fmt(st?.totalSpent ?? 0)}</p>}
