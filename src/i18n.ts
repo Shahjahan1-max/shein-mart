@@ -207,6 +207,8 @@ export const STR = {
   // Hamburger drawer menu
   "menu.open": { en: "Open menu", hi: "मेनू खोलें" , ar: "افتح القائمة"},
   "menu.close": { en: "Close menu", hi: "मेनू बंद करें" , ar: "أغلق القائمة"},
+  "menu.installApp": { en: "Install App", hi: "ऐप इंस्टॉल करें" , ar: "تثبيت التطبيق"},
+  "menu.installAppSub": { en: "Add sheinmart to your home screen", hi: "sheinmart को होम स्क्रीन पर जोड़ें" , ar: "أضف sheinmart إلى شاشتك الرئيسية"},
   "menu.title": { en: "Menu", hi: "मेनू" , ar: "القائمة"},
   "menu.home": { en: "Home", hi: "होम" , ar: "الرئيسية"},
   "menu.allProducts": { en: "All Products", hi: "सभी प्रोडक्ट" , ar: "كل المنتجات"},

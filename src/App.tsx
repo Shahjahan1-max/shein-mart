@@ -11203,6 +11203,11 @@ export function App() {
   const [supportVisit, setSupportVisit] = useState(0);
   const [supportStartInChat, setSupportStartInChat] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // PWA install: the browser fires beforeinstallprompt when the store is
+  // installable (manifest + service worker). We save the event so the
+  // hamburger menu can show a real "Install App" button that triggers it.
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const [isInstalled, setIsInstalled] = useState(false);
   const [convertIntentUserId, setConvertIntentUserId] = useState<number | null>(null);
   // Drawer Categories section: collapsed by default, expands on tap.
   const [drawerCatsOpen, setDrawerCatsOpen] = useState(false);
@@ -11245,6 +11250,24 @@ export function App() {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  // PWA install + service worker: register the worker once, and capture
+  // the browser's install prompt so the hamburger menu can offer it.
+  // The prompt only fires when the store is installable (manifest +
+  // worker + icons); until then the menu simply shows no Install row.
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+    const onPrompt = (e: Event) => { e.preventDefault(); setInstallPrompt(e as any); };
+    const onInstalled = () => { setIsInstalled(true); setInstallPrompt(null); };
+    window.addEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    if (window.matchMedia("(display-mode: standalone)").matches) setIsInstalled(true);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
   }, []);
   useEffect(() => {
     const el = headerRef.current;
@@ -12152,6 +12175,12 @@ const NAV: NavItem[] =
                   {drawerHomeActive && <span aria-hidden className="absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full bg-[var(--gold)]" />}
                   {dHome} <span>{ui.t("menu.home")}</span>
                 </button>
+                {installPrompt && !isInstalled && (
+                  <button type="button" onClick={async () => { const p = installPrompt; setInstallPrompt(null); setDrawerOpen(false); try { await p.prompt(); } catch {} }} className={drawerRowCls + " border border-[var(--gold)] bg-[var(--accent-soft)]"}>
+                    <span aria-hidden className="flex leading-none">📲</span>
+                    <span className="min-w-0 flex-1 text-left"><span className="block text-sm font-bold">{ui.t("menu.installApp")}</span><span className="block text-xs font-medium text-[var(--dim)]">{ui.t("menu.installAppSub")}</span></span>
+                  </button>
+                )}
                 {user?.role === "seller" && sellerUnread > 0 && (
                   <button type="button" onClick={() => goSellerTab("orders")} className="flex items-center gap-2 rounded-xl border border-[var(--alert)] bg-[var(--alert-bg)] px-3 py-2.5 text-left font-bold text-[var(--text)]">
                     <span aria-hidden className="flex leading-none">{dBell}</span><span className="flex-1 text-sm">{ui.t("notif.newOrder")} ({sellerUnread})</span><span className="rounded-full bg-[var(--alert)] px-2 py-0.5 text-[10px] font-bold text-[var(--alert-ink)]">{ui.t("notif.live")}</span>
