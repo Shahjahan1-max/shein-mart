@@ -9028,6 +9028,26 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <span className="hidden min-w-0 sm:block"><span className="block max-w-32 truncate text-sm font-bold leading-tight text-[var(--text)]">{user.name}</span><span className="block text-[11px] font-semibold leading-tight text-[var(--dim)]">Admin</span></span>
             </span>
           </div>
+          {/* Top group menu: the 8 admin groups as a clean text menu under
+              the top bar, so the admin can jump to any group from the top
+              (like the old pill row, but professional — 8 groups, not 13
+              scattered pills). The sidebar stays as the main nav; this is
+              the quick top route. Badges/alerts show pending items. */}
+          <nav className="mb-4 flex gap-1 overflow-x-auto whitespace-nowrap border-b border-[var(--border)] pb-2" role="navigation" aria-label="Admin groups">
+            {ADMIN_GROUPS.map((g) => {
+              const isActive = g.sections.includes(section);
+              const badge = groupBadge(g);
+              const alert = groupAlert(g);
+              return (
+                <button key={g.id} type="button" aria-label={g.label} aria-current={isActive ? "page" : undefined} onClick={() => setSection(g.sections[0])}
+                  className={`flex shrink-0 items-center gap-1.5 border-b-2 px-2 py-1.5 text-sm font-bold ${isActive ? "border-[var(--accent)] text-[var(--accent-strong)]" : "border-transparent text-[var(--dim)] hover:text-[var(--text)]"}`}>
+                  {g.label}
+                  {alert > 0 && <span className="rounded-full bg-[#DC2626] px-1.5 py-0.5 text-[10px] font-bold text-white">{alert}</span>}
+                  {badge > 0 && <span className="rounded-full bg-[var(--surface-alt)] px-1.5 py-0.5 text-[10px] font-bold">{badge}</span>}
+                </button>
+              );
+            })}
+          </nav>
           {/* Group tabs (DealX-style): only the current group's pages,
               so the admin switches between related pages (Products /
               Seller Products, Wallet / Profit / Plans, …) without a
