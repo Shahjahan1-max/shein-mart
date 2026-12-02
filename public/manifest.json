@@ -1,6 +1,7 @@
 {
   "name": "sheinmart",
   "short_name": "sheinmart",
+  "id": "/",
   "description": "Online shopping marketplace with honest prices across electronics, mobiles, bags and more.",
   "start_url": "/",
   "scope": "/",
