@@ -9,6 +9,11 @@
     <meta name="keywords" content="sheinmart, online shopping, buy online, electronics, mobiles, bags, cash on delivery" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#1a365d" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="sheinmart" />
     <link rel="canonical" href="https://www.sheinmart.com/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -53,6 +58,14 @@
          halfway down the page (reload / restored tab). The app also
          scrolls to top on every view change. -->
     <script>try{history.scrollRestoration="manual";}catch(e){}</script>
+    <!-- PWA: register the service worker so the store is installable. -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("/sw.js").catch(function () {});
+        });
+      }
+    </script>
   </head>
   <body>
     <div
