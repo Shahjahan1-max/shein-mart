@@ -547,11 +547,18 @@ function isEmailOk(v: string): boolean {
 }
 
 // Small "NEW" highlight for features added in the latest update, so the
-// owner can spot at a glance what changed. When it carries an `id`, the
-// badge is a button: clicking it dismisses that highlight for good — the
-// dismissal is saved in this browser (localStorage) so the badge stays
-// gone after reloads too. Theme colours only, no motion.
+// owner can spot at a glance what changed. When it carries an `id`,
+// tapping it dismisses that highlight for good — the dismissal is saved
+// in this browser (localStorage) so the badge stays gone after reloads
+// too. Theme colours only, no motion.
+// The badge is a <span>, NOT a <button>: it often sits inside a nav or
+// drawer row that is itself a <button>, and a button-in-button is invalid
+// HTML — the tap then landed on the badge, which swallowed it
+// (stopPropagation) so the row never navigated until the badge was tapped
+// away first. The tap now both dismisses the badge AND reaches the row,
+// so one tap navigates.
 const DISMISSED_BADGES_KEY = "sheinstore-dismissed-badges";
+const BADGE_DISMISSED_EVENT = "sheinstore:badge-dismissed";
 function loadDismissedBadges(): Set<string> {
   try {
     const raw = localStorage.getItem(DISMISSED_BADGES_KEY);
@@ -560,32 +567,51 @@ function loadDismissedBadges(): Set<string> {
     return new Set();
   }
 }
+// Dismiss a NEW highlight for good. Any badge showing this id hides at
+// once, even when the tap lands on the parent row instead of the badge.
+function dismissBadge(id: string) {
+  const set = loadDismissedBadges();
+  set.add(id);
+  try {
+    localStorage.setItem(DISMISSED_BADGES_KEY, JSON.stringify([...set]));
+  } catch { /* storage full/blocked — still hide for this view */ }
+  try {
+    window.dispatchEvent(new CustomEvent(BADGE_DISMISSED_EVENT, { detail: id }));
+  } catch { /* non-DOM environment — ignore */ }
+}
 function NewBadge({ className, id }: { className?: string; id?: string }) {
   const { t } = useUi();
   const [dismissed, setDismissed] = useState<boolean>(
     () => !!id && loadDismissedBadges().has(id),
   );
+  useEffect(() => {
+    if (!id) return;
+    const onDismiss = (e: Event) => {
+      if ((e as CustomEvent<string>).detail === id) setDismissed(true);
+    };
+    window.addEventListener(BADGE_DISMISSED_EVENT, onDismiss);
+    return () => window.removeEventListener(BADGE_DISMISSED_EVENT, onDismiss);
+  }, [id]);
   if (id && dismissed) return null;
   const cls = `inline-flex shrink-0 items-center rounded-full bg-[var(--gold)] px-1.5 py-px text-[9px] font-extrabold uppercase tracking-wider text-[var(--gold-ink)] ${className ?? ""}`;
   if (!id) return <span className={cls}>{t("common.new")}</span>;
   return (
-    <button
-      type="button"
+    <span
+      role="button"
+      tabIndex={0}
       aria-label={`${t("common.new")} — ${t("common.dismissNew")}`}
       title={t("common.dismissNew")}
-      onClick={(e) => {
-        e.stopPropagation();
-        const set = loadDismissedBadges();
-        set.add(id);
-        try {
-          localStorage.setItem(DISMISSED_BADGES_KEY, JSON.stringify([...set]));
-        } catch { /* storage full/blocked — still hide for this view */ }
-        setDismissed(true);
+      onClick={() => dismissBadge(id)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          dismissBadge(id);
+        }
       }}
       className={cls + " cursor-pointer"}
     >
       {t("common.new")} ✕
-    </button>
+    </span>
   );
 }
 
@@ -12248,7 +12274,7 @@ const NAV: NavItem[] =
                 {user?.role !== "buyer" && (
                 <button
                   type="button"
-                  onClick={() => (user?.role === "seller" ? goSellerTab("orders") : goView("orders"))}
+                  onClick={() => { dismissBadge("drawer-orders"); if (user?.role === "seller") goSellerTab("orders"); else goView("orders"); }}
                   aria-label={user?.role === "seller" ? ui.t("sd.tabOrders") : ui.t("menu.orders")}
                   className="flex items-center gap-3 rounded-xl bg-[var(--accent-soft)] px-3 py-3.5 text-left text-[15px] font-semibold ring-1 ring-[var(--accent)]/40 hover:bg-[var(--surface-alt)]"
                 >
@@ -12267,7 +12293,7 @@ const NAV: NavItem[] =
                   </button>
                 ) : null}
                 {user?.role === "seller" && (
-                  <button type="button" onClick={() => goSellerTab("plans")} className={drawerRowCls}>
+                  <button type="button" onClick={() => { dismissBadge("drawer-plans"); goSellerTab("plans"); }} className={drawerRowCls}>
                     {aCrown} <span className="flex-1">{ui.t("sd.tabPlans")}</span>
                     <NewBadge id="drawer-plans" />
                   </button>
@@ -12548,7 +12574,7 @@ const NAV: NavItem[] =
                 type="button"
                 aria-label={n.key === "cart" && cartCount > 0 ? `${n.label} (${cartCount})` : n.key === "wallet" && walletUnread > 0 ? `${n.label}, ${ui.t("sd.newWalletActivity")}` : n.key === "seller" && sellerPending > 0 ? `${n.label}, ${ui.t("sd.newOrdersToShip")}` : n.label}
                 aria-current={navCurrent(n) ? "page" : undefined}
-                onClick={() => navGo(n)}
+                onClick={() => { if (n.isNew) dismissBadge("nav-products"); navGo(n); }}
                 className={`relative flex min-h-[4rem] flex-col items-center justify-center gap-1 pb-2 pt-2.5 text-[10px] font-medium leading-tight tracking-wide ${
                   navCurrent(n) ? "text-[var(--accent)]" : "text-[var(--dim)]"
                 }`}
@@ -12577,7 +12603,7 @@ const NAV: NavItem[] =
               type="button"
               aria-label={n.key === "cart" && cartCount > 0 ? `${n.label} (${cartCount})` : n.key === "wallet" && walletUnread > 0 ? `${n.label}, ${ui.t("sd.newWalletActivity")}` : n.key === "seller" && sellerPending > 0 ? `${n.label}, ${ui.t("sd.newOrdersToShip")}` : n.label}
               aria-current={navCurrent(n) ? "page" : undefined}
-              onClick={() => navGo(n)}
+              onClick={() => { if (n.isNew) dismissBadge("nav-products"); navGo(n); }}
               className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold lg:px-4 ${
                 navCurrent(n) ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "text-[var(--dim)] hover:bg-[var(--surface-alt)]"
               }`}
