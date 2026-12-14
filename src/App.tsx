@@ -5337,10 +5337,10 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                   {depMethod === "USDT (Crypto)" ? (
                     <DepositAddressCard embedded address={settingsQ.data?.usdtDepositAddress ?? ""} network={settingsQ.data?.depositNetwork ?? "BEP20 (BNB Smart Chain)"} />
                   ) : (
-                    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[var(--surface-alt)] px-3.5 py-3">
-                      <p className="min-w-0 flex-1 text-sm font-medium text-[var(--text)]">{(settingsQ.data?.localDepositNote ?? "").trim() ? settingsQ.data!.localDepositNote : t("dep.local")}</p>
+                    <div className="flex flex-col gap-2.5 rounded-xl bg-[var(--surface-alt)] px-3.5 py-3 sm:flex-row sm:items-center">
+                      <p className="min-w-0 flex-1 text-sm font-medium leading-relaxed text-[var(--text)]">{(settingsQ.data?.localDepositNote ?? "").trim() ? settingsQ.data!.localDepositNote : t("dep.local")}</p>
                       {onGoSupport && (
-                        <button type="button" onClick={onGoSupport} className={ghostBtn + " shrink-0 px-3 py-1.5 text-[13px]"}>
+                        <button type="button" onClick={onGoSupport} className={ghostBtn + " shrink-0 self-start px-3 py-1.5 text-[13px] sm:self-auto"}>
                           💬 {t("dep.contact")}
                         </button>
                       )}
