@@ -10781,12 +10781,10 @@ function LiveChat({
   user,
   onNeedAuth,
   focusSignal,
-  onBack,
 }: {
   user: User;
   onNeedAuth: () => void;
   focusSignal?: number;
-  onBack: () => void;
 }) {
   const { t } = useUi();
   const queryClient = useQueryClient();
@@ -10894,28 +10892,29 @@ function LiveChat({
   return (
     <section
       aria-label={t("sup.liveTitle")}
-      className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
-      style={{ height: "calc(100dvh - var(--header-h, 3.5rem) - 8.5rem)", minHeight: "24rem" }}
+      className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm"
+      style={{ height: "calc(100dvh - var(--header-h, 3.5rem) - 12.5rem)", minHeight: "26rem" }}
     >
       <div className="flex items-center gap-3 border-b border-[var(--border)] px-3 py-2.5 sm:px-4">
-        <button type="button" onClick={onBack} aria-label={t("sup.backToSupport")} className={ghostBtn + " shrink-0 px-3 py-1.5 text-[13px]"}>
-          {t("sup.backToSupport")}
-        </button>
-        <AvatarInitial name={t("sup.admin")} tone="teal" />
+        <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0b7a5e] text-white shadow-md">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" /><path d="M9 12l2 2 4-4" /></svg>
+        </span>
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-base font-bold leading-tight text-[var(--text)]">{t("sup.admin")}</h3>
+          <h3 className="font-display text-base font-bold leading-tight text-[var(--text)]">{t("sup.liveTitle")}</h3>
           <p className="truncate text-xs leading-snug text-[var(--dim)]">{t("sup.liveSub")}</p>
         </div>
         <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--success-bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--success-text)]">
           <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          {t("sup.livePill")}
+          {t("sup.tabLive")}
         </span>
       </div>
       {!user || user.role === "admin" ? (
-        <div className="flex-1 overflow-y-auto p-4">
-          <p className="text-sm text-[var(--dim)]">{t("sup.liveSignIn")}</p>
+        <div className="flex flex-1 flex-col items-center justify-center bg-[var(--bg)] px-4 py-10 text-center" style={chatBgStyle}>
+          <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0b7a5e] text-2xl text-white shadow-md">🎧</span>
+          <h4 className="mt-4 font-display text-lg font-extrabold text-[var(--text)]">{t("sup.welcomeT")}</h4>
+          <p className="mt-1 max-w-sm text-sm leading-relaxed text-[var(--dim)]">{user ? t("sup.adminNote") : t("sup.liveSignIn")}</p>
           {!user && (
-            <button type="button" onClick={onNeedAuth} className={primaryBtn + " mt-2"}>
+            <button type="button" onClick={onNeedAuth} className="mt-4 rounded-full bg-[#0b7a5e] px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#096a51] hover:shadow-lg">
               {t("header.signIn")}
             </button>
           )}
@@ -10938,11 +10937,11 @@ function LiveChat({
               {chat.isPending ? (
                 <p className="py-4 text-center text-sm text-[var(--dim)]">{t("common.loading")}</p>
               ) : messages.length === 0 ? (
-                <div className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center">
-                  <span aria-hidden className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[#0b7a5e] text-3xl text-white shadow-md">🎧</span>
-                  <h4 className="mt-4 font-display text-lg font-extrabold text-[var(--text)]">{t("sup.welcomeT")}</h4>
+                <div className="flex flex-1 flex-col items-center justify-center px-4 py-6 text-center">
+                  <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0b7a5e] text-2xl text-white shadow-md">🎧</span>
+                  <h4 className="mt-3.5 font-display text-lg font-extrabold text-[var(--text)]">{t("sup.welcomeT")}</h4>
                   <p className="mt-1 max-w-sm text-sm leading-relaxed text-[var(--dim)]">{t("sup.welcomeSub")}</p>
-                  <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  <div className="mt-4 flex flex-wrap justify-center gap-2">
                     {[t("sup.quickOrder"), t("sup.quickSeller"), t("sup.quickPayment")].map((q) => (
                       <button
                         key={q}
@@ -11026,7 +11025,6 @@ function SupportView({
   settings,
   onNeedAuth,
   focusSignal,
-  startInChat,
 }: {
   user: User;
   settings: ApiResponse<typeof api, "getSettings"> | undefined;
@@ -11036,15 +11034,11 @@ function SupportView({
 }) {
   const { t, lang } = useUi();
   const queryClient = useQueryClient();
-  // Landing rule (owner's choice): arriving through the general
-  // Support / Customer Service entry shows the Customer Support
-  // OVERVIEW first — Live Chat card, WhatsApp, Email, FAQ and ticket —
-  // so all services are visible. The dedicated chat view opens only
-  // from the overview's "Open Chat" button, or directly when the entry
-  // point's explicit purpose is the chat itself (startInChat: Forgot
-  // Password "Open Live Chat", deposit / verification contact buttons).
-  // Back inside the chat returns here, to the full Support page.
-  const [chatOpen, setChatOpen] = useState(!!startInChat);
+  // Landing rule (owner's instruction 2026-12-14, DealX style):
+  // clicking Support opens DIRECTLY on the Live Support tab with the
+  // chat already open under the tabs — no overview card, no extra
+  // "Open Chat" click, no Back button. Tickets and FAQ are the other
+  // tabs; WhatsApp/Telegram/Email are quick-contact pills.
   const [form, setForm] = useState({
     name: user?.name ?? "",
     email: user?.email ?? "",
@@ -11104,18 +11098,10 @@ function SupportView({
       ? telegramRaw
       : `https://t.me/${telegramRaw.replace(/^@/, "")}`
     : "";
-  const telegramDisplay = telegramRaw && !/^https?:\/\//i.test(telegramRaw)
-    ? `@${telegramRaw.replace(/^@/, "")}`
-    : telegramRaw;
-
-  if (chatOpen) {
-    return <LiveChat user={user} onNeedAuth={onNeedAuth} focusSignal={focusSignal} onBack={() => setChatOpen(false)} />;
-  }
 
   return (
     <div>
       <h2 className="font-display text-2xl font-bold text-[var(--text)]">{t("sup.title")}</h2>
-      <p className="mt-1 text-sm text-[var(--dim)]">{t("sup.sub")}</p>
 
       {/* Support tabs — Live Support / Tickets / FAQ, with quick-contact
           pills for the channels the Admin has switched on. */}
@@ -11161,71 +11147,9 @@ function SupportView({
       </div>
 
       {supTab === "live" && (
-        <>
-          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
-            <AvatarInitial name={t("sup.admin")} className="h-12 w-12 text-base" tone="teal" />
-            <div className="min-w-0 flex-1">
-              <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">
-                {t("sup.liveTitle")}
-                <span className="flex items-center gap-1.5 rounded-full bg-[var(--success-bg)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--success-text)]">
-                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  {t("sup.livePill")}
-                </span>
-                {chatUnread > 0 && (
-                  <span className="rounded-full bg-[var(--alert)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--alert-ink)]">{chatUnread}</span>
-                )}
-              </h3>
-              <p className="mt-1 text-sm text-[var(--dim)]">{t("sup.liveSub")}</p>
-              <button type="button" onClick={() => setChatOpen(true)} aria-label={t("sup.openChat")} className="mt-3 rounded-full bg-[#0b7a5e] px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#096a51] hover:shadow-lg">
-                💬 {t("sup.openChat")}
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {settings?.supportWhatsapp && (
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-            <h3 className="font-display font-bold text-[var(--text)]">{t("sup.whatsappT")}</h3>
-            <p className="mt-1 text-sm text-[var(--dim)]">{settings.supportWhatsapp}</p>
-            <a
-              href={`https://wa.me/${whatsappIntl}`}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-3 inline-block rounded-lg bg-[#25d366] px-4 py-2.5 font-display text-sm font-bold text-white"
-            >
-              {t("sup.whatsappBtn")}
-            </a>
-          </div>
-        )}
-        <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <h3 className="font-display font-bold text-[var(--text)]">{t("sup.emailT")}</h3>
-          {settings?.supportEmail ? (
-            <p className="mt-1 text-sm text-[var(--dim)]">
-              <a className="break-all font-semibold text-[var(--accent)]" href={`mailto:${settings.supportEmail}`}>
-                {settings.supportEmail}
-              </a>
-            </p>
-          ) : (
-            <p className="mt-1 text-sm text-[var(--dim)]">{t("sup.emailSoon")}</p>
-          )}
-          <p className="mt-2 text-xs text-[var(--dim)]">{t("sup.timings")}</p>
+        <div className="mt-4">
+          <LiveChat user={user} onNeedAuth={onNeedAuth} focusSignal={focusSignal} />
         </div>
-        {telegramLink && (
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-            <h3 className="font-display font-bold text-[var(--text)]">{t("sup.telegramT")}</h3>
-            <p className="mt-1 text-sm text-[var(--dim)]">{telegramDisplay}</p>
-            <a
-              href={telegramLink}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-3 inline-block rounded-lg bg-[#229ED9] px-4 py-2.5 font-display text-sm font-bold text-white"
-            >
-              {t("sup.telegramBtn")}
-            </a>
-          </div>
-        )}
-          </div>
-        </>
       )}
 
       {supTab === "faq" && (

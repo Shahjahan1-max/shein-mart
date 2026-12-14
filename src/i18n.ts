@@ -806,10 +806,13 @@ export const STR = {
   "sup.sub": {
     en: "Have a question or a problem? Chat live with Customer Service below, check the FAQ, open a ticket, or reach us on WhatsApp / email.",
     hi: "कोई सवाल या समस्या? नीचे ग्राहक सेवा से लाइव चैट करें, FAQ देखें, टिकट बनाएँ, या WhatsApp / ईमेल पर संपर्क करें।", ar: "لديك سؤال أو مشكلة؟ تحدث مباشرة مع خدمة العملاء أدناه، راجع الأسئلة الشائعة، افتح تذكرة، أو تواصل معنا عبر WhatsApp / البريد الإلكتروني."},
-  "sup.liveTitle": { en: "💬 Live Chat with Customer Service", hi: "💬 ग्राहक सेवा से लाइव चैट" , ar: "💬 دردشة مباشرة مع خدمة العملاء"},
+  "sup.liveTitle": { en: "sheinmart Live Support", hi: "sheinmart लाइव सपोर्ट" , ar: "الدعم المباشر من sheinmart"},
   "sup.liveSub": {
-    en: "Messages are saved in the store. Our Customer Service team replies, and the reply appears right here.",
-    hi: "संदेश स्टोर में सहेजे जाते हैं। हमारी ग्राहक सेवा टीम जवाब देती है और जवाब यहीं दिखता है।", ar: "تُحفظ الرسائل في المتجر. يرد فريق خدمة العملاء ويظهر الرد هنا مباشرة."},
+    en: "Official support representative · replies appear right here in this chat",
+    hi: "आधिकारिक सहायता प्रतिनिधि · जवाब यहीं इस चैट में दिखेगा", ar: "ممثل الدعم الرسمي · تظهر الردود هنا في هذه المحادثة"},
+  "sup.adminNote": {
+    en: "You are signed in as Admin — customer chats are answered from Admin → Support.",
+    hi: "आप एडमिन के रूप में साइन इन हैं — ग्राहक चैट का जवाब एडमिन → सहायता से दिया जाता है।", ar: "أنت مسجل الدخول كمسؤول — يتم الرد على محادثات العملاء من المسؤول ← الدعم."},
   "sup.liveSignIn": {
     en: "Sign in with your account to chat live with Customer Service.",
     hi: "ग्राहक सेवा से लाइव चैट के लिए अपने खाते से साइन इन करें।", ar: "سجّل الدخول بحسابك للدردشة المباشرة مع خدمة العملاء."},
