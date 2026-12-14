@@ -4432,16 +4432,19 @@ function AccountView({
               kind="photo"
               hasFile={user.hasPhotoFile}
               fallbackText={user.name}
-              className="h-12 w-12 shrink-0 rounded-full text-lg"
+              className="h-16 w-16 shrink-0 rounded-full text-2xl ring-4 ring-[var(--surface-alt)]"
             />
             <div className="min-w-0">
-              <h2 className="font-display text-2xl font-bold leading-tight text-[var(--text)]">
+              <h2 className="font-display text-2xl font-extrabold leading-tight text-[var(--text)]">
                 {t("acc.profile")}
               </h2>
-              <p className="truncate text-sm text-[var(--dim)]">
+              <p className="truncate text-sm font-semibold text-[var(--text)]">
                 {user.name}
                 <VerifiedNamePill user={user} />
                 {user.role === "seller" && user.storeName ? ` · ${user.storeName}` : ""}
+              </p>
+              <p className="truncate text-sm text-[var(--dim)]">
+                <span className="capitalize">{user.role}</span> {t("acc.accountWord")}{loginId ? ` · ${loginId}` : ""}
               </p>
               <p className="text-sm text-[var(--dim)]">
                 {t("acc.country")}: {user.country ?? t("acc.notSet")}
@@ -4458,7 +4461,7 @@ function AccountView({
     if (section === "preferences") {
       // ---- Language & Currency section (moved here from the header) ----
       return (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div>
           <button
             type="button"
             onClick={() => setSection("menu")}
@@ -4467,7 +4470,7 @@ function AccountView({
           >
             <span aria-hidden className="inline-block rtl:-scale-x-100">←</span> {t("acc.back")}
           </button>
-          <div className="mt-4">
+          <div className="mt-3">
             <PrefsCard
               lang={lang}
               currency={currency}
@@ -4567,7 +4570,7 @@ function AccountView({
               </span>
             )}
             <div className="min-w-0">
-              <h2 className="font-display text-3xl font-extrabold leading-tight text-[#0E4F53]">
+              <h2 className="font-display text-2xl font-extrabold leading-tight text-[#0E4F53]">
                 {t("menu.myAccount")}
               </h2>
               <p className="mt-1 text-sm font-semibold text-[#3D6B68]">
