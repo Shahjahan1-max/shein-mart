@@ -645,8 +645,8 @@ export const STR = {
   // Seller profile photo & store logo (self-service change)
   "prof.title": { en: "Profile Photo & Store Logo", hi: "प्रोफ़ाइल फ़ोटो और दुकान लोगो" , ar: "الصورة الشخصية وشعار المتجر"},
   "prof.sub": {
-    en: "Your profile photo and store logo show in your store header and your account. Tap “Change Photo” or “Change Logo”, pick an image from your device and tap Save — it updates everywhere at once.",
-    hi: "आपकी प्रोफ़ाइल फ़ोटो और दुकान लोगो आपकी दुकान के ऊपर और आपके खाते में दिखते हैं। “फ़ोटो बदलें” या “लोगो बदलें” दबाकर अपने डिवाइस से तस्वीर चुनें और सेव करें — हर जगह एक साथ बदल जाएगी।", ar: "تظهر صورتك الشخصية وشعار متجرك في ترويسة متجرك وحسابك. اضغط «تغيير الصورة» أو «تغيير الشعار»، واختر صورة من جهازك واضغط حفظ — تُحدّث في كل مكان في وقت واحد."},
+    en: "Shown in your store header and account.",
+    hi: "आपकी दुकान और खाते में दिखते हैं।", ar: "تظهر في ترويسة متجرك وحسابك."},
   "prof.changePhoto": { en: "Change Photo", hi: "फ़ोटो बदलें" , ar: "تغيير الصورة"},
   "prof.changeLogo": { en: "Change Logo", hi: "लोगो बदलें" , ar: "تغيير الشعار"},
   "prof.chooseImage": { en: "Choose Image", hi: "तस्वीर चुनें" , ar: "اختر صورة"},
@@ -664,8 +664,8 @@ export const STR = {
     hi: "यह फ़ोटो बहुत बड़ी है — कृपया 12 MB से छोटी फ़ोटो चुनें। छोटी फ़ोटो सेव करते समय अपने आप कंप्रेस हो जाती है।", ar: "هذه الصورة كبيرة جدًا — يرجى اختيار واحدة أقل من 12 MB. تُضغط الصور الأصغر تلقائيًا عند الحفظ."},
   "prof.titlePhotoOnly": { en: "Profile Photo", hi: "प्रोफ़ाइल फ़ोटो" , ar: "الصورة الشخصية"},
   "prof.subPhotoOnly": {
-    en: "Your profile photo shows on your account. Tap “Change Photo”, pick an image from your device and tap Save — it updates everywhere at once.",
-    hi: "आपकी प्रोफ़ाइल फ़ोटो आपके खाते में दिखती है। “फ़ोटो बदलें” दबाकर अपने डिवाइस से तस्वीर चुनें और सेव करें — हर जगह एक साथ बदल जाएगी।", ar: "تظهر صورتك الشخصية في حسابك. اضغط «تغيير الصورة»، واختر صورة من جهازك واضغط حفظ — تُحدّث في كل مكان في وقت واحد."},
+    en: "Shown on your account.",
+    hi: "आपके खाते में दिखती है।", ar: "تظهر في حسابك."},
 
   // Account menu (tidy option list; editing lives inside Profile)
   "acc.profile": { en: "Profile", hi: "प्रोफ़ाइल" , ar: "الملف الشخصي"},
