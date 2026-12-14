@@ -971,6 +971,7 @@ export const STR = {
   "adm.reject": { en: "Reject", hi: "अस्वीकार करें" , ar: "رفض"},
   "adm.liveChats": { en: "Live Chats", hi: "लाइव चैट" , ar: "الدردشات المباشرة"},
   "adm.supportCenter": { en: "Support Center", hi: "सहायता केंद्र" , ar: "مركز الدعم"},
+  "adm.tools": { en: "Tools", hi: "टूल्स" , ar: "الأدوات"},
   "adm.selectChat": { en: "Select a conversation", hi: "बातचीत चुनें" , ar: "اختر محادثة"},
   "adm.selectChatSub": { en: "Choose a chat from the list to see the history or reply to the customer.", hi: "इतिहास देखने या ग्राहक को जवाब देने के लिए सूची से चैट चुनें।" , ar: "اختر محادثة من القائمة لعرض السجل أو الرد على العميل."},
   "adm.noChats": { en: "No live chats yet.", hi: "अभी कोई लाइव चैट नहीं।" , ar: "لا توجد دردشات مباشرة بعد."},
