@@ -5084,170 +5084,9 @@ function DepositAddressCard({ address, network }: { address: string; network: st
   );
 }
 
-/* --------------------- Inline deposit (short balance) -------------------- */
-
-// Compact deposit form shown WHERE the seller is stuck with a short
-// balance (deliver-order confirmation, plan purchase) so they can add
-// money without leaving the page. Same backend action, same proof rule
-// (reference ID OR screenshot) and same enabled-method switches as the
-// Wallet page deposit form; the amount is prefilled with the shortfall.
-function InlineDepositForm({ user, neededInr, noteText, sentText, onGoSupport }: { user: NonNullable<User>; neededInr: number; noteText: string; sentText: string; onGoSupport?: () => void }) {
-  const { t, fmt, currency } = useUi();
-  const queryClient = useQueryClient();
-  const settingsQ = useQuery({ queryKey: ["settings"], queryFn: () => api.getSettings({}), refetchOnMount: "always" });
-  const depositsOn = settingsQ.data?.depositsEnabled ?? true;
-  const pmUpi = settingsQ.data?.paymentUpiEnabled ?? true;
-  const pmBank = settingsQ.data?.paymentBankEnabled ?? true;
-  const pmUsdt = settingsQ.data?.paymentUsdtEnabled ?? true;
-  const depMethods = [pmUpi ? "UPI" : null, pmBank ? "Bank Transfer" : null, pmUsdt ? "USDT (Crypto)" : null].filter(Boolean) as Array<"UPI" | "Bank Transfer" | "USDT (Crypto)">;
-  // Prefill with the shortfall, rounded UP in display currency so the
-  // converted INR never lands a rupee short of what the order needs.
-  const prefill = currency === "INR" ? String(neededInr) : (Math.ceil((neededInr / USD_RATE) * 100) / 100).toFixed(2);
-  const [amount, setAmount] = useState(prefill);
-  const [method, setMethod] = useState<"UPI" | "Bank Transfer" | "USDT (Crypto)">("UPI");
-  const depMethod = depMethods.includes(method) ? method : depMethods[0];
-  const [reference, setReference] = useState("");
-  const [note, setNote] = useState(noteText);
-  const [shot, setShot] = useState<ChatAttachmentData | null>(null);
-  const [shotErr, setShotErr] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
-  async function pickShot(f: File | null) {
-    setShotErr(null);
-    if (!f) return;
-    const r = await readDepositScreenshot(f);
-    if (!r.ok) { setShotErr(r.error); return; }
-    setShot(r.att);
-  }
-  const deposit = useMutation({
-    mutationFn: () =>
-      api.requestDeposit({
-        sellerId: user.id,
-        amountInr: toInr(parseFloat(amount) || 0, currency),
-        method: depMethod ?? method,
-        reference,
-        note: note || undefined,
-        screenshot: shot ?? undefined,
-      }),
-    onSuccess: () => {
-      setSent(true);
-      setErr(null);
-      queryClient.invalidateQueries({ queryKey: ["wallet"] });
-      queryClient.invalidateQueries({ queryKey: ["seller-dashboard"] });
-    },
-    onError: (e) => setErr(String(e)),
-  });
-  if (sent) {
-    return (
-      <p role="status" className="mt-3 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">
-        ✓ {sentText}
-      </p>
-    );
-  }
-  if (settingsQ.isPending) {
-    return <p className="mt-3 py-3 text-center text-sm text-[var(--dim)]">{t("common.loading")}</p>;
-  }
-  if (!depositsOn || depMethods.length === 0) {
-    return (
-      <div role="status" className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-        <p className="text-sm font-bold text-[var(--text)]">⏸ {t(!depositsOn ? "dep.off" : "pm.depUnavailable")}</p>
-        {onGoSupport && (
-          <button type="button" onClick={onGoSupport} className={primaryBtn + " mt-3"}>
-            💬 {t("dep.contact")}
-          </button>
-        )}
-      </div>
-    );
-  }
-  const amountInr = toInr(parseFloat(amount) || 0, currency);
-  return (
-    <div className="mt-3 flex flex-col gap-3">
-      {depMethod === "USDT (Crypto)" && (
-        <DepositAddressCard address={settingsQ.data?.usdtDepositAddress ?? ""} network={settingsQ.data?.depositNetwork ?? "BEP20 (BNB Smart Chain)"} />
-      )}
-      {(depMethod === "UPI" || depMethod === "Bank Transfer") && (
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
-          <p className="text-sm font-medium text-[var(--text)]">{(settingsQ.data?.localDepositNote ?? "").trim() ? settingsQ.data!.localDepositNote : t("dep.local")}</p>
-          {onGoSupport && (
-            <button type="button" onClick={onGoSupport} className={ghostBtn + " mt-2 px-3 py-2 text-[13px]"}>
-              💬 {t("dep.contact")}
-            </button>
-          )}
-        </div>
-      )}
-      <form
-        className="flex flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setErr(null);
-          setShotErr(null);
-          if (!reference.trim() && !shot) {
-            setErr(t("dep.hashOrShotErr"));
-            return;
-          }
-          deposit.mutate();
-        }}
-      >
-        <h4 className="flex items-center gap-2 font-display text-lg font-extrabold text-[var(--text)]">{aDownload} {t("w.deposit")}</h4>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label={`${t("w.amount")} (${currency})`}>
-            <input required type="number" min={1} step="any" value={amount} onChange={(e) => setAmount(e.target.value)} className={inputCls} aria-label="Deposit amount" />
-          </Field>
-          <Field label={t("w.method")}>
-            <select value={depMethod} onChange={(e) => setMethod(e.target.value as typeof method)} className={inputCls} aria-label="Deposit method">
-              {depMethods.map((m) => (
-                <option key={m} value={m}>{m === "UPI" ? t("w.upi") : m === "Bank Transfer" ? t("w.bankTransfer") : t("dep.usdtMethod")}</option>
-              ))}
-            </select>
-          </Field>
-        </div>
-        {amountInr > 0 && amountInr < neededInr && (
-          <p role="alert" className="rounded-lg bg-[var(--amber-bg)] px-3 py-2 text-xs font-semibold leading-snug text-[var(--text)]">
-            ⚠ {t("plan.shortfall").replace("{amount}", fmt(neededInr - amountInr))}
-          </p>
-        )}
-        <Field label={shot ? (depMethod === "USDT (Crypto)" ? t("dep.txnHashOpt") : t("dep.txnRefOpt")) : (depMethod === "USDT (Crypto)" ? t("dep.txnHash") : t("w.txnRef"))}>
-          <input required={!shot} value={reference} onChange={(e) => setReference(e.target.value)} className={inputCls} aria-label={depMethod === "USDT (Crypto)" ? "Transaction hash" : "Transaction reference ID"} />
-        </Field>
-        <div>
-          <Field label={t("dep.shotLabel")}>
-            <input
-              type="file"
-              accept="image/jpeg,image/png"
-              aria-label="Payment screenshot"
-              onChange={(e) => {
-                pickShot(e.target.files?.[0] ?? null);
-                e.target.value = "";
-              }}
-              className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
-            />
-          </Field>
-          <p className="mt-1 text-[11px] leading-snug text-[var(--dim)]">{t("dep.shotHint")}</p>
-          {shot && (
-            <span className="mt-1.5 flex w-fit max-w-full items-center gap-1 rounded-lg bg-[var(--surface-alt)] px-2 py-1 text-xs font-semibold text-[var(--text)]">
-              <span className="truncate">📷 {shot.fileName} — {t("dep.shotAttached")}</span>
-              <button type="button" aria-label="Remove payment screenshot" onClick={() => setShot(null)} className="shrink-0 px-1 font-bold text-rose-600">
-                ✕
-              </button>
-            </span>
-          )}
-          {shotErr && <p role="alert" className="mt-1.5 text-xs font-semibold text-rose-600">⚠ {shotErr}</p>}
-        </div>
-        <Field label={t("w.note")}>
-          <input value={note} onChange={(e) => setNote(e.target.value)} className={inputCls} aria-label="Deposit note" />
-        </Field>
-        {err && <p role="alert" className="text-sm font-semibold text-rose-600">⚠ {err}</p>}
-        <button type="submit" disabled={deposit.isPending} className={primaryBtn + " self-start"}>
-          {deposit.isPending ? t("common.loading") : t("w.submitDeposit")}
-        </button>
-      </form>
-    </div>
-  );
-}
-
 /* ------------------------------- Wallet ---------------------------------- */
 
-function WalletPanel({ user, compact, onGoSupport }: { user: NonNullable<User>; compact?: boolean; onGoSupport?: () => void }) {
+function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepositUsed }: { user: NonNullable<User>; compact?: boolean; onGoSupport?: () => void; initialDeposit?: { amountInr: number; note: string } | null; onInitialDepositUsed?: () => void }) {
   const { t, fmt, currency } = useUi();
   const queryClient = useQueryClient();
   const wallet = useQuery({
@@ -5269,7 +5108,20 @@ function WalletPanel({ user, compact, onGoSupport }: { user: NonNullable<User>; 
   const depMethods = [pmUpi ? "UPI" : null, pmBank ? "Bank Transfer" : null, pmUsdt ? "USDT (Crypto)" : null].filter(Boolean) as Array<"UPI" | "Bank Transfer" | "USDT (Crypto)">;
   const wdMethods = [pmUpi ? "UPI" : null, pmBank ? "Bank Account" : null, pmUsdt ? "USDT (Crypto)" : null].filter(Boolean) as Array<"UPI" | "Bank Account" | "USDT (Crypto)">;
   const [tab, setTab] = useState<"deposit" | "withdraw">("deposit");
-  const [dep, setDep] = useState({ amount: "", method: "UPI" as "UPI" | "Bank Transfer" | "USDT (Crypto)", reference: "", note: "" });
+  // Arriving from a short-balance Deposit button (deliver order / buy
+  // plan): the deposit amount is prefilled with the exact shortfall,
+  // rounded UP in display currency so it never lands a rupee short,
+  // and the note says what the deposit is for. Consumed once.
+  const [dep, setDep] = useState(() => ({
+    amount: initialDeposit ? (currency === "INR" ? String(initialDeposit.amountInr) : (Math.ceil((initialDeposit.amountInr / USD_RATE) * 100) / 100).toFixed(2)) : "",
+    method: "UPI" as "UPI" | "Bank Transfer" | "USDT (Crypto)",
+    reference: "",
+    note: initialDeposit?.note ?? "",
+  }));
+  useEffect(() => {
+    if (initialDeposit) onInitialDepositUsed?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const depMethod = depMethods.includes(dep.method) ? dep.method : depMethods[0];
   // Optional payment screenshot for the deposit request: the seller can
   // attach one INSTEAD of typing the Transaction Hash (or as well).
@@ -5980,8 +5832,11 @@ function SellerView({
   }, [tab, walletUnread]);
   const [orderSection, setOrderSection] = useState<"pending" | "shipment" | "completed">("pending");
   const [deliverFor, setDeliverFor] = useState<number | null>(null);
-  const [depositFor, setDepositFor] = useState<number | null>(null);
-  const [planDepositOpen, setPlanDepositOpen] = useState(false);
+  // Deposit shortcut: when the wallet balance is short (deliver order /
+  // buy plan), the Deposit button takes the seller to the Wallet tab
+  // with the deposit amount + note prefilled — the deposit itself is
+  // always done on the Wallet page, never inline in a dialog.
+  const [walletDepositPrefill, setWalletDepositPrefill] = useState<{ amountInr: number; note: string } | null>(null);
   const [deliverMsg, setDeliverMsg] = useState<string | null>(null);
   const [deliverErr, setDeliverErr] = useState<string | null>(null);
   const deliverOrder = useMutation({
@@ -5990,10 +5845,9 @@ function SellerView({
       if (!r.ok) {
         // Insufficient balance: never surface the backend's raw INR
         // error — the dialog already shows the shortfall in the
-        // seller's display currency; open the inline deposit form.
+        // seller's display currency with a Deposit button to Wallet.
         if (/not enough wallet balance/i.test(r.error ?? "")) {
           setDeliverErr(null);
-          setDepositFor(orderId);
           queryClient.invalidateQueries({ queryKey: ["wallet"] });
           return;
         }
@@ -6001,7 +5855,6 @@ function SellerView({
         return;
       }
       setDeliverFor(null);
-      setDepositFor(null);
       setDeliverErr(null);
       setDeliverMsg(`✓ Order #${orderId} — ${r.paidAmount > 0 ? `${t("wpay.paidWord")} ${fmt(r.paidAmount)} · ` : ""}${t("sord.shippedOk")} ${t("wpay.newBalance")}: ${fmt(r.newBalance)}`);
       setOrderSection("shipment");
@@ -6316,7 +6169,7 @@ function SellerView({
                           <button
                             type="button"
                             aria-label={`Deliver order ${o.id} by paying from wallet`}
-                            onClick={() => { if (isNew) markOrderViewed.mutate(o.id); setOrderSection("pending"); setDeliverFor(o.id); setDepositFor(null); setDeliverErr(null); setDeliverMsg(null); setTab("orders"); }}
+                            onClick={() => { if (isNew) markOrderViewed.mutate(o.id); setOrderSection("pending"); setDeliverFor(o.id); setDeliverErr(null); setDeliverMsg(null); setTab("orders"); }}
                             className={goldBtn + " px-4 py-2.5 text-sm"}
                           >
                             🚚 {t("sord.deliverBtn")}
@@ -6520,16 +6373,7 @@ function SellerView({
                       {buyResult.kind === "insufficient" && (
                         <>
                           <p className="mt-1.5">{t("plan.shortfall").replace("{amount}", fmt(buyResult.shortfall))}</p>
-                          <button type="button" aria-expanded={planDepositOpen} onClick={() => setPlanDepositOpen(!planDepositOpen)} className="mt-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)]">💰 {t("sord.depositHere").replace("{amount}", fmt(buyResult.shortfall))}</button>
-                          {planDepositOpen && (
-                            <InlineDepositForm
-                              user={user}
-                              neededInr={buyResult.shortfall}
-                              noteText={t("plan.depNote")}
-                              sentText={t("plan.depSentLine")}
-                              onGoSupport={onGoSupport}
-                            />
-                          )}
+                          <button type="button" onClick={() => { setWalletDepositPrefill({ amountInr: buyResult.shortfall, note: t("plan.depNote") }); setTab("wallet"); }} className="mt-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)]">💰 {t("sord.depositHere").replace("{amount}", fmt(buyResult.shortfall))}</button>
                         </>
                       )}
                     </div>
@@ -6650,7 +6494,7 @@ function SellerView({
                               <button
                                 type="button"
                                 aria-label={`Deliver order ${o.id} by paying from wallet`}
-                                onClick={() => { setDeliverFor(o.id); setDepositFor(null); setDeliverErr(null); setDeliverMsg(null); }}
+                                onClick={() => { setDeliverFor(o.id); setDeliverErr(null); setDeliverMsg(null); }}
                                 className={goldBtn + " ml-auto px-4 py-2 text-sm"}
                               >
                                 🚚 {t("sord.deliverBtn")}
@@ -6704,45 +6548,36 @@ function SellerView({
                               {short && pendingDep > 0 && <p role="status" className="mt-1.5 rounded-lg bg-[var(--amber-bg)] px-3 py-2 text-xs font-semibold leading-snug text-[var(--text)]">⏳ {t("sord.pendingDepLine").replace("{amount}", fmt(pendingDep))}</p>}
                               {deliverErr && <p role="alert" className="mt-2 rounded-lg bg-[var(--danger-bg)] px-3 py-2 text-sm font-semibold text-[var(--danger-text-700)]">⚠ {deliverErr}</p>}
                               <div className="mt-3 flex flex-wrap gap-2">
-                                {short && (
+                                {short ? (
                                   <button
                                     type="button"
-                                    aria-label={`Deposit money to deliver order ${o.id}`}
-                                    aria-expanded={depositFor === o.id}
-                                    onClick={() => setDepositFor(depositFor === o.id ? null : o.id)}
+                                    aria-label={`Deposit money in wallet to deliver order ${o.id}`}
+                                    onClick={() => { setWalletDepositPrefill({ amountInr: shortfall, note: t("sord.depNoteOrder").replace("{id}", String(o.id)) }); setTab("wallet"); }}
                                     className={goldBtn + " px-4 py-2 text-sm"}
                                   >
                                     💰 {t("sord.depositHere").replace("{amount}", fmt(shortfall))}
                                   </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    aria-label={`Confirm pay from wallet and deliver order ${o.id}`}
+                                    disabled={deliverOrder.isPending}
+                                    onClick={() => deliverOrder.mutate(o.id)}
+                                    className={goldBtn + " px-4 py-2 text-sm"}
+                                  >
+                                    {deliverOrder.isPending ? t("common.loading") : `💳 ${t("sord.confirmDeliver")}`}
+                                  </button>
                                 )}
-                                <button
-                                  type="button"
-                                  aria-label={`Confirm pay from wallet and deliver order ${o.id}`}
-                                  disabled={deliverOrder.isPending || short}
-                                  onClick={() => deliverOrder.mutate(o.id)}
-                                  className={(short ? ghostBtn + " cursor-not-allowed opacity-50" : goldBtn) + " px-4 py-2 text-sm"}
-                                >
-                                  {deliverOrder.isPending ? t("common.loading") : `💳 ${t("sord.confirmDeliver")}`}
-                                </button>
                                 <button
                                   type="button"
                                   aria-label={`Cancel delivering order ${o.id}`}
                                   disabled={deliverOrder.isPending}
-                                  onClick={() => { setDeliverFor(null); setDepositFor(null); setDeliverErr(null); }}
+                                  onClick={() => { setDeliverFor(null); setDeliverErr(null); }}
                                   className={ghostBtn + " px-4 py-2 text-sm"}
                                 >
                                   {t("adm.cancel")}
                                 </button>
                               </div>
-                              {short && depositFor === o.id && (
-                                <InlineDepositForm
-                                  user={user}
-                                  neededInr={shortfall}
-                                  noteText={t("sord.depNoteOrder").replace("{id}", String(o.id))}
-                                  sentText={t("sord.depSentLine")}
-                                  onGoSupport={onGoSupport}
-                                />
-                              )}
                             </div>
                           )}
                         </div>
@@ -6800,7 +6635,7 @@ function SellerView({
 
       {tab === "wallet" && (
         <div>
-          <WalletPanel user={user} onGoSupport={onGoSupport} />
+          <WalletPanel user={user} onGoSupport={onGoSupport} initialDeposit={walletDepositPrefill} onInitialDepositUsed={() => setWalletDepositPrefill(null)} />
         </div>
       )}
 
