@@ -991,6 +991,8 @@ export const STR = {
   "foot.markets": { en: "Operating markets", hi: "संचालन क्षेत्र" , ar: "الأسواق التي نعمل فيها"},
   "foot.address": { en: "Business address", hi: "व्यवसाय का पता" , ar: "عنوان العمل"},
   "foot.contactSoon": { en: "Contact details coming soon — reach us anytime via Live Chat.", hi: "संपर्क विवरण जल्द आ रहा है — लाइव चैट से कभी भी संपर्क करें।" , ar: "تفاصيل الاتصال قريباً — تواصل معنا في أي وقت عبر الدردشة المباشرة."},
+  "foot.rights": { en: "All rights reserved.", hi: "सर्वाधिकार सुरक्षित।" , ar: "جميع الحقوق محفوظة."},
+  "foot.payments": { en: "We accept Cash on Delivery, UPI, Bank Transfer and USDT.", hi: "हम कैश ऑन डिलीवरी, UPI, बैंक ट्रांसफर और USDT स्वीकार करते हैं।" , ar: "نقبل الدفع عند الاستلام وUPI والتحويل البنكي وUSDT."},
 
   "adm.sec.overview": { en: "Dashboard Overview", hi: "डैशबोर्ड अवलोकन" , ar: "نظرة عامة على لوحة التحكم"},
       "adm.viewAll": { en: "View All", hi: "सभी देखें" , ar: "عرض الكل"},

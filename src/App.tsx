@@ -729,9 +729,11 @@ function ProductCard({
               {fmt(product.oldPrice)}
             </p>
           )}
-          <p className={`mt-1.5 inline-block rounded-md bg-[var(--surface-alt)] px-1.5 py-0.5 font-semibold text-[var(--accent)] ${dense ? "text-[10px] leading-snug" : "text-xs"}`}>
-            {t("shop.sellerProfit")} {fmt(product.profitAmount)} ({product.profitPercent}%)
-          </p>
+          {user && user.role !== "buyer" && (
+            <p className={`mt-1.5 inline-block rounded-md bg-[var(--surface-alt)] px-1.5 py-0.5 font-semibold text-[var(--accent)] ${dense ? "text-[10px] leading-snug" : "text-xs"}`}>
+              {t("shop.sellerProfit")} {fmt(product.profitAmount)} ({product.profitPercent}%)
+            </p>
+          )}
         </div>
         <div className="mt-2 flex flex-col gap-1.5">
           {(!user || user.role === "buyer") && (
@@ -865,9 +867,11 @@ function ProductDetail({
             {product.oldPrice && product.oldPrice > product.buyerPrice && (
               <p className="text-sm text-[var(--dim)] line-through">{fmt(product.oldPrice)}</p>
             )}
-            <p className="inline-block w-fit rounded-md bg-[var(--surface-alt)] px-1.5 py-0.5 text-xs font-semibold text-[var(--accent)]">
-              {t("shop.sellerProfit")} {fmt(product.profitAmount)} ({product.profitPercent}%)
-            </p>
+            {user && user.role !== "buyer" && (
+              <p className="inline-block w-fit rounded-md bg-[var(--surface-alt)] px-1.5 py-0.5 text-xs font-semibold text-[var(--accent)]">
+                {t("shop.sellerProfit")} {fmt(product.profitAmount)} ({product.profitPercent}%)
+              </p>
+            )}
             {product.stock > 0 ? (
               <p className="text-sm font-semibold text-emerald-600">{t("shop.inStock")}</p>
             ) : (
@@ -12534,6 +12538,10 @@ const NAV: NavItem[] =
             <button type="button" onClick={() => goInfo("privacy")} className="font-medium text-[var(--dim)] hover:text-[var(--accent)]">{ui.t("foot.privacy")}</button>
             <button type="button" onClick={() => goInfo("terms")} className="font-medium text-[var(--dim)] hover:text-[var(--accent)]">{ui.t("foot.terms")}</button>
             <button type="button" onClick={() => goInfo("returns")} className="font-medium text-[var(--dim)] hover:text-[var(--accent)]">{ui.t("foot.returns")}</button>
+          </div>
+          <div className="mt-3 flex flex-col gap-1 border-t border-[var(--border)] pt-3 text-xs text-[var(--dim)] sm:flex-row sm:items-center sm:justify-between">
+            <p>© {new Date().getFullYear()} {storeName}. {ui.t("foot.rights")}</p>
+            <p>{ui.t("foot.payments")}</p>
           </div>
         </footer>
 
