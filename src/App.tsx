@@ -6251,10 +6251,11 @@ function SellerView({
             const homeFin = new Map((walletQ.data?.financeOrders ?? []).map((f) => [f.orderId, f]));
             return (
               <section aria-label={t("seller.toComplete")} className={`mt-5 rounded-2xl border-2 bg-[var(--surface)] p-4 shadow-sm ${homePending.length > 0 ? "border-[var(--alert)]" : "border-[var(--border)]"}`}>
-                <h3 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-[var(--text)]">
-                  📦 {t("seller.toComplete")}
+                <h3 className="flex flex-wrap items-center gap-2.5 font-display text-base font-extrabold text-[var(--text)]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] [&>svg]:h-5 [&>svg]:w-5" aria-hidden>{aShipBox}</span>
+                  {t("seller.toComplete")}
                   <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${homePending.length > 0 ? "bg-[var(--alert)] text-[var(--alert-ink)]" : "bg-[var(--dim)] text-[var(--dim-ink)]"}`}>{t("sord.secPending")}: {homePending.length}</span>
-                  {unreadCount > 0 && <span className="rounded-full bg-[var(--alert)] px-2 py-0.5 text-xs font-bold text-[var(--alert-ink)]">🔔 {unreadCount}</span>}
+                  {unreadCount > 0 && <span className="rounded-full bg-[var(--alert)] px-2 py-0.5 text-xs font-bold text-[var(--alert-ink)]">{unreadCount}</span>}
                 </h3>
                 <p className="mt-1 text-sm text-[var(--dim)]">{t("seller.toCompleteSub")}</p>
                 {homePending.length === 0 ? (
