@@ -5065,21 +5065,21 @@ function DepositAddressCard({ address, network, embedded }: { address: string; n
       </div>
       {addr ? (
         <>
-          <p role="alert" className="mt-2 rounded-lg bg-[var(--amber-bg)] px-3 py-2 text-sm font-semibold text-[var(--text)]">
-            ⚠ {t("dep.sendOnly").replace("{network}", net)}
-          </p>
-          <div className="mt-3 flex justify-center">
-            <div className="rounded-xl bg-white p-3 shadow-sm">
-              <QRCodeSVG value={addr} size={embedded ? 132 : 176} bgColor="#FFFFFF" fgColor="#111827" level="M" marginSize={2} aria-label="USDT deposit address QR code" />
+          <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row sm:items-start">
+            <div className="shrink-0 rounded-xl bg-white p-2.5 shadow-sm">
+              <QRCodeSVG value={addr} size={embedded ? 124 : 176} bgColor="#FFFFFF" fgColor="#111827" level="M" marginSize={2} aria-label="USDT deposit address QR code" />
             </div>
-          </div>
-          <p className="mt-3 break-all rounded-lg bg-[var(--surface-alt)] px-3 py-2 text-center font-mono text-sm font-semibold text-[var(--text)]" aria-label="USDT deposit address">
-            {addr}
-          </p>
-          <div className="mt-2 flex justify-center">
-            <button type="button" onClick={copyAddress} aria-label="Copy USDT deposit address" className={copied ? "rounded-lg bg-emerald-600 px-4 py-2 font-display text-sm font-bold text-white" : primaryBtn}>
-              {copied ? t("dep.copied") : `⧉ ${t("dep.copy")}`}
-            </button>
+            <div className="min-w-0 flex-1 self-stretch">
+              <p role="alert" className="rounded-lg bg-[var(--amber-bg)] px-3 py-2 text-[13px] font-semibold leading-snug text-[var(--text)]">
+                ⚠ {t("dep.sendOnly").replace("{network}", net)}
+              </p>
+              <p className="mt-2 break-all rounded-lg bg-[var(--surface)] px-3 py-2 font-mono text-[13px] font-semibold text-[var(--text)]" aria-label="USDT deposit address">
+                {addr}
+              </p>
+              <button type="button" onClick={copyAddress} aria-label="Copy USDT deposit address" className={(copied ? "rounded-full bg-emerald-600 px-4 py-2 font-display text-sm font-bold text-white" : primaryBtn + " rounded-full! px-4 py-2 text-sm") + " mt-2"}>
+                {copied ? t("dep.copied") : `⧉ ${t("dep.copy")}`}
+              </button>
+            </div>
           </div>
         </>
       ) : (
@@ -5371,6 +5371,13 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <Field label={`${t("w.amount")} (${currency === "INR" ? "₹" : currency === "USD" ? "$" : "₮"})`}>
                     <input required type="number" min={1} step="any" value={dep.amount} onChange={(e) => setDep({ ...dep, amount: e.target.value })} className={inputCls + " font-display text-lg font-bold"} aria-label="Deposit amount" />
+                    <span className="mt-2 flex flex-wrap gap-1.5">
+                      {[50, 100, 200, 500].map((v) => (
+                        <button key={v} type="button" onClick={() => setDep({ ...dep, amount: String(v) })} aria-label={`Deposit amount ${v}`} className={`rounded-full px-3.5 py-1.5 text-[13px] font-bold transition ${dep.amount === String(v) ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "bg-[var(--surface-alt)] text-[var(--dim)] hover:text-[var(--text)]"}`}>
+                          {currency === "INR" ? "₹" : currency === "USD" ? "$" : "₮"}{v}
+                        </button>
+                      ))}
+                    </span>
                   </Field>
                   <Field label={depShot ? (depMethod === "USDT (Crypto)" ? t("dep.txnHashOpt") : t("dep.txnRefOpt")) : (depMethod === "USDT (Crypto)" ? t("dep.txnHash") : t("w.txnRef"))}>
                     <input required={!depShot} value={dep.reference} onChange={(e) => setDep({ ...dep, reference: e.target.value })} className={inputCls} aria-label={depMethod === "USDT (Crypto)" ? "Transaction hash" : "Transaction reference ID"} />
@@ -5385,7 +5392,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                           pickDepositScreenshot(e.target.files?.[0] ?? null);
                           e.target.value = "";
                         }}
-                        className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
+                        className="w-full cursor-pointer rounded-xl border-2 border-dashed border-[var(--border)] bg-[var(--surface-alt)] px-3 py-3 text-sm font-semibold text-[var(--dim)] file:mr-2 file:rounded-full file:border-0 file:bg-[var(--accent)] file:px-3 file:py-1.5 file:text-[13px] file:font-bold file:text-[var(--accent-ink)]"
                       />
                     </Field>
                     <p className="mt-1 text-[11px] leading-snug text-[var(--dim)]">{t("dep.shotHint")}</p>
