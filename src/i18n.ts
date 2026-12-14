@@ -813,9 +813,7 @@ export const STR = {
     en: "Have a question or a problem? Chat live with Customer Service below, check the FAQ, open a ticket, or reach us on WhatsApp / email.",
     hi: "कोई सवाल या समस्या? नीचे ग्राहक सेवा से लाइव चैट करें, FAQ देखें, टिकट बनाएँ, या WhatsApp / ईमेल पर संपर्क करें।", ar: "لديك سؤال أو مشكلة؟ تحدث مباشرة مع خدمة العملاء أدناه، راجع الأسئلة الشائعة، افتح تذكرة، أو تواصل معنا عبر WhatsApp / البريد الإلكتروني."},
   "sup.liveTitle": { en: "sheinmart Live Support", hi: "sheinmart लाइव सपोर्ट" , ar: "الدعم المباشر من sheinmart"},
-  "sup.liveSub": {
-    en: "Official support representative · replies appear right here in this chat",
-    hi: "आधिकारिक सहायता प्रतिनिधि · जवाब यहीं इस चैट में दिखेगा", ar: "ممثل الدعم الرسمي · تظهر الردود هنا في هذه المحادثة"},
+  "sup.liveSub": { en: "Official support · replies here", hi: "आधिकारिक सहायता · जवाब यहीं" , ar: "الدعم الرسمي · الردود هنا"},
   "sup.adminNote": {
     en: "You are signed in as Admin — customer chats are answered from Admin → Support.",
     hi: "आप एडमिन के रूप में साइन इन हैं — ग्राहक चैट का जवाब एडमिन → सहायता से दिया जाता है।", ar: "أنت مسجل الدخول كمسؤول — يتم الرد على محادثات العملاء من المسؤول ← الدعم."},

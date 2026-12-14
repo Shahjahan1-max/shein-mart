@@ -11061,14 +11061,14 @@ function LiveChat({
     <section
       aria-label={t("sup.liveTitle")}
       className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm"
-      style={{ height: "calc(100dvh - var(--header-h, 3.5rem) - 13.5rem)", minHeight: "20rem" }}
+      style={{ height: "min(32rem, calc(100dvh - var(--header-h, 3.5rem) - 13.5rem))", minHeight: "18rem" }}
     >
       <div className="flex items-center gap-3 border-b border-[var(--border)] px-3 py-2.5 sm:px-4">
         <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0b7a5e] text-white shadow-md">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z" /><path d="M9 12l2 2 4-4" /></svg>
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="font-display text-base font-bold leading-tight text-[var(--text)]">{t("sup.liveTitle")}</h3>
+          <h3 className="truncate font-display text-base font-bold leading-tight text-[var(--text)]">{t("sup.liveTitle")}</h3>
           <p className="truncate text-xs leading-snug text-[var(--dim)]">{t("sup.liveSub")}</p>
         </div>
         <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--success-bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--success-text)]">
