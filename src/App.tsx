@@ -8,7 +8,7 @@ useState,
 type ReactNode,
 } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, getSessionToken, setSessionToken, clearSessionToken, type ApiResponse } from "./api";
+import { api, API_URL, getSessionToken, setSessionToken, clearSessionToken, type ApiResponse } from "./api";
 import { PdfViewer, fileToBase64 } from "./compat";
 import { QRCodeSVG } from "qrcode.react";
 import {
@@ -4750,7 +4750,7 @@ function AccountView({
         <>
           <button
             type="button"
-            onClick={() => { window.location.href = `${(import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "")}/auth/google/start`; }}
+            onClick={() => { window.location.href = `${API_URL}/auth/google/start`; }}
             className="mt-4 flex w-full items-center justify-center gap-3 rounded-full border border-[var(--border)] bg-white px-4 py-3 text-sm font-bold text-[#1f1f1f] shadow-sm transition-colors hover:bg-gray-50"
           >
             {GoogleGIcon} Continue with Google

@@ -13,7 +13,7 @@
 // dashboard to the Prisma URL, the env value takes over again.
 const PRISMA_API_URL = "https://kbpquqxrz4tts8zzyymbewm5.sin.prisma.build";
 const _envApiUrl = import.meta.env.VITE_API_URL ?? "";
-const API_URL =
+export const API_URL =
   _envApiUrl && !_envApiUrl.includes("onrender.com")
     ? _envApiUrl.replace(/\/$/, "")
     : PRISMA_API_URL;
