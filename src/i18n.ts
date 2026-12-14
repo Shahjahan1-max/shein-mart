@@ -723,9 +723,7 @@ export const STR = {
   "dep.txnHash": { en: "Transaction Hash / Reference", hi: "ट्रांज़ैक्शन हैश / संदर्भ" , ar: "هاش المعاملة / المرجع"},
   "dep.copy": { en: "Copy Address", hi: "पता कॉपी करें" , ar: "نسخ العنوان"},
   "dep.copied": { en: "Copied ✓", hi: "कॉपी हो गया ✓" , ar: "تم النسخ ✓"},
-  "dep.sendOnly": {
-    en: "Send only USDT on the {network} network to this address.",
-    hi: "इस पते पर केवल {network} नेटवर्क पर USDT भेजें।", ar: "أرسل USDT فقط على شبكة {network} إلى هذا العنوان."},
+  "dep.sendOnly": { en: "⚠ Only USDT · {network}", hi: "⚠ केवल USDT · {network}" , ar: "⚠ USDT فقط · {network}"},
   "dep.local": {
     en: "For a local deposit, please contact Customer Service to get the local account number or UPI ID.",
     hi: "स्थानीय जमा के लिए, स्थानीय खाता नंबर या UPI आईडी पाने के लिए कृपया ग्राहक सेवा से संपर्क करें।", ar: "للإيداع المحلي، يرجى التواصل مع خدمة العملاء للحصول على رقم الحساب المحلي أو معرّف UPI."},
@@ -772,9 +770,7 @@ export const STR = {
     en: "Warning: a TRC20 address usually starts with T and is 34 characters. It was saved as entered — please double-check it is the right address for the selected network.",
     hi: "चेतावनी: TRC20 पता आमतौर पर T से शुरू होकर 34 अक्षरों का होता है। यह जैसा डाला गया था वैसा सेव हुआ है — कृपया दोबारा जाँचें कि यह चुने गए नेटवर्क का सही पता है।", ar: "تحذير: يبدأ عنوان TRC20 عادةً بـ T ويتكون من 34 حرفًا. تم حفظه كما أُدخل — يرجى التحقق مرة أخرى من أنه العنوان الصحيح للشبكة المختارة."},
   "dep.shotLabel": { en: "Payment Screenshot", hi: "भुगतान स्क्रीनशॉट" , ar: "لقطة شاشة الدفع"},
-  "dep.shotHint": {
-    en: "Type the Transaction / UTR reference above OR attach a screenshot of your payment — whichever is easier. One of the two is required (screenshot: JPG or PNG, max 3 MB).",
-    hi: "ऊपर ट्रांज़ैक्शन / UTR संदर्भ लिखें या अपने भुगतान का स्क्रीनशॉट लगाएँ — जो आसान हो। दोनों में से एक ज़रूरी है (स्क्रीनशॉट: JPG या PNG, अधिकतम 3 MB)।", ar: "اكتب مرجع المعاملة / UTR أعلاه أو أرفق لقطة شاشة لدفعتك — أيهما أسهل. يلزم أحدهما (لقطة الشاشة: JPG أو PNG، بحد أقصى 3 MB)."},
+  "dep.shotHint": { en: "Reference OR screenshot — one is required. JPG/PNG, max 3 MB.", hi: "संदर्भ या स्क्रीनशॉट — एक ज़रूरी है। JPG/PNG, अधिकतम 3 MB।" , ar: "المرجع أو لقطة الشاشة — يلزم أحدهما. JPG/PNG، بحد أقصى 3 MB."},
   "dep.shotAttached": { en: "Screenshot attached", hi: "स्क्रीनशॉट लगा है" , ar: "أُرفقت لقطة شاشة"},
   "dep.viewShot": { en: "View Screenshot", hi: "स्क्रीनशॉट देखें" , ar: "عرض لقطة الشاشة"},
   "dep.hashOrShotErr": {

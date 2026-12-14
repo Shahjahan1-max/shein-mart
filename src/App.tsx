@@ -5065,13 +5065,13 @@ function DepositAddressCard({ address, network, embedded }: { address: string; n
       </div>
       {addr ? (
         <>
-          <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row sm:items-start">
+          <div className="mt-3 flex items-start gap-3">
             <div className="shrink-0 rounded-xl bg-white p-2.5 shadow-sm">
-              <QRCodeSVG value={addr} size={embedded ? 124 : 176} bgColor="#FFFFFF" fgColor="#111827" level="M" marginSize={2} aria-label="USDT deposit address QR code" />
+              <QRCodeSVG value={addr} size={embedded ? 108 : 176} bgColor="#FFFFFF" fgColor="#111827" level="M" marginSize={2} aria-label="USDT deposit address QR code" />
             </div>
             <div className="min-w-0 flex-1 self-stretch">
               <p role="alert" className="rounded-lg bg-[var(--amber-bg)] px-3 py-2 text-[13px] font-semibold leading-snug text-[var(--text)]">
-                ⚠ {t("dep.sendOnly").replace("{network}", net)}
+                {t("dep.sendOnly").replace("{network}", net)}
               </p>
               <p className="mt-2 break-all rounded-lg bg-[var(--surface)] px-3 py-2 font-mono text-[13px] font-semibold text-[var(--text)]" aria-label="USDT deposit address">
                 {addr}
