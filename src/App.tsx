@@ -9290,27 +9290,6 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               </div>
               {visitAddMsg && <p role="status" className={`mt-2 text-sm font-semibold ${visitAddMsg.ok ? "text-[var(--success-text-soft)]" : "text-rose-600"}`}>{visitAddMsg.text}</p>}
             </div>
-            <div className="mt-6">
-              <section aria-label={t("adm.quickActions")} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
-                <h3 className="flex items-center gap-2 font-display text-lg font-extrabold text-[var(--text)]"><svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" /></svg> {t("adm.quickActions")}</h3>
-                <div className="mt-3 flex flex-col gap-3">
-                  {[
-                    { label: t("adm.manageOrders"), sub: t("adm.manageOrdersSub"), go: "orders" as AdminSection, icon: (<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /></svg>) },
-                    { label: t("adm.manageProducts"), sub: t("adm.manageProductsSub"), go: "products" as AdminSection, icon: (<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="M3.3 7 12 12l8.7-5" /><path d="M12 22V12" /></svg>) },
-                    { label: t("adm.viewSellers"), sub: t("adm.viewSellersSub"), go: "sellers" as AdminSection, icon: (<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>) },
-                  ].map((q) => (
-                    <button key={q.label} type="button" aria-label={q.label} onClick={() => setSection(q.go)} className="flex w-full items-center gap-3 rounded-xl border border-[var(--border)] p-3 text-left transition-shadow hover:shadow-md">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-strong)]">{q.icon}</span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-bold text-[var(--text)]">{q.label}</span>
-                        <span className="block truncate text-xs text-[var(--dim)]">{q.sub}</span>
-                      </span>
-                      <span aria-hidden className="shrink-0 text-lg text-[var(--dim)] rtl:-scale-x-100">›</span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            </div>
             <div className="mt-6 grid gap-4 lg:grid-cols-2">
               <section aria-label={t("adm.recentOrders")} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-2">
