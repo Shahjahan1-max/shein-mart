@@ -5148,6 +5148,8 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
   const wdMethod = wdMethods.includes(wd.method) ? wd.method : wdMethods[0];
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [recFilter, setRecFilter] = useState<"all" | "completed" | "pending" | "deposits" | "withdrawals">("all");
+  const [recSearch, setRecSearch] = useState("");
 
   const deposit = useMutation({
     mutationFn: () =>
@@ -5558,36 +5560,124 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
         {financeView.earningsCleared !== undefined && <p><span className="text-[var(--dim)]">{t("fin.profit")} ({t("sord.secCompleted")}):</span> <strong>{fmt(financeView.earningsCleared)}</strong></p>}
       </div>
 
-      <h4 className="mt-5 font-display text-lg font-extrabold text-[var(--text)]">{t("w.history")}</h4>
-      {w.ledger.length === 0 ? (
-        <p className="mt-2 text-sm text-[var(--dim)]">{t("w.noHistory")}</p>
-      ) : (
-        <div className="mt-2 flex flex-col gap-2">
-          {w.ledger.map((e) => (
-            <div
-              key={e.id}
-              className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                <span aria-hidden>{e.kind === "deposit" ? "⬇️" : e.kind === "withdraw" || e.kind === "withdraw_paid" ? "⬆️" : e.kind === "admin_withdraw" ? "🏦" : e.kind === "order_payment_held" || e.kind === "order_payment_released" ? "🧾" : e.kind === "order_completed" ? "✅" : "💰"}</span>
-                <strong className="text-[var(--text)]">{kindLabel(e.kind)}</strong>
-                <span className="ml-auto font-display font-bold text-[var(--text)]">
-                  {e.kind === "balance_correction" || e.kind === "order_payment_released" ? "" : e.direction === "debit" ? "−" : "+"}
-                  {fmt(e.amount)}
-                </span>
-                <StatusBadge status={e.status} />
-              </div>
-              <p className="mt-1 text-xs text-[var(--dim)]">
-                {e.method}
-                {e.reference ? ` · ${e.reference}` : ""}
-                {e.note ? ` · ${e.note}` : ""}
-                {e.hasScreenshot ? ` · 📷 ${t("dep.shotAttached")}` : ""} · {new Date(e.createdAt).toLocaleString()}
-              </p>
-              <p className="text-xs text-[var(--text)]">{t("fin.running")}: <strong>{fmt(e.runningBalance)}</strong></p>
+      {/* Records — one tidy card: counts on top, filter pills +
+          search, then clean transaction rows. Nothing scattered. */}
+      {(() => {
+        const isDone = (s: string) => s === "completed" || s === "paid" || s === "approved";
+        const isRejected = (s: string) => s === "rejected" || s === "declined" || s === "failed" || s === "cancelled";
+        const recCompleted = w.ledger.filter((e) => isDone(e.status)).length;
+        const recPending = w.ledger.filter((e) => e.status === "pending").length;
+        const recRejected = w.ledger.filter((e) => isRejected(e.status)).length;
+        const recDeposits = w.ledger.filter((e) => e.kind === "deposit").length;
+        const recWithdrawals = w.ledger.filter((e) => e.kind === "withdraw" || e.kind === "withdraw_paid" || e.kind === "admin_withdraw").length;
+        const q = recSearch.trim().toLowerCase();
+        const visible = w.ledger.filter((e) => {
+          if (recFilter === "completed" && !isDone(e.status)) return false;
+          if (recFilter === "pending" && e.status !== "pending") return false;
+          if (recFilter === "deposits" && e.kind !== "deposit") return false;
+          if (recFilter === "withdrawals" && !(e.kind === "withdraw" || e.kind === "withdraw_paid" || e.kind === "admin_withdraw")) return false;
+          if (q && !`${kindLabel(e.kind)} ${e.method} ${e.reference} ${e.note} ${e.status}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        const recPills = [
+          { id: "all" as const, label: t("w.recAll"), count: w.ledger.length },
+          { id: "completed" as const, label: t("w.recCompleted"), count: recCompleted },
+          { id: "pending" as const, label: t("w.recPending"), count: recPending },
+          { id: "deposits" as const, label: t("w.recDeposits"), count: recDeposits },
+          { id: "withdrawals" as const, label: t("w.recWithdrawals"), count: recWithdrawals },
+        ];
+        return (
+          <div className="mt-5 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+            <div className="flex flex-wrap items-center gap-3 px-4 pt-4 sm:px-5">
+              <h4 className="font-display text-lg font-extrabold text-[var(--text)]">{t("w.records")}</h4>
+              <input
+                value={recSearch}
+                onChange={(e) => setRecSearch(e.target.value)}
+                placeholder={t("w.recSearchPh")}
+                aria-label={t("w.recSearchPh")}
+                className={inputCls + " ml-auto w-full rounded-full! px-4! py-2! text-sm sm:w-56"}
+              />
             </div>
-          ))}
-        </div>
-      )}
+
+            <div className="grid grid-cols-2 gap-2.5 px-4 pt-3 sm:grid-cols-4 sm:px-5">
+              <div className="rounded-xl bg-[var(--surface-alt)] px-3.5 py-3">
+                <p className="font-display text-2xl font-extrabold leading-none text-[var(--text)]">{w.ledger.length}</p>
+                <p className="mt-1 text-xs font-semibold text-[var(--dim)]">{t("w.recTotal")}</p>
+              </div>
+              <div className="rounded-xl bg-[var(--surface-alt)] px-3.5 py-3">
+                <p className="font-display text-2xl font-extrabold leading-none text-emerald-600">{recCompleted}</p>
+                <p className="mt-1 text-xs font-semibold text-[var(--dim)]">{t("w.recCompleted")}</p>
+              </div>
+              <div className="rounded-xl bg-[var(--surface-alt)] px-3.5 py-3">
+                <p className="font-display text-2xl font-extrabold leading-none text-amber-600">{recPending}</p>
+                <p className="mt-1 text-xs font-semibold text-[var(--dim)]">{t("w.recPending")}</p>
+              </div>
+              <div className="rounded-xl bg-[var(--surface-alt)] px-3.5 py-3">
+                <p className="font-display text-2xl font-extrabold leading-none text-rose-600">{recRejected}</p>
+                <p className="mt-1 text-xs font-semibold text-[var(--dim)]">{t("w.recRejected")}</p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5 px-4 pt-3 sm:px-5" role="group" aria-label={t("w.records")}>
+              {recPills.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={recFilter === p.id}
+                  onClick={() => setRecFilter(p.id)}
+                  className={`rounded-full px-3.5 py-1.5 text-[13px] font-bold transition ${recFilter === p.id ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow" : "text-[var(--dim)] hover:bg-[var(--surface-alt)] hover:text-[var(--text)]"}`}
+                >
+                  {p.label} <span className={recFilter === p.id ? "opacity-80" : "text-[var(--dim)]"}>{p.count}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="mt-2 px-2 pb-2 sm:px-3">
+              {w.ledger.length === 0 ? (
+                <p className="px-2 py-6 text-center text-sm text-[var(--dim)]">{t("w.noHistory")}</p>
+              ) : visible.length === 0 ? (
+                <p className="px-2 py-6 text-center text-sm text-[var(--dim)]">{t("w.recNoMatch")}</p>
+              ) : (
+                <ul className="flex flex-col">
+                  {visible.map((e) => {
+                    const credit = e.direction !== "debit";
+                    const noSign = e.kind === "balance_correction" || e.kind === "order_payment_released";
+                    return (
+                      <li key={e.id} className="flex items-center gap-3 border-b border-[var(--border)] px-2 py-3 last:border-b-0">
+                        <span aria-hidden className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base ${credit ? "bg-emerald-50" : "bg-rose-50"}`}>
+                          {e.kind === "deposit" ? "⬇️" : e.kind === "withdraw" || e.kind === "withdraw_paid" ? "⬆️" : e.kind === "admin_withdraw" ? "🏦" : e.kind === "order_payment_held" || e.kind === "order_payment_released" ? "🧾" : e.kind === "order_completed" ? "✅" : "💰"}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex flex-wrap items-center gap-2">
+                            <strong className="text-sm text-[var(--text)]">{kindLabel(e.kind)}</strong>
+                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${credit ? "bg-emerald-100 text-emerald-900" : "bg-rose-100 text-rose-900"}`}>
+                              {credit ? t("w.typeDeposit") : t("w.typeWithdraw")}
+                            </span>
+                          </span>
+                          <span className="mt-0.5 block truncate text-xs text-[var(--dim)]">
+                            {new Date(e.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
+                            {e.method ? ` · ${e.method}` : ""}
+                            {e.reference ? ` · ${e.reference}` : ""}
+                            {e.note ? ` · ${e.note}` : ""}
+                            {e.hasScreenshot ? ` · 📷 ${t("dep.shotAttached")}` : ""}
+                          </span>
+                          <span className="mt-0.5 block text-[11px] text-[var(--dim)]">{t("fin.running")}: <strong className="text-[var(--text)]">{fmt(e.runningBalance)}</strong></span>
+                        </span>
+                        <span className="shrink-0 text-right">
+                          <span className={`block font-display text-[15px] font-extrabold ${noSign ? "text-[var(--text)]" : credit ? "text-emerald-600" : "text-rose-600"}`}>
+                            {noSign ? "" : credit ? "+" : "−"}{fmt(e.amount)}
+                          </span>
+                          <span className="mt-1 block"><StatusBadge status={e.status} /></span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
