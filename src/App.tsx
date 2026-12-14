@@ -3955,8 +3955,8 @@ function MediaEditRow({
   }
 
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
-      <div className="flex items-center gap-3">
+    <div className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
+      <div className="flex min-w-0 items-center gap-3">
         {preview ? (
           <img src={preview} alt={label} className={`${shapeCls} object-cover`} />
         ) : (
@@ -4065,7 +4065,7 @@ function SellerMediaEditor({
     >
       <h3 className="flex items-center gap-2 font-display font-bold text-[var(--text)]">{aImage} {isSeller ? t("prof.title") : t("prof.titlePhotoOnly")}</h3>
       <p className="mt-1 text-sm text-[var(--dim)]">{isSeller ? t("prof.sub") : t("prof.subPhotoOnly")}</p>
-      <div className={`mt-3 grid gap-3 ${isSeller ? "sm:grid-cols-2" : ""}`}>
+      <div className={`mt-3 grid min-w-0 gap-3 ${isSeller ? "sm:grid-cols-2" : ""}`}>
         <MediaEditRow user={user} kind="photo" onUpdated={onUpdated} />
         {isSeller && <MediaEditRow user={user} kind="logo" onUpdated={onUpdated} />}
       </div>
