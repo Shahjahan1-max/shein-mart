@@ -6346,8 +6346,9 @@ function SellerView({
           )}
           <section aria-label={t("sd.myProducts")} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-display text-lg font-bold text-[var(--text)]">
-                <span className="mr-1 inline-flex align-[-3px]">{aBag}</span> {t("sd.myProducts")} ({d.myProducts.length})
+              <h3 className="flex items-center gap-2.5 font-display text-lg font-extrabold text-[var(--text)]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--accent-ink)]" aria-hidden>{aBag}</span>
+                {t("sd.myProducts")} <span className="text-[var(--dim)]">({d.myProducts.length})</span>
               </h3>
               <label className="ml-auto flex min-w-44 flex-1 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 focus-within:ring-2 focus-within:ring-[var(--gold)] sm:flex-none">
                 <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0 text-[var(--dim)]"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
@@ -6505,15 +6506,16 @@ function SellerView({
         const walletPending = walletQ.data?.pendingOrderHolds ?? 0;
         const walletTotal = walletQ.data?.totalBalance ?? walletBalance + walletPending;
         const sectionTabs = [
-          { id: "pending" as const, label: t("sord.secPending"), icon: "📦", count: pendingOrders.length },
-          { id: "shipment" as const, label: t("sord.secShipment"), icon: "🚚", count: shipmentOrders.length },
-          { id: "completed" as const, label: t("sord.secCompleted"), icon: "✅", count: completedOrders.length },
+          { id: "pending" as const, label: t("sord.secPending"), icon: aShipBox, count: pendingOrders.length },
+          { id: "shipment" as const, label: t("sord.secShipment"), icon: aTruck, count: shipmentOrders.length },
+          { id: "completed" as const, label: t("sord.secCompleted"), icon: aCheckCircle, count: completedOrders.length },
         ];
         return (
           <>
             <div className={orderSection === "pending" && pendingOrders.length > 0 ? "rounded-xl border-2 border-[var(--alert)] bg-[var(--alert-bg)] px-4 py-3" : ""}>
-              <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">
-                {t("sd.myOrders")} ({d.orders.length})
+              <h3 className="flex flex-wrap items-center gap-2.5 font-display text-lg font-extrabold text-[var(--text)]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--accent-ink)] [&>svg]:h-5 [&>svg]:w-5" aria-hidden>{aReceipt}</span>
+                {t("sd.myOrders")} <span className="text-[var(--dim)]">({d.orders.length})</span>
                 {pendingOrders.length > 0 && (
                   <span className="inline-flex animate-pulse items-center gap-1 rounded-full bg-[var(--alert)] px-2.5 py-1 text-xs font-bold text-[var(--alert-ink)]">
                     ● {pendingOrders.length} {t("sd.pendingShipment")} — {t("notif.live")}
@@ -6543,7 +6545,7 @@ function SellerView({
                     onClick={() => { setOrderSection(st.id); setDeliverFor(null); setDeliverErr(null); }}
                     className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-2 text-center text-xs font-bold leading-tight min-[420px]:text-[13px] sm:flex-row sm:gap-1.5 sm:px-2 sm:py-2.5 sm:text-sm ${active ? (alertTab ? "bg-[var(--alert)] text-[var(--alert-ink)]" : "bg-[var(--accent)] text-[var(--accent-ink)]") : alertTab ? "border-2 border-[var(--alert)] bg-[var(--alert-bg)] text-[var(--alert)]" : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"}`}
                   >
-                    <span aria-hidden>{st.icon}</span> {st.label}
+                    <span aria-hidden className="flex [&>svg]:h-5 [&>svg]:w-5">{st.icon}</span> {st.label} <span className="rounded-full bg-[var(--surface-alt)] px-1.5 py-0.5 text-[11px] font-extrabold text-[var(--dim)]">{st.count}</span>
                     {newInTab > 0 && <span className="rounded-full bg-[var(--gold)] px-1.5 py-0.5 text-[10px] font-extrabold text-[var(--gold-ink)] shadow">NEW {newInTab}</span>}
                   </button>
                 );
@@ -6552,9 +6554,7 @@ function SellerView({
 
             {deliverMsg && <p role="status" className="mt-3 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">{deliverMsg}</p>}
 
-            <h4 className="mt-4 font-display text-base font-bold text-[var(--text)]">
-              {orderSection === "pending" ? `📦 ${t("sord.secPending")}` : orderSection === "shipment" ? `🚚 ${t("sord.secShipment")}` : `✅ ${t("sord.secCompleted")}`} ({sectionOrders.length})
-            </h4>
+            <div className="mt-4" />
             {sectionOrders.length === 0 ? (
               <p className="mt-2 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] px-4 py-5 text-center text-sm text-[var(--dim)]">{orderSection === "pending" ? t("sord.nonePending") : orderSection === "shipment" ? t("sord.noneShipment") : t("sord.noneCompleted")}</p>
             ) : (
