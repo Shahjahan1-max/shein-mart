@@ -5363,6 +5363,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                   )}
                 </div>
 
+                {depMethod === "USDT (Crypto)" && (<>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <Field label={`${t("w.amount")} (${currency === "INR" ? "₹" : currency === "USD" ? "$" : "₮"})`}>
                     <input required type="number" min={1} step="any" value={dep.amount} onChange={(e) => setDep({ ...dep, amount: e.target.value })} className={inputCls + " font-display text-lg font-bold"} aria-label="Deposit amount" />
@@ -5404,6 +5405,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                     {deposit.isPending ? t("common.loading") : t("w.submitDeposit")}
                   </button>
                 </div>
+                </>)}
               </form>
             )
           ) : wdMethods.length === 0 ? (
