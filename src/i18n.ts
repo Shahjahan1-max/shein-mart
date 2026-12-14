@@ -67,9 +67,7 @@ export const STR = {
   "hero.title": {
     en: "Every category, honest prices — delivered to your door.",
     hi: "हर कैटेगरी, सही दाम — सीधे आपके घर तक।", ar: "كل الفئات، أسعار صادقة — تصلك حتى باب منزلك."},
-  "hero.sub": {
-    en: "Buyers: pay on delivery, or pay first — your choice at checkout. Sellers: add any product to your own store and earn the marked profit on every sale — no stock to buy or store.",
-    hi: "खरीदार: डिलीवरी पर भुगतान करें, या पहले भुगतान करें — चेकआउट पर आपकी पसंद। विक्रेता: कोई भी प्रोडक्ट अपनी दुकान में जोड़ें और हर बिक्री पर तय मुनाफ़ा कमाएँ — स्टॉक खरीदने की झंझट नहीं।", ar: "المشترون: ادفعوا عند الاستلام، أو ادفعوا أولاً — اختياركم عند إتمام الشراء. البائعون: أضيفوا أي منتج إلى متجركم واربحوا الربح المحدد على كل عملية بيع — دون شراء أو تخزين مخزون."},
+  "hero.sub": { en: "Pay on delivery or pay first. Sellers earn marked profit — no stock to buy.", hi: "डिलीवरी पर या पहले भुगतान करें। विक्रेता तय मुनाफ़ा कमाएँ — स्टॉक नहीं खरीदना।" , ar: "ادفع عند الاستلام أو أولاً. البائعون يربحون الربح المحدد — دون شراء مخزون."},
   "hero.sellerCta": {
     en: "Open My Store / Earnings →",
     hi: "मेरी दुकान / कमाई देखें →", ar: "افتح متجري / الأرباح ←"},
@@ -189,9 +187,7 @@ export const STR = {
 
   // Daily updates + fresh arrivals (shop page)
       "daily.badge": { en: "New products added daily", hi: "रोज़ नए प्रोडक्ट जुड़ते हैं" , ar: "تُضاف منتجات جديدة يوميًا"},
-  "daily.explore": {
-    en: "Fresh products are updated daily — explore the latest collection",
-    hi: "ताज़ा प्रोडक्ट रोज़ अपडेट होते हैं — नवीनतम कलेक्शन देखें", ar: "تُحدّث المنتجات الجديدة يوميًا — استكشف أحدث مجموعة"},
+  "daily.explore": { en: "Fresh products updated daily", hi: "ताज़ा प्रोडक्ट रोज़ अपडेट होते हैं" , ar: "منتجات جديدة تُحدّث يوميًا"},
 
   // Seller notifications
   "notif.title": { en: "Notifications", hi: "सूचनाएँ" , ar: "الإشعارات"},

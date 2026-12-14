@@ -1516,15 +1516,15 @@ function ShopView({
     <div>
       {/* Premium editorial hero: large real product photo on one side,
           serif headline + Explore button on the other; stacks on mobile. */}
-      <section aria-label={t("hero.title")} className="hero-panel grid items-center gap-6 py-6 sm:py-10 md:grid-cols-2 md:gap-10">
+      <section aria-label={t("hero.title")} className="hero-panel grid items-center gap-4 py-4 sm:py-10 md:grid-cols-2 md:gap-10">
         <div className="order-2 md:order-1">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--gold)]">
             {t("daily.badge")}
           </p>
-          <h2 className="mt-3 font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-[var(--text)] sm:text-5xl">
+          <h2 className="mt-2 font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-[var(--text)] sm:text-5xl">
             {t("hero.title")}
           </h2>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-[var(--dim)]">
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[var(--dim)] sm:text-base">
             {t("hero.sub")}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
