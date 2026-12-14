@@ -5109,7 +5109,8 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
   const pmUpi = settingsQ.data?.paymentUpiEnabled ?? true;
   const pmBank = settingsQ.data?.paymentBankEnabled ?? true;
   const pmUsdt = settingsQ.data?.paymentUsdtEnabled ?? true;
-  const depMethods = [pmUpi ? "UPI" : null, pmBank ? "Bank Transfer" : null, pmUsdt ? "USDT (Crypto)" : null].filter(Boolean) as Array<"UPI" | "Bank Transfer" | "USDT (Crypto)">;
+  // USDT first (opens by default), then Bank, then UPI.
+  const depMethods = [pmUsdt ? "USDT (Crypto)" : null, pmBank ? "Bank Transfer" : null, pmUpi ? "UPI" : null].filter(Boolean) as Array<"UPI" | "Bank Transfer" | "USDT (Crypto)">;
   const wdMethods = [pmUpi ? "UPI" : null, pmBank ? "Bank Account" : null, pmUsdt ? "USDT (Crypto)" : null].filter(Boolean) as Array<"UPI" | "Bank Account" | "USDT (Crypto)">;
   const [tab, setTab] = useState<"deposit" | "withdraw" | "records">("deposit");
   // Arriving from a short-balance Deposit button (deliver order / buy
@@ -5118,7 +5119,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
   // and the note says what the deposit is for. Consumed once.
   const [dep, setDep] = useState(() => ({
     amount: initialDeposit ? (currency === "INR" ? String(initialDeposit.amountInr) : (Math.ceil((initialDeposit.amountInr / USD_RATE) * 100) / 100).toFixed(2)) : "",
-    method: "UPI" as "UPI" | "Bank Transfer" | "USDT (Crypto)",
+    method: "USDT (Crypto)" as "UPI" | "Bank Transfer" | "USDT (Crypto)",
     reference: "",
     note: initialDeposit?.note ?? "",
   }));
