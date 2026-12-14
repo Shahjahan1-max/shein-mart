@@ -9210,7 +9210,11 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               {actCounts.total > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white">{actCounts.total > 99 ? "99+" : actCounts.total}</span>}
             </button>
             <span className="flex shrink-0 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] py-1.5 pl-1.5 pr-3">
-              <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-soft)] text-sm font-bold text-[var(--accent-strong)]">{(user.name ?? "A").trim().charAt(0).toUpperCase()}</span>
+              {user.hasPhotoFile ? (
+                <SellerMediaImage sellerId={user.id} kind="photo" hasFile={user.hasPhotoFile} fallbackText={user.name} className="h-8 w-8 shrink-0 rounded-full" />
+              ) : (
+                <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-soft)] text-sm font-bold text-[var(--accent-strong)]">{(user.name ?? "A").trim().charAt(0).toUpperCase()}</span>
+              )}
               <span className="hidden min-w-0 sm:block"><span className="block max-w-32 truncate text-sm font-bold leading-tight text-[var(--text)]">{user.name}</span><span className="block text-[11px] font-semibold leading-tight text-[var(--dim)]">Admin</span></span>
             </span>
           </div>
@@ -12481,14 +12485,26 @@ const NAV: NavItem[] =
                 {iconHeadset}
               </button>
               {user ? (
-                <button
-                  type="button"
-                  onClick={() => setView("account")}
-                  aria-label="My account"
-                  className="hdr-user max-w-[26vw] shrink-0 truncate rounded-lg bg-[var(--accent)] px-3 sm:px-3.5 font-semibold text-[var(--accent-ink)] min-h-11 py-0.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
-                >
-                  {user.name.split(" ")[0]}
-                </button>
+                user.hasPhotoFile ? (
+                  <button
+                    type="button"
+                    onClick={() => setView("account")}
+                    aria-label="My account"
+                    title={user.name}
+                    className="hdr-user shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
+                  >
+                    <SellerMediaImage sellerId={user.id} kind="photo" hasFile={user.hasPhotoFile} fallbackText={user.name} className="h-10 w-10 rounded-full ring-2 ring-[var(--gold)] sm:h-12 sm:w-12" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setView("account")}
+                    aria-label="My account"
+                    className="hdr-user max-w-[26vw] shrink-0 truncate rounded-lg bg-[var(--accent)] px-3 sm:px-3.5 font-semibold text-[var(--accent-ink)] min-h-11 py-0.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
+                  >
+                    {user.name.split(" ")[0]}
+                  </button>
+                )
               ) : (
                 <button
                   type="button"
