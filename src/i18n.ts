@@ -1106,7 +1106,7 @@ export const STR = {
   "fin.total": { en: "Total Balance", hi: "कुल बैलेंस", ar: "الرصيد الإجمالي" },
   "fin.totalSub": { en: "Total = Available + Pending", hi: "कुल = उपलब्ध + लंबित", ar: "الإجمالي = المتاح + المعلّق" },
   "fin.availableSub": { en: "Usable right now — spend it on orders or withdraw it", hi: "अभी इस्तेमाल कर सकते हैं — ऑर्डर पर लगाएँ या निकालें", ar: "قابل للاستخدام الآن — أنفقه على الطلبات أو اسحبه" },
-  "fin.pendingCard": { en: "Pending — held for orders", hi: "लंबित — ऑर्डर के लिए रुका हुआ", ar: "معلّق — محتجَز للطلبات" },
+  "fin.pendingCard": { en: "Pending", hi: "लंबित" , ar: "معلّق"},
   "fin.pendingSub": { en: "Order payments held until Customer Service approves delivery — this money is still yours", hi: "ऑर्डर भुगतान तब तक रुका है जब तक ग्राहक सेवा डिलीवरी मंज़ूर न करे — यह पैसा आपका ही है", ar: "مدفوعات الطلبات محتجَزة حتى توافق خدمة العملاء على التسليم — هذا المال ما زال ملكك" },
   "fin.heldOrders": { en: "Held for these orders (in Shipment)", hi: "इन ऑर्डर के लिए रुका है (शिपमेंट में)", ar: "محتجَز لهذه الطلبات (في الشحن)" },
   "fin.noHeld": { en: "No order payment is held right now.", hi: "अभी कोई ऑर्डर भुगतान रुका नहीं है।", ar: "لا توجد دفعة طلب محتجَزة الآن." },
