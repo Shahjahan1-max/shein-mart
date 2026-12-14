@@ -5022,7 +5022,7 @@ function AccountView({
 // string itself (qrcode.react) — it always encodes exactly the address
 // shown under it, and updates the moment the saved address changes.
 // With no address saved yet it shows the setup note instead of a QR.
-function DepositAddressCard({ address, network }: { address: string; network: string }) {
+function DepositAddressCard({ address, network, embedded }: { address: string; network: string; embedded?: boolean }) {
   const { t } = useUi();
   const [copied, setCopied] = useState(false);
   const addr = address.trim();
@@ -5051,9 +5051,9 @@ function DepositAddressCard({ address, network }: { address: string; network: st
     }
   };
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
+    <div className={embedded ? "rounded-xl bg-[var(--surface-alt)] p-3.5" : "rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-5"}>
       <div className="flex flex-wrap items-center gap-2">
-        <h4 className="font-display text-xl font-extrabold text-[var(--text)]">{t("dep.title")}</h4>
+        <h4 className={`font-display font-extrabold text-[var(--text)] ${embedded ? "text-base" : "text-xl"}`}>{t("dep.title")}</h4>
         <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-xs font-bold text-[var(--accent-ink)]">USDT — {net}</span>
       </div>
       {addr ? (
@@ -5063,7 +5063,7 @@ function DepositAddressCard({ address, network }: { address: string; network: st
           </p>
           <div className="mt-3 flex justify-center">
             <div className="rounded-xl bg-white p-3 shadow-sm">
-              <QRCodeSVG value={addr} size={176} bgColor="#FFFFFF" fgColor="#111827" level="M" marginSize={2} aria-label="USDT deposit address QR code" />
+              <QRCodeSVG value={addr} size={embedded ? 132 : 176} bgColor="#FFFFFF" fgColor="#111827" level="M" marginSize={2} aria-label="USDT deposit address QR code" />
             </div>
           </div>
           <p className="mt-3 break-all rounded-lg bg-[var(--surface-alt)] px-3 py-2 text-center font-mono text-sm font-semibold text-[var(--text)]" aria-label="USDT deposit address">
@@ -5214,8 +5214,8 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
     <div>
       {!compact && (
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent)] text-[var(--accent-ink)]" aria-hidden>{aWallet}</span>
-          <h3 className="font-display text-3xl font-extrabold tracking-tight text-[var(--text)]">{t("w.title")}</h3>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--accent-ink)]" aria-hidden>{aWallet}</span>
+          <h3 className="font-display text-2xl font-extrabold tracking-tight text-[var(--text)]">{t("w.title")}</h3>
         </div>
       )}
 
@@ -5227,26 +5227,26 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
           same shared computation as always. This REPLACES the full
           balance block: the FinanceSummary below the deposit section
           is told hideBalance so the figures never appear twice. */}
-      <div className="mt-4 rounded-2xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent-strong)] p-5 text-[var(--accent-ink)] shadow-md ring-1 ring-[var(--gold)] sm:p-6" role="group" aria-label={t("fin.total")}>
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+      <div className="mt-4 rounded-2xl bg-gradient-to-br from-[var(--accent)] to-[var(--accent-strong)] p-4 text-[var(--accent-ink)] shadow-md ring-1 ring-[var(--gold)] sm:p-5" role="group" aria-label={t("fin.total")}>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent-ink)]">{t("fin.total")}</p>
-            <p className="mt-1 font-display text-4xl font-extrabold leading-none">{fmt(stripTotal)}</p>
-            <p className="mt-2 text-xs text-[var(--accent-ink)]">{t("fin.totalSub")}</p>
+            <p className="mt-1 font-display text-3xl font-extrabold leading-none">{fmt(stripTotal)}</p>
+            <p className="mt-1.5 text-[11px] text-[var(--accent-ink)]">{t("fin.totalSub")}</p>
           </div>
-          <div className="flex flex-wrap gap-5 sm:gap-7">
+          <div className="flex flex-wrap gap-4 sm:gap-6">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-ink-10 text-[var(--accent-ink)]" aria-hidden>{aWallet}</span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-ink-10 text-[var(--accent-ink)]" aria-hidden>{aWallet}</span>
               <span>
                 <span className="block text-xs font-semibold text-[var(--accent-ink)]">{t("w.balance")}</span>
-                <span className="block font-display text-xl font-extrabold">{fmt(w.availableBalance)}</span>
+                <span className="block font-display text-lg font-extrabold">{fmt(w.availableBalance)}</span>
               </span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-ink-10 text-[var(--accent-ink)]" aria-hidden>{aHourglass}</span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-ink-10 text-[var(--accent-ink)]" aria-hidden>{aHourglass}</span>
               <span>
                 <span className="block text-xs font-semibold text-[var(--accent-ink)]">{t("fin.pendingCard")}</span>
-                <span className="block font-display text-xl font-extrabold">{fmt(stripPending)}</span>
+                <span className="block font-display text-lg font-extrabold">{fmt(stripPending)}</span>
               </span>
             </div>
           </div>
@@ -5258,216 +5258,233 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
           address shows immediately without scrolling. The remaining
           details (totals, requests, money ledger) sit BELOW this
           section. */}
-      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Wallet action">
-        <button
-          type="button"
-          onClick={() => setTab("deposit")}
-          aria-pressed={tab === "deposit"}
-          className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-bold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${tab === "deposit" ? "bg-[var(--accent)] text-[var(--accent-ink)] ring-2 ring-[var(--gold)]" : "bg-[var(--surface)] text-[var(--accent)] hover:shadow-md"}`}
-        >
-          {aDownload} {t("w.deposit")}
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab("withdraw")}
-          aria-pressed={tab === "withdraw"}
-          className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-bold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${tab === "withdraw" ? "bg-[var(--accent)] text-[var(--accent-ink)] ring-2 ring-[var(--gold)]" : "bg-[var(--surface)] text-[var(--accent)] hover:shadow-md"}`}
-        >
-          {aUpload} {t("w.withdraw")}
-        </button>
-      </div>
+      {/* One tidy action card: Deposit / Withdraw segmented tabs on
+          top, then method chips, where to send, and the form — all
+          for one action in one place, nothing scattered. */}
+      <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+        <div className="grid grid-cols-2 gap-1.5 bg-[var(--surface-alt)] p-1.5" role="group" aria-label="Wallet action">
+          <button
+            type="button"
+            onClick={() => setTab("deposit")}
+            aria-pressed={tab === "deposit"}
+            className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${tab === "deposit" ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow" : "text-[var(--dim)] hover:text-[var(--text)]"}`}
+          >
+            {aDownload} {t("w.deposit")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("withdraw")}
+            aria-pressed={tab === "withdraw"}
+            className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${tab === "withdraw" ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow" : "text-[var(--dim)] hover:text-[var(--text)]"}`}
+          >
+            {aUpload} {t("w.withdraw")}
+          </button>
+        </div>
 
-      {msg && (
-        <p role="status" className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-900">
-          ✓ {msg}
-        </p>
-      )}
-      {err && <p className="mt-3 text-sm font-medium text-rose-600">{err}</p>}
+        <div className="p-4 sm:p-5">
+          {msg && (
+            <p role="status" className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-900">
+              ✓ {msg}
+            </p>
+          )}
+          {err && <p role="alert" className="mb-3 rounded-lg bg-[var(--danger-bg)] px-3 py-2 text-sm font-semibold text-[var(--danger-text-700)]">⚠ {err}</p>}
 
-      {tab === "deposit" ? (
-        settingsQ.isPending ? (
-          <p className="mt-3 py-4 text-center text-sm text-[var(--dim)]">{t("common.loading")}</p>
-        ) : !depositsOn ? (
-          <div role="status" className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-            <p className="text-sm font-bold text-[var(--text)]">⏸ {t("dep.off")}</p>
-            {onGoSupport && (
-              <button type="button" onClick={onGoSupport} className={primaryBtn + " mt-3"}>
-                💬 {t("dep.contact")}
-              </button>
-            )}
-          </div>
-        ) : depMethods.length === 0 ? (
-          <div role="status" className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-            <p className="text-sm font-bold text-[var(--text)]">⏸ {t("pm.depUnavailable")}</p>
-            {onGoSupport && (
-              <button type="button" onClick={onGoSupport} className={primaryBtn + " mt-3"}>
-                💬 {t("dep.contact")}
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="mt-3 flex flex-col gap-3">
-            {/* USDT OFF hides the Deposit Address card / QR entirely. */}
-            {pmUsdt && <DepositAddressCard address={settingsQ.data?.usdtDepositAddress ?? ""} network={settingsQ.data?.depositNetwork ?? "BEP20 (BNB Smart Chain)"} />}
-            {(pmUpi || pmBank) && (
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
-                <p className="text-sm font-medium text-[var(--text)]">{(settingsQ.data?.localDepositNote ?? "").trim() ? settingsQ.data!.localDepositNote : t("dep.local")}</p>
+          {tab === "deposit" ? (
+            settingsQ.isPending ? (
+              <p className="py-4 text-center text-sm text-[var(--dim)]">{t("common.loading")}</p>
+            ) : !depositsOn || depMethods.length === 0 ? (
+              <div role="status">
+                <p className="text-sm font-bold text-[var(--text)]">⏸ {!depositsOn ? t("dep.off") : t("pm.depUnavailable")}</p>
                 {onGoSupport && (
-                  <button type="button" onClick={onGoSupport} className={ghostBtn + " mt-2 px-3 py-2 text-[13px]"}>
+                  <button type="button" onClick={onGoSupport} className={primaryBtn + " mt-3"}>
                     💬 {t("dep.contact")}
                   </button>
                 )}
               </div>
-            )}
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setMsg(null);
+                  setErr(null);
+                  setDepShotErr(null);
+                  // Payment proof rule for EVERY method (also enforced
+                  // server-side): the Transaction / UTR reference ID OR
+                  // a payment screenshot — one of the two is required.
+                  if (!dep.reference.trim() && !depShot) {
+                    setErr(t("dep.hashOrShotErr"));
+                    return;
+                  }
+                  deposit.mutate();
+                }}
+              >
+                <p className="text-xs font-bold uppercase tracking-wide text-[var(--dim)]">{t("w.method")}</p>
+                <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label="Deposit method">
+                  {depMethods.map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      aria-pressed={depMethod === m}
+                      onClick={() => setDep({ ...dep, method: m })}
+                      className={`rounded-full px-4 py-2 text-sm font-bold transition ${depMethod === m ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow" : "border border-[var(--border)] text-[var(--dim)] hover:text-[var(--text)]"}`}
+                    >
+                      {m === "UPI" ? t("w.upi") : m === "Bank Transfer" ? t("w.bankTransfer") : t("dep.usdtMethod")}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mt-3">
+                  {depMethod === "USDT (Crypto)" ? (
+                    <DepositAddressCard embedded address={settingsQ.data?.usdtDepositAddress ?? ""} network={settingsQ.data?.depositNetwork ?? "BEP20 (BNB Smart Chain)"} />
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[var(--surface-alt)] px-3.5 py-3">
+                      <p className="min-w-0 flex-1 text-sm font-medium text-[var(--text)]">{(settingsQ.data?.localDepositNote ?? "").trim() ? settingsQ.data!.localDepositNote : t("dep.local")}</p>
+                      {onGoSupport && (
+                        <button type="button" onClick={onGoSupport} className={ghostBtn + " shrink-0 px-3 py-1.5 text-[13px]"}>
+                          💬 {t("dep.contact")}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <Field label={`${t("w.amount")} (${currency})`}>
+                    <input required type="number" min={1} step="any" value={dep.amount} onChange={(e) => setDep({ ...dep, amount: e.target.value })} className={inputCls + " font-display text-lg font-bold"} aria-label="Deposit amount" />
+                  </Field>
+                  <Field label={depShot ? (depMethod === "USDT (Crypto)" ? t("dep.txnHashOpt") : t("dep.txnRefOpt")) : (depMethod === "USDT (Crypto)" ? t("dep.txnHash") : t("w.txnRef"))}>
+                    <input required={!depShot} value={dep.reference} onChange={(e) => setDep({ ...dep, reference: e.target.value })} className={inputCls} aria-label={depMethod === "USDT (Crypto)" ? "Transaction hash" : "Transaction reference ID"} />
+                  </Field>
+                  <div>
+                    <Field label={t("dep.shotLabel")}>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png"
+                        aria-label="Payment screenshot"
+                        onChange={(e) => {
+                          pickDepositScreenshot(e.target.files?.[0] ?? null);
+                          e.target.value = "";
+                        }}
+                        className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
+                      />
+                    </Field>
+                    <p className="mt-1 text-[11px] leading-snug text-[var(--dim)]">{t("dep.shotHint")}</p>
+                    {depShot && (
+                      <span className="mt-1.5 flex w-fit max-w-full items-center gap-1 rounded-lg bg-[var(--surface-alt)] px-2 py-1 text-xs font-semibold text-[var(--text)]">
+                        <span className="truncate">📷 {depShot.fileName} — {t("dep.shotAttached")}</span>
+                        <button type="button" aria-label="Remove payment screenshot" onClick={() => setDepShot(null)} className="shrink-0 px-1 font-bold text-rose-600">
+                          ✕
+                        </button>
+                      </span>
+                    )}
+                    {depShotErr && <p role="alert" className="mt-1.5 text-xs font-semibold text-rose-600">⚠ {depShotErr}</p>}
+                  </div>
+                  <Field label={t("w.note")}>
+                    <input value={dep.note} onChange={(e) => setDep({ ...dep, note: e.target.value })} className={inputCls} aria-label="Deposit note" />
+                  </Field>
+                </div>
+
+                <div className="mt-4 flex justify-end">
+                  <button type="submit" disabled={deposit.isPending} className={primaryBtn + " w-full rounded-full! px-6 py-3 sm:w-auto"}>
+                    {deposit.isPending ? t("common.loading") : t("w.submitDeposit")}
+                  </button>
+                </div>
+              </form>
+            )
+          ) : wdMethods.length === 0 ? (
+            <div role="status">
+              <p className="text-sm font-bold text-[var(--text)]">⏸ {t("pm.wdUnavailable")}</p>
+              {onGoSupport && (
+                <button type="button" onClick={onGoSupport} className={primaryBtn + " mt-3"}>
+                  💬 {t("dep.contact")}
+                </button>
+              )}
+            </div>
+          ) : (
             <form
-              className="flex flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-5"
               onSubmit={(e) => {
                 e.preventDefault();
                 setMsg(null);
                 setErr(null);
-                setDepShotErr(null);
-                // Payment proof rule for EVERY method (also enforced
-                // server-side): the Transaction / UTR reference ID OR
-                // a payment screenshot — one of the two is required.
-                // With a screenshot attached, the reference ID is not
-                // needed.
-                if (!dep.reference.trim() && !depShot) {
-                  setErr(t("dep.hashOrShotErr"));
+                if (toInr(parseFloat(wd.amount) || 0, currency) > w.balance) {
+                  setErr(t("w.exceeds"));
                   return;
                 }
-                deposit.mutate();
+                withdraw.mutate();
               }}
             >
-              <h4 className="flex items-center gap-2 font-display text-xl font-extrabold text-[var(--text)]">{aDownload} {t("w.deposit")}</h4>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <p className="text-xs font-bold uppercase tracking-wide text-[var(--dim)]">{t("w.method")}</p>
+              <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label="Payout method">
+                {wdMethods.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={wdMethod === m}
+                    onClick={() => setWd({ ...wd, method: m })}
+                    className={`rounded-full px-4 py-2 text-sm font-bold transition ${wdMethod === m ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow" : "border border-[var(--border)] text-[var(--dim)] hover:text-[var(--text)]"}`}
+                  >
+                    {m === "UPI" ? t("w.upi") : m === "Bank Account" ? t("w.bankAccount") : t("dep.usdtMethod")}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <Field label={`${t("w.amount")} (${currency})`}>
-                  <input required type="number" min={1} step="any" value={dep.amount} onChange={(e) => setDep({ ...dep, amount: e.target.value })} className={inputCls} aria-label="Deposit amount" />
+                  <input required type="number" min={1} step="any" value={wd.amount} onChange={(e) => setWd({ ...wd, amount: e.target.value })} className={inputCls + " font-display text-lg font-bold"} aria-label="Withdrawal amount" />
                 </Field>
-                <Field label={t("w.method")}>
-                  <select value={depMethod} onChange={(e) => setDep({ ...dep, method: e.target.value as typeof dep.method })} className={inputCls} aria-label="Deposit method">
-                    {depMethods.map((m) => (
-                      <option key={m} value={m}>{m === "UPI" ? t("w.upi") : m === "Bank Transfer" ? t("w.bankTransfer") : t("dep.usdtMethod")}</option>
-                    ))}
-                  </select>
-                </Field>
-              </div>
-              <Field label={depShot ? (depMethod === "USDT (Crypto)" ? t("dep.txnHashOpt") : t("dep.txnRefOpt")) : (depMethod === "USDT (Crypto)" ? t("dep.txnHash") : t("w.txnRef"))}>
-                <input required={!depShot} value={dep.reference} onChange={(e) => setDep({ ...dep, reference: e.target.value })} className={inputCls} aria-label={depMethod === "USDT (Crypto)" ? "Transaction hash" : "Transaction reference ID"} />
-              </Field>
-              {/* Payment screenshot — the alternative to typing the
-                  hash/reference above: attach a photo of the payment
-                  instead (or as well). JPG/PNG, max 3 MB. */}
-              <div>
-                <Field label={t("dep.shotLabel")}>
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png"
-                    aria-label="Payment screenshot"
-                    onChange={(e) => {
-                      pickDepositScreenshot(e.target.files?.[0] ?? null);
-                      e.target.value = "";
-                    }}
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]"
-                  />
-                </Field>
-                <p className="mt-1 text-[11px] leading-snug text-[var(--dim)]">{t("dep.shotHint")}</p>
-                {depShot && (
-                  <span className="mt-1.5 flex w-fit max-w-full items-center gap-1 rounded-lg bg-[var(--surface-alt)] px-2 py-1 text-xs font-semibold text-[var(--text)]">
-                    <span className="truncate">📷 {depShot.fileName} — {t("dep.shotAttached")}</span>
-                    <button type="button" aria-label="Remove payment screenshot" onClick={() => setDepShot(null)} className="shrink-0 px-1 font-bold text-rose-600">
-                      ✕
-                    </button>
-                  </span>
+                {wdMethod === "UPI" && (
+                  <Field label={t("w.upiId")}>
+                    <input required value={wd.upiId} onChange={(e) => setWd({ ...wd, upiId: e.target.value })} placeholder="name@okhdfcbank" className={inputCls} aria-label="UPI ID" />
+                  </Field>
                 )}
-                {depShotErr && <p role="alert" className="mt-1.5 text-xs font-semibold text-rose-600">⚠ {depShotErr}</p>}
+                {wdMethod === "USDT (Crypto)" && (
+                  <Field label={t("w.usdtAddress")}>
+                    <input required value={wd.usdtAddress} onChange={(e) => setWd({ ...wd, usdtAddress: e.target.value })} placeholder="0x…" className={inputCls} aria-label="USDT wallet address" />
+                  </Field>
+                )}
+                {wdMethod === "Bank Account" && (
+                  <>
+                    <Field label={t("w.accHolder")}>
+                      <input required value={wd.accountHolder} onChange={(e) => setWd({ ...wd, accountHolder: e.target.value })} className={inputCls} aria-label="Account holder name" />
+                    </Field>
+                    <Field label={t("w.accNumber")}>
+                      <input required value={wd.accountNumber} onChange={(e) => setWd({ ...wd, accountNumber: e.target.value })} className={inputCls} aria-label="Account number" />
+                    </Field>
+                    <Field label={t("w.ifsc")}>
+                      <input required value={wd.ifsc} onChange={(e) => setWd({ ...wd, ifsc: e.target.value })} placeholder="HDFC0001234" className={inputCls} aria-label="IFSC code" />
+                    </Field>
+                    <Field label={t("w.bankName")}>
+                      <input required value={wd.bankName} onChange={(e) => setWd({ ...wd, bankName: e.target.value })} className={inputCls} aria-label="Bank name" />
+                    </Field>
+                  </>
+                )}
+                <Field label={t("w.note")}>
+                  <input value={wd.note} onChange={(e) => setWd({ ...wd, note: e.target.value })} className={inputCls} aria-label="Withdrawal note" />
+                </Field>
               </div>
-              <Field label={t("w.note")}>
-                <input value={dep.note} onChange={(e) => setDep({ ...dep, note: e.target.value })} className={inputCls} aria-label="Deposit note" />
-              </Field>
-              <button type="submit" disabled={deposit.isPending} className={primaryBtn + " self-start"}>
-                {t("w.submitDeposit")}
-              </button>
+
+              {wdMethod === "USDT (Crypto)" && (
+                <div className="mt-3 flex flex-col gap-2">
+                  <p className="rounded-lg bg-[var(--amber-bg)] px-3 py-2 text-xs font-semibold leading-snug text-[var(--text)]">
+                    ⚠ {t("w.usdtReceiveNote").replace("{network}", (settingsQ.data?.depositNetwork ?? "").trim() || "BEP20 (BNB Smart Chain)")}
+                  </p>
+                  {(parseFloat(wd.amount) || 0) > 0 && (
+                    <p className="text-sm font-semibold text-[var(--text)]">
+                      {t("w.usdtApprox").replace("{amount}", (toInr(parseFloat(wd.amount) || 0, currency) / 83).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <div className="mt-4 flex justify-end">
+                <button type="submit" disabled={withdraw.isPending} className={primaryBtn + " w-full rounded-full! px-6 py-3 sm:w-auto"}>
+                  {withdraw.isPending ? t("common.loading") : t("w.submitWithdraw")}
+                </button>
+              </div>
             </form>
-          </div>
-        )
-      ) : wdMethods.length === 0 ? (
-        <div role="status" className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <p className="text-sm font-bold text-[var(--text)]">⏸ {t("pm.wdUnavailable")}</p>
-          {onGoSupport && (
-            <button type="button" onClick={onGoSupport} className={primaryBtn + " mt-3"}>
-              💬 {t("dep.contact")}
-            </button>
           )}
         </div>
-      ) : (
-        <form
-          className="mt-3 flex flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setMsg(null);
-            setErr(null);
-            if (toInr(parseFloat(wd.amount) || 0, currency) > w.balance) {
-              setErr(t("w.exceeds"));
-              return;
-            }
-            withdraw.mutate();
-          }}
-        >
-          <h4 className="flex items-center gap-2 font-display text-xl font-extrabold text-[var(--text)]">{aUpload} {t("w.withdraw")}</h4>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label={`${t("w.amount")} (${currency})`}>
-              <input required type="number" min={1} step="any" value={wd.amount} onChange={(e) => setWd({ ...wd, amount: e.target.value })} className={inputCls} aria-label="Withdrawal amount" />
-            </Field>
-            <Field label={t("w.method")}>
-              <select value={wdMethod} onChange={(e) => setWd({ ...wd, method: e.target.value as typeof wd.method })} className={inputCls} aria-label="Payout method">
-                {wdMethods.map((m) => (
-                  <option key={m} value={m}>{m === "UPI" ? t("w.upi") : m === "Bank Account" ? t("w.bankAccount") : t("dep.usdtMethod")}</option>
-                ))}
-              </select>
-            </Field>
-          </div>
-          {wdMethod === "UPI" ? (
-            <Field label={t("w.upiId")}>
-              <input required value={wd.upiId} onChange={(e) => setWd({ ...wd, upiId: e.target.value })} placeholder="name@okhdfcbank" className={inputCls} aria-label="UPI ID" />
-            </Field>
-          ) : wdMethod === "USDT (Crypto)" ? (
-            <div className="flex flex-col gap-2">
-              <Field label={t("w.usdtAddress")}>
-                <input required value={wd.usdtAddress} onChange={(e) => setWd({ ...wd, usdtAddress: e.target.value })} placeholder="0x…" className={inputCls} aria-label="USDT wallet address" />
-              </Field>
-              <p className="rounded-lg bg-[var(--amber-bg)] px-3 py-2 text-xs font-semibold leading-snug text-[var(--text)]">
-                ⚠ {t("w.usdtReceiveNote").replace("{network}", (settingsQ.data?.depositNetwork ?? "").trim() || "BEP20 (BNB Smart Chain)")}
-              </p>
-              {(parseFloat(wd.amount) || 0) > 0 && (
-                <p className="text-sm font-semibold text-[var(--text)]">
-                  {t("w.usdtApprox").replace("{amount}", (toInr(parseFloat(wd.amount) || 0, currency) / 83).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}
-                </p>
-              )}
-            </div>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label={t("w.accHolder")}>
-                <input required value={wd.accountHolder} onChange={(e) => setWd({ ...wd, accountHolder: e.target.value })} className={inputCls} aria-label="Account holder name" />
-              </Field>
-              <Field label={t("w.accNumber")}>
-                <input required value={wd.accountNumber} onChange={(e) => setWd({ ...wd, accountNumber: e.target.value })} className={inputCls} aria-label="Account number" />
-              </Field>
-              <Field label={t("w.ifsc")}>
-                <input required value={wd.ifsc} onChange={(e) => setWd({ ...wd, ifsc: e.target.value })} placeholder="HDFC0001234" className={inputCls} aria-label="IFSC code" />
-              </Field>
-              <Field label={t("w.bankName")}>
-                <input required value={wd.bankName} onChange={(e) => setWd({ ...wd, bankName: e.target.value })} className={inputCls} aria-label="Bank name" />
-              </Field>
-            </div>
-          )}
-          <Field label={t("w.note")}>
-            <input value={wd.note} onChange={(e) => setWd({ ...wd, note: e.target.value })} className={inputCls} aria-label="Withdrawal note" />
-          </Field>
-          <button type="submit" disabled={withdraw.isPending} className={primaryBtn + " self-start"}>
-            {t("w.submitWithdraw")}
-          </button>
-        </form>
-      )}
+      </div>
 
       {/* Remaining finance details (held orders, Total Deposited,
           Total Withdrawn, requests awaiting approval) — below the
@@ -5484,18 +5501,18 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
           cards from the same financeView. */}
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--surface-alt)] text-[var(--gold)]" aria-hidden>{aDownload}</span>
-          <p className="mt-3 font-display text-2xl font-extrabold text-[var(--accent)]">{fmt(financeView.totalDeposited ?? 0)}</p>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-alt)] text-[var(--gold)]" aria-hidden>{aDownload}</span>
+          <p className="mt-2 font-display text-xl font-extrabold text-[var(--accent)]">{fmt(financeView.totalDeposited ?? 0)}</p>
           <p className="mt-0.5 text-xs font-semibold text-[var(--dim)]">{t("w.deposited")}</p>
         </div>
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--surface-alt)] text-[var(--gold)]" aria-hidden>{aUpload}</span>
-          <p className="mt-3 font-display text-2xl font-extrabold text-[var(--accent)]">{fmt(financeView.totalWithdrawn ?? 0)}</p>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-alt)] text-[var(--gold)]" aria-hidden>{aUpload}</span>
+          <p className="mt-2 font-display text-xl font-extrabold text-[var(--accent)]">{fmt(financeView.totalWithdrawn ?? 0)}</p>
           <p className="mt-0.5 text-xs font-semibold text-[var(--dim)]">{t("w.withdrawn")}</p>
         </div>
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--surface-alt)] text-[var(--gold)]" aria-hidden>{aHourglass}</span>
-          <p className="mt-3 font-display text-base font-extrabold text-[var(--text)]">{t("w.awaitingApproval")}</p>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-alt)] text-[var(--gold)]" aria-hidden>{aHourglass}</span>
+          <p className="mt-2 font-display text-base font-extrabold text-[var(--text)]">{t("w.awaitingApproval")}</p>
           <div className="mt-2 flex gap-3">
             <p className="min-w-0 flex-1">
               <span className="block text-[11px] leading-tight text-[var(--dim)]">{t("fin.pendingDeposit")}</span>
@@ -5541,7 +5558,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
         {financeView.earningsCleared !== undefined && <p><span className="text-[var(--dim)]">{t("fin.profit")} ({t("sord.secCompleted")}):</span> <strong>{fmt(financeView.earningsCleared)}</strong></p>}
       </div>
 
-      <h4 className="mt-6 font-display text-xl font-extrabold text-[var(--text)]">{t("w.history")}</h4>
+      <h4 className="mt-5 font-display text-lg font-extrabold text-[var(--text)]">{t("w.history")}</h4>
       {w.ledger.length === 0 ? (
         <p className="mt-2 text-sm text-[var(--dim)]">{t("w.noHistory")}</p>
       ) : (
@@ -6037,7 +6054,7 @@ function SellerView({
       </aside>
       <div className="min-w-0 flex-1 pb-24 lg:pb-0">
       {tab === "home" && (
-        <h1 className="mb-4 font-display text-3xl font-extrabold tracking-tight text-[var(--text)]">{t("sd.sellerOverview")}</h1>
+        <h1 className="mb-4 font-display text-2xl font-extrabold tracking-tight text-[var(--text)]">{t("sd.sellerOverview")}</h1>
       )}
       {(notices.data?.notices ?? []).length > 0 && (
         <div className="mt-3 flex flex-col gap-2">
@@ -6321,7 +6338,7 @@ function SellerView({
 
       {tab === "plans" && (
         <>
-          <h1 className="mb-1 font-display text-3xl font-extrabold tracking-tight text-[var(--text)]">{t("plan.title")}</h1>
+          <h1 className="mb-1 font-display text-2xl font-extrabold tracking-tight text-[var(--text)]">{t("plan.title")}</h1>
           <p className="text-sm text-[var(--dim)]">{t("plan.sub")}</p>
           {plan && (
             <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-sm">
@@ -10893,7 +10910,7 @@ function LiveChat({
     <section
       aria-label={t("sup.liveTitle")}
       className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm"
-      style={{ height: "calc(100dvh - var(--header-h, 3.5rem) - 12.5rem)", minHeight: "26rem" }}
+      style={{ height: "calc(100dvh - var(--header-h, 3.5rem) - 13.5rem)", minHeight: "20rem" }}
     >
       <div className="flex items-center gap-3 border-b border-[var(--border)] px-3 py-2.5 sm:px-4">
         <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0b7a5e] text-white shadow-md">
@@ -10977,7 +10994,7 @@ function LiveChat({
             )}
           </div>
           <div className="shrink-0 border-t border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 sm:px-4">
-            <p className="mb-1.5 text-[11px] leading-snug text-[var(--dim)]">📎 {t("sup.attachHint")}</p>
+            <p className="mb-1.5 text-[11px] leading-snug text-[var(--dim)]">{t("sup.attachHint")}</p>
             {attErr && (
               <p role="alert" className="mb-1.5 text-sm font-semibold text-rose-600">
                 ⚠ {attErr}
