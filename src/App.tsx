@@ -7550,6 +7550,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const [ticketDeleteMsg, setTicketDeleteMsg] = useState<string | null>(null);
   const [resetDeleteId, setResetDeleteId] = useState<number | null>(null);
   const [supportChatDeleteUser, setSupportChatDeleteUser] = useState<number | null>(null);
+  const [supportTab, setSupportTab] = useState<"live" | "tickets" | "resets">("live");
 
   const [editing, setEditing] = useState<Product | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -10046,10 +10047,34 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
           </div>)}
 
           {section === "support" && (<div>
-            <h3 className="font-display text-lg font-bold text-[var(--text)]">{t("adm.sec.support")}</h3>
-            <p className="mt-1 text-sm text-[var(--dim)]">{t("adm.supportSettings")}</p>
-            {renderResetRequests(null, "adm.resetRequests")}
-            <h4 className="mt-4 font-display font-bold">{t("adm.liveChats")} ({chatThreads.data?.threads.length ?? 0})</h4>
+            {/* Support Center sections — Live Chats / Tickets /
+                Password Resets. Click a section, only that shows. */}
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-sm sm:p-4">
+              <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0b7a5e] text-xl text-white shadow-md">🎧</span>
+              <h3 className="font-display text-lg font-extrabold text-[var(--text)]">{t("adm.supportCenter")}</h3>
+              <div className="flex flex-wrap gap-1.5 sm:ml-auto" role="group" aria-label={t("adm.supportCenter")}>
+                {([
+                  { id: "live" as const, label: `💬 ${t("adm.liveChats")}`, badge: (chatThreads.data?.threads ?? []).filter((x) => x.awaitingReply).length },
+                  { id: "tickets" as const, label: `🎫 ${t("adm.tickets")}`, badge: ov.tickets.filter((tk) => tk.status === "Open").length },
+                  { id: "resets" as const, label: `🔑 ${t("adm.resetRequests")}`, badge: (resetRequests.data?.requests ?? []).filter((r) => r.status === "pending").length },
+                ]).map((tb) => (
+                  <button
+                    key={tb.id}
+                    type="button"
+                    aria-pressed={supportTab === tb.id}
+                    onClick={() => setSupportTab(tb.id)}
+                    className={`relative rounded-full px-4 py-2 text-sm font-bold transition ${supportTab === tb.id ? "bg-[#0b7a5e] text-white shadow-md" : "text-[var(--dim)] hover:bg-[#0b7a5e]/10 hover:text-[#0b7a5e]"}`}
+                  >
+                    {tb.label}
+                    {tb.badge > 0 && (
+                      <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--alert)] px-1 text-[11px] font-extrabold text-[var(--alert-ink)] shadow">{tb.badge}</span>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {supportTab === "resets" && renderResetRequests(null, "adm.resetRequests")}
+            {supportTab === "live" && (<>
             {(() => {
               const allThreads = chatThreads.data?.threads ?? [];
               const awaitingCount = allThreads.filter((x) => x.awaitingReply).length;
@@ -10106,8 +10131,9 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   <div ref={threadPanelRef} className="flex min-w-0 scroll-mt-[calc(var(--header-h,3.5rem)+1rem)] flex-col">
                     {!openThread ? (
                       <div className="flex flex-1 flex-col items-center justify-center px-4 py-14 text-center">
-                        <span aria-hidden className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[#0b7a5e]/10 text-3xl">💬</span>
-                        <p className="mt-4 max-w-xs text-sm leading-relaxed text-[var(--dim)]">{t("adm.liveChats")} — {t("adm.chatAll")} ({allThreads.length}) · {t("adm.chatAwaiting")} ({awaitingCount})</p>
+                        <span aria-hidden className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[#0b7a5e]/10 text-3xl">🎧</span>
+                        <p className="mt-4 font-display text-base font-extrabold text-[var(--text)]">{t("adm.selectChat")}</p>
+                        <p className="mt-1 max-w-xs text-sm leading-relaxed text-[var(--dim)]">{t("adm.selectChatSub")}</p>
                       </div>
                     ) : (
                       <>
@@ -10164,7 +10190,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 </div>
               );
             })()}
-            <h4 className="mt-6 font-display font-bold">{t("adm.tickets")} ({ov.tickets.length})</h4>
+            </>)}
+            {supportTab === "tickets" && (<div className="mt-3">
             {ticketDeleteMsg && <p role="status" className="mt-2 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {ticketDeleteMsg}</p>}
             {ov.tickets.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noTickets")}</p> : <div className="mt-2 flex flex-col gap-3">{ov.tickets.map((tk) => (<div key={tk.id} onClick={() => { if (newTicketIdSet.has(tk.id)) markSeen.mutate({ kind: "ticket", refId: tk.id }); }} className={`rounded-xl border bg-[var(--surface)] p-4 ${newTicketIdSet.has(tk.id) ? "border-[var(--gold)] ring-2 ring-[var(--gold)]/60" : "border-[var(--border)]"}`}><div className="flex flex-wrap items-center gap-2"><strong>{tk.subject}</strong><StatusBadge status={tk.status} />{newTicketIdSet.has(tk.id) && <NewBadge />}<span className="ml-auto text-xs text-[var(--dim)]">{tk.name} · {tk.email}</span></div><p className="mt-1 text-sm text-[var(--dim)]">{tk.message}</p>{tk.reply && <p className="mt-2 rounded-lg bg-[var(--surface-alt)] px-3 py-2 text-sm"><strong>{t("adm.replyWord")}</strong> {tk.reply}</p>}<div className="mt-2 flex gap-2"><input value={replyDraft[tk.id] ?? ""} onChange={(e) => setReplyDraft({ ...replyDraft, [tk.id]: e.target.value })} placeholder={t("adm.replyPh")} className={inputCls + " min-w-0 flex-1"} aria-label={`Reply to ticket ${tk.id}`} /><button type="button" aria-label={`Send reply to ticket ${tk.id}`} disabled={!(replyDraft[tk.id] ?? "").trim() || reply.isPending} onClick={() => reply.mutate(tk.id)} className={primaryBtn + " shrink-0"}>{t("adm.send")}</button></div>
             {ticketDeleteId === tk.id ? (
@@ -10177,6 +10204,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <button type="button" aria-label={`Delete ticket ${tk.id}`} onClick={() => { setTicketDeleteId(tk.id); setTicketDeleteMsg(null); }} className="mt-2 text-xs font-bold text-rose-600">🗑 {t("adm.deleteTicket")}</button>
             )}
             </div>))}</div>}
+            </div>)}
           </div>)}
 
           {section === "reviews" && (<div>
