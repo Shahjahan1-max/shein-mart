@@ -1248,7 +1248,7 @@ function ShopView({
     prevHeroRef.current = heroProduct;
     if (prev && heroProduct && prev.id !== heroProduct.id) {
       setHeroPrev(prev);
-      const t = window.setTimeout(() => setHeroPrev(null), 850);
+      const t = window.setTimeout(() => setHeroPrev(null), 620);
       return () => window.clearTimeout(t);
     }
   }, [heroProduct]);
@@ -1572,11 +1572,7 @@ function ShopView({
                   />
                 </span>
               </span>
-              <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-20">
-                <svg className="hero-spark absolute right-[12%] top-[10%] h-4 w-4 text-[var(--gold)]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1z" /></svg>
-                <svg className="hero-spark absolute bottom-[16%] left-[8%] h-3 w-3 text-[var(--gold)]" style={{ animationDelay: "0.8s" }} viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1z" /></svg>
-                <svg className="hero-spark absolute right-[30%] top-[68%] h-3.5 w-3.5 text-[var(--gold)]" style={{ animationDelay: "1.6s" }} viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 7.9L22 12l-7.9 2.1L12 22l-2.1-7.9L2 12l7.9-2.1z" /></svg>
-              </span>
+              
             </span>
           </button>
         )}

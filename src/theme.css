@@ -680,28 +680,28 @@ button:disabled:active {
    prefers-reduced-motion rule above collapses all of this to an
    instant swap. */
 @keyframes hero-spot-in {
-  0% { opacity: 0; transform: translateX(24px) scale(1.02); }
-  100% { opacity: 1; transform: translateX(0) scale(1); }
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
 @keyframes hero-spot-out {
-  0% { opacity: 1; transform: translateX(0) scale(1); }
-  100% { opacity: 0; transform: translateX(-24px) scale(0.99); }
+  0% { opacity: 1; }
+  100% { opacity: 0; }
 }
 @keyframes hero-twinkle {
   0%, 100% { opacity: 0.25; transform: scale(0.75) rotate(0deg); }
   50% { opacity: 0.9; transform: scale(1.1) rotate(20deg); }
 }
-.hero-spot-in { animation: hero-spot-in 0.7s cubic-bezier(0.22, 0.9, 0.3, 1) both; will-change: transform, opacity; }
-.hero-spot-out { animation: hero-spot-out 0.7s cubic-bezier(0.5, 0, 0.8, 0.4) both; will-change: transform, opacity; }
+.hero-spot-in { animation: hero-spot-in 0.6s ease both; will-change: opacity; }
+.hero-spot-out { animation: hero-spot-out 0.6s ease both; will-change: opacity; }
 .hero-spark { animation: hero-twinkle 2.4s ease-in-out infinite; }
 @media (max-width: 640px) {
   @keyframes hero-spot-in {
-    0% { opacity: 0; transform: translateX(16px) scale(1.02); }
-    100% { opacity: 1; transform: translateX(0) scale(1); }
+    0% { opacity: 0; }
+    100% { opacity: 1; }
   }
   @keyframes hero-spot-out {
-    0% { opacity: 1; transform: translateX(0) scale(1); }
-    100% { opacity: 0; transform: translateX(-16px) scale(0.99); }
+    0% { opacity: 1; }
+    100% { opacity: 0; }
   }
 }
 
