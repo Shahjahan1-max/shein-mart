@@ -5242,9 +5242,8 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent-ink)]">{t("fin.total")}</p>
             <p className="mt-1 font-display text-3xl font-extrabold leading-none">{fmt(stripTotal)}</p>
-            <p className="mt-1.5 text-[11px] text-[var(--accent-ink)]">{t("fin.totalSub")}</p>
           </div>
-          <div className="flex flex-wrap gap-4 sm:gap-6">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:gap-6">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-ink-10 text-[var(--accent-ink)]" aria-hidden>{aWallet}</span>
               <span>
