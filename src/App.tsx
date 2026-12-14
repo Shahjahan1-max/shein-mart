@@ -1233,7 +1233,7 @@ function ShopView({
   }, [heroProducts.length]);
   useEffect(() => {
     if (heroProducts.length < 2) return;
-    const id = window.setInterval(() => setHeroIndex((i) => (i + 1) % heroProducts.length), 10000);
+    const id = window.setInterval(() => setHeroIndex((i) => (i + 1) % heroProducts.length), 5000);
     return () => window.clearInterval(id);
   }, [heroProducts.length]);
   const heroSlot = heroOrder.length > 0 ? heroOrder[heroIndex % heroOrder.length] : heroIndex;
