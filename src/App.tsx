@@ -5517,7 +5517,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
           approval. FinanceSummary itself is shared with Admin screens
           and stays untouched; only this wallet tab renders its own
           cards from the same financeView. */}
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-alt)] text-[var(--gold)]" aria-hidden>{aDownload}</span>
           <p className="mt-2 font-display text-xl font-extrabold text-[var(--accent)]">{fmt(financeView.totalDeposited ?? 0)}</p>
@@ -5527,6 +5527,11 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-alt)] text-[var(--gold)]" aria-hidden>{aUpload}</span>
           <p className="mt-2 font-display text-xl font-extrabold text-[var(--accent)]">{fmt(financeView.totalWithdrawn ?? 0)}</p>
           <p className="mt-0.5 text-xs font-semibold text-[var(--dim)]">{t("w.withdrawn")}</p>
+        </div>
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-alt)] text-[var(--gold)]" aria-hidden>{aCoins}</span>
+          <p className="mt-2 font-display text-xl font-extrabold text-emerald-600">{fmt(financeView.earningsCleared ?? 0)}</p>
+          <p className="mt-0.5 text-xs font-semibold text-[var(--dim)]">{t("fin.profit")}</p>
         </div>
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-alt)] text-[var(--gold)]" aria-hidden>{aHourglass}</span>
@@ -5544,15 +5549,13 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
         </div>
       </div>
 
-      {/* Held for orders — the same per-order held list FinanceSummary
-          showed, with the same empty text. */}
-      <div className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
-        <p className="flex items-center gap-2 font-display text-base font-extrabold text-[var(--text)]">{aShipBox} {t("fin.heldOrders")}</p>
-        {(() => {
-          const heldOrders = (financeView.orders ?? []).filter((o) => o.pendingAmount > 0);
-          return heldOrders.length === 0 ? (
-            <p className="mt-2 text-sm text-[var(--dim)]">{t("fin.noHeld")}</p>
-          ) : (
+      {/* Held for orders — only shown when money is actually held. */}
+      {(() => {
+        const heldOrders = (financeView.orders ?? []).filter((o) => o.pendingAmount > 0);
+        if (heldOrders.length === 0) return null;
+        return (
+          <div className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+            <p className="flex items-center gap-2 font-display text-base font-extrabold text-[var(--text)]">{aShipBox} {t("fin.heldOrders")}</p>
             <ul className="mt-2 flex flex-col gap-1.5">
               {heldOrders.map((o) => (
                 <li key={o.orderId} className="flex flex-wrap items-center gap-2 text-sm">
@@ -5562,28 +5565,16 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                 </li>
               ))}
             </ul>
-          );
-        })()}
-      </div>
-
-      {/* Remaining wallet figures FinanceSummary showed (used, orders
-          total, admin credit, profit) — kept as a compact details strip
-          so removing the shared component call loses nothing. */}
-      <div className="mt-3 grid gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] p-4 text-sm sm:grid-cols-2">
-        <p><span className="text-[var(--dim)]">{t("fin.used")}:</span> <strong>{fmt(financeView.usedAmount)}</strong></p>
-        <p><span className="text-[var(--dim)]">{t("fin.ordersTotal")}:</span> <strong>{fmt(financeView.totalOrderValue)}</strong> <span className="text-[var(--dim)]">({financeView.orderCount} {t("fin.ordersCount")})</span></p>
-        {financeView.totalAdminCredit !== undefined && <p><span className="text-[var(--dim)]">{t("fin.adminCredit")}:</span> <strong>{fmt(financeView.totalAdminCredit)}</strong></p>}
-        {financeView.earningsCleared !== undefined && <p><span className="text-[var(--dim)]">{t("fin.profit")} ({t("sord.secCompleted")}):</span> <strong>{fmt(financeView.earningsCleared)}</strong></p>}
-      </div>
+          </div>
+        );
+      })()}
 
       {/* Records — one tidy card: counts on top, filter pills +
           search, then clean transaction rows. Nothing scattered. */}
       {(() => {
         const isDone = (s: string) => s === "completed" || s === "paid" || s === "approved";
-        const isRejected = (s: string) => s === "rejected" || s === "declined" || s === "failed" || s === "cancelled";
         const recCompleted = w.ledger.filter((e) => isDone(e.status)).length;
         const recPending = w.ledger.filter((e) => e.status === "pending").length;
-        const recRejected = w.ledger.filter((e) => isRejected(e.status)).length;
         const recDeposits = w.ledger.filter((e) => e.kind === "deposit").length;
         const recWithdrawals = w.ledger.filter((e) => e.kind === "withdraw" || e.kind === "withdraw_paid" || e.kind === "admin_withdraw").length;
         const q = recSearch.trim().toLowerCase();
@@ -5613,25 +5604,6 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                 aria-label={t("w.recSearchPh")}
                 className={inputCls + " ml-auto w-full rounded-full! px-4! py-2! text-sm sm:w-56"}
               />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5 px-4 pt-3 sm:grid-cols-4 sm:px-5">
-              <div className="rounded-xl bg-[var(--surface-alt)] px-3.5 py-3">
-                <p className="font-display text-2xl font-extrabold leading-none text-[var(--text)]">{w.ledger.length}</p>
-                <p className="mt-1 text-xs font-semibold text-[var(--dim)]">{t("w.recTotal")}</p>
-              </div>
-              <div className="rounded-xl bg-[var(--surface-alt)] px-3.5 py-3">
-                <p className="font-display text-2xl font-extrabold leading-none text-emerald-600">{recCompleted}</p>
-                <p className="mt-1 text-xs font-semibold text-[var(--dim)]">{t("w.recCompleted")}</p>
-              </div>
-              <div className="rounded-xl bg-[var(--surface-alt)] px-3.5 py-3">
-                <p className="font-display text-2xl font-extrabold leading-none text-amber-600">{recPending}</p>
-                <p className="mt-1 text-xs font-semibold text-[var(--dim)]">{t("w.recPending")}</p>
-              </div>
-              <div className="rounded-xl bg-[var(--surface-alt)] px-3.5 py-3">
-                <p className="font-display text-2xl font-extrabold leading-none text-rose-600">{recRejected}</p>
-                <p className="mt-1 text-xs font-semibold text-[var(--dim)]">{t("w.recRejected")}</p>
-              </div>
             </div>
 
             <div className="flex flex-wrap gap-1.5 px-4 pt-3 sm:px-5" role="group" aria-label={t("w.records")}>
@@ -5664,12 +5636,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                           {e.kind === "deposit" ? "⬇️" : e.kind === "withdraw" || e.kind === "withdraw_paid" ? "⬆️" : e.kind === "admin_withdraw" ? "🏦" : e.kind === "order_payment_held" || e.kind === "order_payment_released" ? "🧾" : e.kind === "order_completed" ? "✅" : "💰"}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="flex flex-wrap items-center gap-2">
-                            <strong className="text-sm text-[var(--text)]">{kindLabel(e.kind)}</strong>
-                            <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${credit ? "bg-emerald-100 text-emerald-900" : "bg-rose-100 text-rose-900"}`}>
-                              {credit ? t("w.typeDeposit") : t("w.typeWithdraw")}
-                            </span>
-                          </span>
+                          <strong className="text-sm text-[var(--text)]">{kindLabel(e.kind)}</strong>
                           <span className="mt-0.5 block truncate text-xs text-[var(--dim)]">
                             {new Date(e.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
                             {e.method ? ` · ${e.method}` : ""}
