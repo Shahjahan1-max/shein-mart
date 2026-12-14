@@ -9373,7 +9373,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 </div>
               </section>
             </div>
-            <div id="admin-activity" className="mt-6 scroll-mt-[calc(var(--header-h,3.5rem)+1rem)] rounded-2xl border-2 border-[var(--gold)]/60 bg-[var(--surface)] p-4">
+            <div id="admin-activity" className="mt-6 scroll-mt-[calc(var(--header-h,3.5rem)+1rem)] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-sm sm:p-4">
               <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-extrabold text-[var(--text)]">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] [&>svg]:h-5 [&>svg]:w-5" aria-hidden>{aChat}</span>
                 {t("act.title")}
@@ -9385,7 +9385,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               ) : (activity.data?.events ?? []).length === 0 ? (
                 <p className="mt-2 text-sm text-[var(--dim)]">{t("act.none")}</p>
               ) : (
-                <div className="mt-3 flex flex-col gap-2">
+                <div className="mt-3 flex max-h-[26rem] flex-col gap-2 overflow-y-auto pr-1">
                   {(activity.data?.events ?? []).map((ev) => {
                     const icon = ev.kind === "order" ? "🛒" : ev.kind === "chat" ? "💬" : ev.kind === "wallet" ? "👛" : ev.kind === "ticket" ? "🎫" : "🔑";
                     const what = ev.kind === "order" ? t("act.placedOrder") : ev.kind === "chat" ? t("act.sentChat") : ev.kind === "wallet" ? t("act.walletReq") : ev.kind === "ticket" ? t("act.openedTicket") : t("act.askedReset");
@@ -9400,7 +9400,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                           {ev.isNew && <NewBadge />}
                           <span className="ml-auto text-xs text-[var(--dim)]">{new Date(ev.createdAt).toLocaleString()}</span>
                         </div>
-                        <p className="mt-0.5 break-words text-xs text-[var(--dim)]">{ev.loginId} · {ev.detail}{ev.amount !== null ? ` · ${fmt(ev.amount)}` : ""} · {ev.status}</p>
+                        <p className="mt-0.5 truncate text-xs text-[var(--dim)]">{ev.loginId} · {ev.detail}{ev.amount !== null ? ` · ${fmt(ev.amount)}` : ""} · {ev.status}</p>
                         <div className="mt-1.5 flex flex-wrap items-center gap-2">
                           <button type="button" aria-label={`Open activity for ${ev.customerName}`} onClick={() => openActivity(ev)} className={primaryBtn + " px-3 py-1 text-xs"}>{t("act.open")}</button>
                           {hideConfirmKey === hkey ? (
