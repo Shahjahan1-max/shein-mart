@@ -7691,6 +7691,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const [replyDraft, setReplyDraft] = useState<Record<number, string>>({});
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [openChatUser, setOpenChatUser] = useState<number | null>(null);
+  const [chatSearch, setChatSearch] = useState("");
+  const [chatFilter, setChatFilter] = useState<"all" | "awaiting">("all");
   const [chatDraft, setChatDraft] = useState("");
   const [chatPendingAtt, setChatPendingAtt] = useState<ChatAttachmentData | null>(null);
   const [chatAttErr, setChatAttErr] = useState<string | null>(null);
@@ -10121,23 +10123,120 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             <p className="mt-1 text-sm text-[var(--dim)]">{t("adm.supportSettings")}</p>
             {renderResetRequests(null, "adm.resetRequests")}
             <h4 className="mt-4 font-display font-bold">{t("adm.liveChats")} ({chatThreads.data?.threads.length ?? 0})</h4>
-            {(chatThreads.data?.threads ?? []).length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noChats")}</p> : <div className="mt-2 flex flex-col gap-2">{(chatThreads.data?.threads ?? []).map((th) => (<div key={th.userId} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
-              <button type="button" aria-label={`Open chat with ${th.customerName}`} aria-expanded={openChatUser === th.userId} onClick={() => { setOpenChatUser(openChatUser === th.userId ? null : th.userId); setChatPendingAtt(null); setChatAttErr(null); }} className="flex w-full flex-wrap items-center gap-2 text-left"><strong>{th.customerName}</strong><span className="text-xs text-[var(--dim)]">{th.customerEmail}</span>{th.awaitingReply && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">{t("adm.awaiting")}</span>}<span className="ml-auto max-w-56 truncate text-xs text-[var(--dim)]">{th.lastMessage}</span></button>
-              {openChatUser === th.userId && (<div ref={threadPanelRef} className="mt-3 scroll-mt-[calc(var(--header-h,3.5rem)+1rem)] border-t border-[var(--border)] pt-3"><div ref={threadListRef} className="flex max-h-72 flex-col gap-2 overflow-y-auto pr-1">{(openChat.data?.messages ?? []).map((m: ChatMessage) => (<ChatBubble key={m.id} m={m} requesterId={user.id} ownSender="admin" ownLabel={t("sup.admin")} otherLabel={th.customerName} />))}</div>
-              {chatAttErr && <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {chatAttErr}</p>}
-              <form className="mt-2 flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (chatDraft.trim() || chatPendingAtt) sendChat.mutate(); }}><ChatAttachPicker pickerId={`support-chat-attach-${th.userId}`} pending={chatPendingAtt} onPick={pickSupportAttachment} onClear={() => setChatPendingAtt(null)} /><input ref={threadInputRef} value={chatDraft} onChange={(e) => setChatDraft(e.target.value)} placeholder={t("adm.replyPh")} className={inputCls + " min-w-0 flex-1"} aria-label={`Reply to ${th.customerName}`} /><button type="submit" aria-label={`Send reply to ${th.customerName}`} disabled={(!chatDraft.trim() && !chatPendingAtt) || sendChat.isPending} className={primaryBtn + " shrink-0"}>{t("adm.send")}</button></form>
-              {supportChatDeleteUser === th.userId ? (
-                <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-rose-300 bg-[var(--danger-bg)] px-2.5 py-2">
-                  <span className="text-xs font-bold text-[var(--danger-text)]">{t("chat.deleteQ")} {th.customerName}?</span>
-                  <span className="w-full text-[11px] text-[var(--danger-text-800)]">{t("chat.deleteNote")}</span>
-                  <button type="button" aria-label={`Confirm delete chat with ${th.customerName}`} disabled={deleteChatThread.isPending} onClick={() => deleteChatThread.mutate(th.userId)} className="rounded-md bg-rose-600 px-2 py-1 text-xs font-bold text-white disabled:opacity-50">{t("chat.confirmDelete")}</button>
-                  <button type="button" aria-label="Cancel delete chat" onClick={() => setSupportChatDeleteUser(null)} className="text-xs font-semibold text-[var(--dim)]">{t("adm.cancel")}</button>
+            {(() => {
+              const allThreads = chatThreads.data?.threads ?? [];
+              const awaitingCount = allThreads.filter((x) => x.awaitingReply).length;
+              const q = chatSearch.trim().toLowerCase();
+              const visibleThreads = allThreads.filter((th) =>
+                (chatFilter === "all" || th.awaitingReply) &&
+                (!q || th.customerName.toLowerCase().includes(q) || th.customerEmail.toLowerCase().includes(q) || th.lastMessage.toLowerCase().includes(q)),
+              );
+              const openThread = allThreads.find((th) => th.userId === openChatUser) ?? null;
+              if (allThreads.length === 0) return <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noChats")}</p>;
+              return (
+                <div className="mt-2 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm lg:grid lg:grid-cols-[20rem_1fr]">
+                  {/* Conversation list */}
+                  <div className="border-b border-[var(--border)] lg:border-b-0 lg:border-r">
+                    <div className="flex flex-col gap-2 border-b border-[var(--border)] p-3">
+                      <input value={chatSearch} onChange={(e) => setChatSearch(e.target.value)} placeholder={t("adm.chatSearchPh")} className={inputCls + " rounded-full! px-4!"} aria-label={t("adm.chatSearchPh")} />
+                      <div className="flex gap-2" role="group" aria-label={t("adm.liveChats")}>
+                        <button type="button" aria-pressed={chatFilter === "all"} onClick={() => setChatFilter("all")} className={`rounded-full px-3.5 py-1.5 text-[13px] font-bold transition ${chatFilter === "all" ? "bg-[#0b7a5e] text-white shadow" : "bg-[var(--surface-alt)] text-[var(--dim)] hover:text-[var(--text)]"}`}>
+                          {t("adm.chatAll")} ({allThreads.length})
+                        </button>
+                        <button type="button" aria-pressed={chatFilter === "awaiting"} onClick={() => setChatFilter("awaiting")} className={`rounded-full px-3.5 py-1.5 text-[13px] font-bold transition ${chatFilter === "awaiting" ? "bg-[#0b7a5e] text-white shadow" : "bg-[var(--surface-alt)] text-[var(--dim)] hover:text-[var(--text)]"}`}>
+                          {t("adm.chatAwaiting")} ({awaitingCount})
+                        </button>
+                      </div>
+                    </div>
+                    <div className="flex max-h-80 flex-col overflow-y-auto lg:max-h-[32rem]">
+                      {visibleThreads.length === 0 ? (
+                        <p className="px-4 py-6 text-center text-sm text-[var(--dim)]">{t("adm.noChatMatch")}</p>
+                      ) : visibleThreads.map((th) => (
+                        <button
+                          key={th.userId}
+                          type="button"
+                          aria-label={`Open chat with ${th.customerName}`}
+                          aria-current={openChatUser === th.userId}
+                          onClick={() => { setOpenChatUser(th.userId); setChatPendingAtt(null); setChatAttErr(null); setSupportChatDeleteUser(null); }}
+                          className={`flex items-start gap-3 border-b border-[var(--border)] px-3.5 py-3 text-left transition last:border-b-0 ${openChatUser === th.userId ? "bg-[#0b7a5e]/10 shadow-[inset_3px_0_0_#0b7a5e]" : "hover:bg-[var(--surface-alt)]/60"}`}
+                        >
+                          <AvatarInitial name={th.customerName} tone="teal" />
+                          <span className="min-w-0 flex-1">
+                            <span className="flex items-baseline gap-2">
+                              <strong className="truncate text-sm text-[var(--text)]">{th.customerName}</strong>
+                              <span className="ml-auto shrink-0 text-[11px] text-[var(--dim)]">{chatListTime(th.lastAt, t("sup.yesterday"))}</span>
+                            </span>
+                            <span className="mt-0.5 flex items-center gap-1.5">
+                              <span className={`truncate text-[13px] ${th.awaitingReply ? "font-semibold text-[var(--text)]" : "text-[var(--dim)]"}`}>{th.lastMessage || "—"}</span>
+                              {th.awaitingReply && <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-[var(--alert)]" />}
+                            </span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {/* Open conversation */}
+                  <div ref={threadPanelRef} className="flex min-w-0 scroll-mt-[calc(var(--header-h,3.5rem)+1rem)] flex-col">
+                    {!openThread ? (
+                      <div className="flex flex-1 flex-col items-center justify-center px-4 py-14 text-center">
+                        <span aria-hidden className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[#0b7a5e]/10 text-3xl">💬</span>
+                        <p className="mt-4 max-w-xs text-sm leading-relaxed text-[var(--dim)]">{t("adm.liveChats")} — {t("adm.chatAll")} ({allThreads.length}) · {t("adm.chatAwaiting")} ({awaitingCount})</p>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3">
+                          <AvatarInitial name={openThread.customerName} tone="teal" />
+                          <div className="min-w-0 flex-1">
+                            <p className="flex flex-wrap items-center gap-2 font-display text-sm font-bold text-[var(--text)]">
+                              {openThread.customerName}
+                              <span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold text-[var(--dim)]">
+                                {openThread.customerRole === "seller" ? t("adm.roleSeller") : t("adm.roleBuyer")}{openThread.customerStore ? ` · ${openThread.customerStore}` : ""}
+                              </span>
+                              {openThread.awaitingReply && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">{t("adm.awaiting")}</span>}
+                            </p>
+                            <p className="truncate text-xs text-[var(--dim)]">{openThread.customerEmail} · {openThread.messageCount}</p>
+                          </div>
+                          <button type="button" aria-label={`Delete chat conversation with ${openThread.customerName}`} onClick={() => setSupportChatDeleteUser(supportChatDeleteUser === openThread.userId ? null : openThread.userId)} className="shrink-0 rounded-full px-2.5 py-1.5 text-xs font-bold text-rose-600 transition hover:bg-[var(--danger-bg)]">🗑 {t("chat.deleteBtn")}</button>
+                        </div>
+                        {supportChatDeleteUser === openThread.userId && (
+                          <div className="mx-4 mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-rose-300 bg-[var(--danger-bg)] px-3 py-2">
+                            <span className="text-xs font-bold text-[var(--danger-text)]">{t("chat.deleteQ")} {openThread.customerName}?</span>
+                            <span className="w-full text-[11px] text-[var(--danger-text-800)]">{t("chat.deleteNote")}</span>
+                            <button type="button" aria-label={`Confirm delete chat with ${openThread.customerName}`} disabled={deleteChatThread.isPending} onClick={() => deleteChatThread.mutate(openThread.userId)} className="rounded-md bg-rose-600 px-2.5 py-1 text-xs font-bold text-white disabled:opacity-50">{t("chat.confirmDelete")}</button>
+                            <button type="button" aria-label="Cancel delete chat" onClick={() => setSupportChatDeleteUser(null)} className="text-xs font-semibold text-[var(--dim)]">{t("adm.cancel")}</button>
+                          </div>
+                        )}
+                        <div ref={threadListRef} className="flex h-80 flex-col gap-2 overflow-y-auto bg-[var(--bg)] p-3 sm:p-4 lg:h-[26rem]" style={chatBgStyle}>
+                          {openChat.isPending ? (
+                            <p className="py-4 text-center text-sm text-[var(--dim)]">{t("common.loading")}</p>
+                          ) : (
+                            <ChatMessages messages={openChat.data?.messages ?? []} requesterId={user.id} ownSender="admin" ownLabel={t("sup.admin")} otherLabel={openThread.customerName} />
+                          )}
+                        </div>
+                        <div className="border-t border-[var(--border)] px-3 py-2.5 sm:px-4">
+                          <div className="mb-2 flex flex-wrap items-center gap-1.5">
+                            <span className="text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">{t("adm.quickReplies")}:</span>
+                            {[t("adm.qr1"), t("adm.qr2"), t("adm.qr3"), t("adm.qr4")].map((qr) => (
+                              <button key={qr} type="button" onClick={() => { setChatDraft(qr); threadInputRef.current?.focus({ preventScroll: true }); }} className="max-w-full truncate rounded-full border border-[#0b7a5e]/30 bg-[#0b7a5e]/5 px-3 py-1 text-xs font-semibold text-[#0b7a5e] shadow-sm transition hover:bg-[#0b7a5e]/10">
+                                {qr}
+                              </button>
+                            ))}
+                          </div>
+                          {chatAttErr && <p role="alert" className="mb-1.5 text-sm font-semibold text-rose-600">⚠ {chatAttErr}</p>}
+                          <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (chatDraft.trim() || chatPendingAtt) sendChat.mutate(); }}>
+                            <ChatAttachPicker pickerId={`support-chat-attach-${openThread.userId}`} pending={chatPendingAtt} onPick={pickSupportAttachment} onClear={() => setChatPendingAtt(null)} />
+                            <input ref={threadInputRef} value={chatDraft} onChange={(e) => setChatDraft(e.target.value)} placeholder={t("adm.replyPh")} className={inputCls + " min-w-0 flex-1 rounded-full! px-4! shadow-sm"} aria-label={`Reply to ${openThread.customerName}`} />
+                            <button type="submit" aria-label={`Send reply to ${openThread.customerName}`} disabled={(!chatDraft.trim() && !chatPendingAtt) || sendChat.isPending} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0b7a5e] text-white shadow-md transition enabled:hover:bg-[#096a51] enabled:hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-40">
+                              <SendIcon />
+                            </button>
+                          </form>
+                        </div>
+                      </>
+                    )}
+                  </div>
                 </div>
-              ) : (
-                <button type="button" aria-label={`Delete chat conversation with ${th.customerName}`} onClick={() => setSupportChatDeleteUser(th.userId)} className="mt-2 text-xs font-bold text-rose-600">🗑 {t("chat.deleteBtn")}</button>
-              )}
-              </div>)}
-            </div>))}</div>}
+              );
+            })()}
             <h4 className="mt-6 font-display font-bold">{t("adm.tickets")} ({ov.tickets.length})</h4>
             {ticketDeleteMsg && <p role="status" className="mt-2 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {ticketDeleteMsg}</p>}
             {ov.tickets.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noTickets")}</p> : <div className="mt-2 flex flex-col gap-3">{ov.tickets.map((tk) => (<div key={tk.id} onClick={() => { if (newTicketIdSet.has(tk.id)) markSeen.mutate({ kind: "ticket", refId: tk.id }); }} className={`rounded-xl border bg-[var(--surface)] p-4 ${newTicketIdSet.has(tk.id) ? "border-[var(--gold)] ring-2 ring-[var(--gold)]/60" : "border-[var(--border)]"}`}><div className="flex flex-wrap items-center gap-2"><strong>{tk.subject}</strong><StatusBadge status={tk.status} />{newTicketIdSet.has(tk.id) && <NewBadge />}<span className="ml-auto text-xs text-[var(--dim)]">{tk.name} · {tk.email}</span></div><p className="mt-1 text-sm text-[var(--dim)]">{tk.message}</p>{tk.reply && <p className="mt-2 rounded-lg bg-[var(--surface-alt)] px-3 py-2 text-sm"><strong>{t("adm.replyWord")}</strong> {tk.reply}</p>}<div className="mt-2 flex gap-2"><input value={replyDraft[tk.id] ?? ""} onChange={(e) => setReplyDraft({ ...replyDraft, [tk.id]: e.target.value })} placeholder={t("adm.replyPh")} className={inputCls + " min-w-0 flex-1"} aria-label={`Reply to ticket ${tk.id}`} /><button type="button" aria-label={`Send reply to ticket ${tk.id}`} disabled={!(replyDraft[tk.id] ?? "").trim() || reply.isPending} onClick={() => reply.mutate(tk.id)} className={primaryBtn + " shrink-0"}>{t("adm.send")}</button></div>
@@ -10611,7 +10710,7 @@ function ChatAttachPicker({
         htmlFor={pickerId}
         aria-label={t("sup.attach")}
         title={t("sup.attach")}
-        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-lg"
+        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-lg shadow-sm transition hover:shadow"
       >
         📎
       </label>
@@ -10714,6 +10813,97 @@ function ChatAttachmentView({ m, requesterId }: { m: ChatMessage; requesterId: n
 
 // One chat bubble (customer or Admin side) with its text, attachment and
 // timestamp — shared by the customer chat view and both Admin threads.
+/* --------------------------- Support chat pieces -------------------------- */
+
+// Dotted chat backdrop (support screens, customer + Admin): subtle dots
+// over the page background, theme-aware through the border variable.
+const chatBgStyle = {
+  backgroundImage: "radial-gradient(var(--border) 1.1px, transparent 1.1px)",
+  backgroundSize: "18px 18px",
+} as const;
+
+function AvatarInitial({ name, className = "h-10 w-10 text-sm", tone = "accent" }: { name: string; className?: string; tone?: "accent" | "teal" }) {
+  const initial = (name.trim()[0] ?? "?").toUpperCase();
+  return (
+    <span aria-hidden className={`flex shrink-0 items-center justify-center rounded-full font-display font-extrabold ${tone === "teal" ? "bg-[#0b7a5e] text-white" : "bg-[var(--accent)] text-[var(--accent-ink)]"} ${className}`}>
+      {initial}
+    </span>
+  );
+}
+
+function SendIcon() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+      <path d="m22 2-7 20-4-9-9-4Z" />
+      <path d="M22 2 11 13" />
+    </svg>
+  );
+}
+
+function chatDayKey(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+function chatDayLabel(iso: string, todayLabel: string, yesterdayLabel: string): string {
+  const d = new Date(iso);
+  const now = new Date();
+  const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diffDays = Math.round((startOf(now) - startOf(d)) / 86400000);
+  if (diffDays === 0) return todayLabel;
+  if (diffDays === 1) return yesterdayLabel;
+  return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
+// Short timestamp for conversation lists: time today, "Yesterday", else date.
+function chatListTime(iso: string, yesterdayLabel: string): string {
+  const d = new Date(iso);
+  const now = new Date();
+  const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diffDays = Math.round((startOf(now) - startOf(d)) / 86400000);
+  if (diffDays === 0) return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  if (diffDays === 1) return yesterdayLabel;
+  return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+
+// Message thread with day separators — shared by the customer Live Chat
+// and the Admin Support Center so both read exactly the same way.
+function ChatMessages({
+  messages,
+  requesterId,
+  ownSender,
+  ownLabel,
+  otherLabel,
+}: {
+  messages: ChatMessage[];
+  requesterId: number;
+  ownSender: "customer" | "admin";
+  ownLabel: string;
+  otherLabel: string;
+}) {
+  const { t } = useUi();
+  let lastDay = "";
+  return (
+    <>
+      {messages.map((m) => {
+        const day = chatDayKey(m.createdAt);
+        const showDay = day !== lastDay;
+        lastDay = day;
+        return (
+          <div key={m.id} className="flex flex-col gap-2">
+            {showDay && (
+              <p className="self-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[var(--dim)] shadow-sm">
+                {chatDayLabel(m.createdAt, t("sup.today"), t("sup.yesterday"))}
+              </p>
+            )}
+            <ChatBubble m={m} requesterId={requesterId} ownSender={ownSender} ownLabel={ownLabel} otherLabel={otherLabel} />
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
 function ChatBubble({
   m,
   requesterId,
@@ -10730,14 +10920,16 @@ function ChatBubble({
   const own = m.sender === ownSender;
   return (
     <div
-      className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${
-        own ? "self-end bg-[var(--accent)] text-[var(--accent-ink)]" : "self-start border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
+      className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm shadow-sm sm:max-w-[75%] ${
+        own
+          ? "self-end rounded-br-md bg-[#0b7a5e] text-white"
+          : "self-start rounded-bl-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"
       }`}
     >
-      {m.message && <p className="whitespace-pre-wrap break-words">{m.message}</p>}
+      {m.message && <p className="whitespace-pre-wrap break-words leading-relaxed">{m.message}</p>}
       <ChatAttachmentView m={m} requesterId={requesterId} />
-      <p className={`mt-0.5 text-[10px] ${own ? "text-[var(--accent-ink)]" : "text-[var(--dim)]"}`}>
-        {own ? ownLabel : otherLabel} · {new Date(m.createdAt).toLocaleString()}
+      <p className={`mt-1 text-right text-[10px] ${own ? "text-white opacity-80" : "text-[var(--dim)]"}`}>
+        {own ? ownLabel : otherLabel} · {new Date(m.createdAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}
       </p>
     </div>
   );
@@ -10870,14 +11062,19 @@ function LiveChat({
       className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
       style={{ height: "calc(100dvh - var(--header-h, 3.5rem) - 8.5rem)", minHeight: "24rem" }}
     >
-      <div className="flex items-start gap-2 border-b border-[var(--border)] px-3 py-2.5 sm:px-4">
+      <div className="flex items-center gap-3 border-b border-[var(--border)] px-3 py-2.5 sm:px-4">
         <button type="button" onClick={onBack} aria-label={t("sup.backToSupport")} className={ghostBtn + " shrink-0 px-3 py-1.5 text-[13px]"}>
           {t("sup.backToSupport")}
         </button>
-        <div className="min-w-0">
-          <h3 className="font-display text-base font-bold leading-tight text-[var(--text)]">{t("sup.liveTitle")}</h3>
-          <p className="text-xs leading-snug text-[var(--dim)]">{t("sup.liveSub")}</p>
+        <AvatarInitial name={t("sup.admin")} tone="teal" />
+        <div className="min-w-0 flex-1">
+          <h3 className="font-display text-base font-bold leading-tight text-[var(--text)]">{t("sup.admin")}</h3>
+          <p className="truncate text-xs leading-snug text-[var(--dim)]">{t("sup.liveSub")}</p>
         </div>
+        <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--success-bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--success-text)]">
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          {t("sup.livePill")}
+        </span>
       </div>
       {!user || user.role === "admin" ? (
         <div className="flex-1 overflow-y-auto p-4">
@@ -10893,7 +11090,8 @@ function LiveChat({
           <div className="relative min-h-0 flex-1">
             <div
               ref={scrollRef}
-              className="flex h-full flex-col gap-2 overflow-y-auto bg-[var(--bg)] p-3"
+              className="flex h-full flex-col gap-2 overflow-y-auto bg-[var(--bg)] p-3 sm:p-4"
+              style={chatBgStyle}
               aria-label="Live chat messages"
               onScroll={(e) => {
                 const el = e.currentTarget;
@@ -10905,11 +11103,28 @@ function LiveChat({
               {chat.isPending ? (
                 <p className="py-4 text-center text-sm text-[var(--dim)]">{t("common.loading")}</p>
               ) : messages.length === 0 ? (
-                <p className="py-4 text-center text-sm text-[var(--dim)]">{t("sup.chatEmpty")}</p>
+                <div className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center">
+                  <span aria-hidden className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[#0b7a5e] text-3xl text-white shadow-md">🎧</span>
+                  <h4 className="mt-4 font-display text-lg font-extrabold text-[var(--text)]">{t("sup.welcomeT")}</h4>
+                  <p className="mt-1 max-w-sm text-sm leading-relaxed text-[var(--dim)]">{t("sup.welcomeSub")}</p>
+                  <div className="mt-5 flex flex-wrap justify-center gap-2">
+                    {[t("sup.quickOrder"), t("sup.quickSeller"), t("sup.quickPayment")].map((q) => (
+                      <button
+                        key={q}
+                        type="button"
+                        onClick={() => {
+                          setDraft(q);
+                          inputRef.current?.focus({ preventScroll: true });
+                        }}
+                        className="rounded-full border border-[#0b7a5e]/30 bg-[var(--surface)] px-3.5 py-1.5 text-[13px] font-semibold text-[#0b7a5e] shadow-sm transition hover:bg-[#0b7a5e]/10 hover:shadow"
+                      >
+                        {q}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ) : (
-                messages.map((m: ChatMessage) => (
-                  <ChatBubble key={m.id} m={m} requesterId={user.id} ownSender="customer" ownLabel={t("sup.you")} otherLabel={t("sup.admin")} />
-                ))
+                <ChatMessages messages={messages} requesterId={user.id} ownSender="customer" ownLabel={t("sup.you")} otherLabel={t("sup.admin")} />
               )}
             </div>
             {showJump && messages.length > 0 && (
@@ -10921,7 +11136,7 @@ function LiveChat({
                   setShowJump(false);
                   scrollToLatest();
                 }}
-                className="absolute bottom-3 right-3 rounded-full bg-[var(--accent)] px-3 py-1.5 text-xs font-bold text-[var(--accent-ink)] shadow-lg"
+                className="absolute bottom-3 right-3 rounded-full bg-[#0b7a5e] px-3 py-1.5 text-xs font-bold text-white shadow-lg"
               >
                 {t("sup.jumpLatest")}
               </button>
@@ -10952,16 +11167,16 @@ function LiveChat({
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder={t("sup.chatPh")}
-                className={inputCls + " min-w-0 flex-1"}
+                className={inputCls + " min-w-0 flex-1 rounded-full! px-4! shadow-sm"}
                 aria-label="Type a message to Customer Service"
               />
               <button
                 type="submit"
                 aria-label="Send chat message"
                 disabled={(!draft.trim() && !pendingAtt) || send.isPending}
-                className={primaryBtn + " shrink-0"}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0b7a5e] text-white shadow-md transition enabled:hover:bg-[#096a51] enabled:hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-40"
               >
-                {t("sup.send")}
+                <SendIcon />
               </button>
             </form>
           </div>
@@ -11024,6 +11239,15 @@ function SupportView({
     },
   });
 
+  const [supTab, setSupTab] = useState<"live" | "tickets" | "faq">("live");
+  const chatUnreadQ = useQuery({
+    queryKey: ["chat-unread", user?.id],
+    queryFn: () => api.getChatUnread({ userId: user!.id }),
+    enabled: !!user && user.role !== "admin",
+    refetchInterval: 10000,
+  });
+  const chatUnread = chatUnreadQ.data?.unreadCount ?? 0;
+
   // Support numbers may be saved in national or international form. A
   // 10-digit number is treated as Indian (+91, unchanged behaviour); an
   // 11-digit 0-prefixed number is treated as Pakistani national format
@@ -11058,15 +11282,72 @@ function SupportView({
       <h2 className="font-display text-2xl font-bold text-[var(--text)]">{t("sup.title")}</h2>
       <p className="mt-1 text-sm text-[var(--dim)]">{t("sup.sub")}</p>
 
-      <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
-        <h3 className="font-display text-lg font-bold text-[var(--text)]">{t("sup.liveTitle")}</h3>
-        <p className="mt-1 text-sm text-[var(--dim)]">{t("sup.liveSub")}</p>
-        <button type="button" onClick={() => setChatOpen(true)} aria-label={t("sup.openChat")} className={primaryBtn + " mt-3"}>
-          💬 {t("sup.openChat")}
-        </button>
+      {/* Support tabs — Live Support / Tickets / FAQ, with quick-contact
+          pills for the channels the Admin has switched on. */}
+      <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-sm" role="tablist" aria-label={t("sup.title")}>
+        {([
+          { id: "live" as const, label: `💬 ${t("sup.tabLive")}`, badge: chatUnread },
+          { id: "tickets" as const, label: `🎫 ${t("sup.tabTickets")}`, badge: 0 },
+          { id: "faq" as const, label: `❓ ${t("sup.tabFaq")}`, badge: 0 },
+        ]).map((tb) => (
+          <button
+            key={tb.id}
+            type="button"
+            role="tab"
+            aria-selected={supTab === tb.id}
+            onClick={() => setSupTab(tb.id)}
+            className={`relative flex-1 rounded-full px-3 py-2.5 text-sm font-bold transition sm:flex-none sm:px-5 ${supTab === tb.id ? "bg-[#0b7a5e] text-white shadow-md" : "text-[var(--dim)] hover:bg-[#0b7a5e]/10 hover:text-[#0b7a5e]"}`}
+          >
+            {tb.label}
+            {tb.badge > 0 && (
+              <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--alert)] px-1 text-[11px] font-extrabold text-[var(--alert-ink)] shadow">
+                {tb.badge}
+              </span>
+            )}
+          </button>
+        ))}
+        <span className="ml-auto flex flex-wrap gap-2">
+          {settings?.supportWhatsapp && (
+            <a href={`https://wa.me/${whatsappIntl}`} target="_blank" rel="noreferrer" className="rounded-full bg-[#25d366]/15 px-3.5 py-2 text-[13px] font-bold text-[#128c4b] transition hover:bg-[#25d366]/25">
+              WhatsApp ↗
+            </a>
+          )}
+          {telegramLink && (
+            <a href={telegramLink} target="_blank" rel="noreferrer" className="rounded-full bg-[#229ED9]/15 px-3.5 py-2 text-[13px] font-bold text-[#1b7fb0] transition hover:bg-[#229ED9]/25">
+              Telegram ↗
+            </a>
+          )}
+          {settings?.supportEmail && (
+            <a href={`mailto:${settings.supportEmail}`} className="rounded-full bg-[var(--gold)]/20 px-3.5 py-2 text-[13px] font-bold text-[var(--text)] transition hover:bg-[var(--gold)]/30">
+              ✉️ Email ↗
+            </a>
+          )}
+        </span>
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {supTab === "live" && (
+        <>
+          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
+            <AvatarInitial name={t("sup.admin")} className="h-12 w-12 text-base" tone="teal" />
+            <div className="min-w-0 flex-1">
+              <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">
+                {t("sup.liveTitle")}
+                <span className="flex items-center gap-1.5 rounded-full bg-[var(--success-bg)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--success-text)]">
+                  <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  {t("sup.livePill")}
+                </span>
+                {chatUnread > 0 && (
+                  <span className="rounded-full bg-[var(--alert)] px-2.5 py-0.5 text-[11px] font-extrabold text-[var(--alert-ink)]">{chatUnread}</span>
+                )}
+              </h3>
+              <p className="mt-1 text-sm text-[var(--dim)]">{t("sup.liveSub")}</p>
+              <button type="button" onClick={() => setChatOpen(true)} aria-label={t("sup.openChat")} className="mt-3 rounded-full bg-[#0b7a5e] px-5 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#096a51] hover:shadow-lg">
+                💬 {t("sup.openChat")}
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {settings?.supportWhatsapp && (
           <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
             <h3 className="font-display font-bold text-[var(--text)]">{t("sup.whatsappT")}</h3>
@@ -11108,22 +11389,30 @@ function SupportView({
             </a>
           </div>
         )}
-      </div>
+          </div>
+        </>
+      )}
 
-      <h3 className="mt-7 font-display text-lg font-bold text-[var(--text)]">{t("sup.faqT")}</h3>
-      <div className="mt-3 flex flex-col gap-2">
-        {FAQS[lang].map((f) => (
-          <details
-            key={f.q}
-            className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3"
-          >
-            <summary className="cursor-pointer font-semibold text-[var(--text)]">{f.q}</summary>
-            <p className="mt-2 text-sm text-[var(--dim)]">{f.a}</p>
-          </details>
-        ))}
-      </div>
+      {supTab === "faq" && (
+        <>
+          <h3 className="mt-5 font-display text-lg font-bold text-[var(--text)]">{t("sup.faqT")}</h3>
+          <div className="mt-3 flex flex-col gap-2">
+            {FAQS[lang].map((f) => (
+              <details
+                key={f.q}
+                className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-sm"
+              >
+                <summary className="cursor-pointer font-semibold text-[var(--text)]">{f.q}</summary>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </>
+      )}
 
-      <h3 className="mt-7 font-display text-lg font-bold text-[var(--text)]">{t("sup.ticketT")}</h3>
+      {supTab === "tickets" && (
+        <>
+      <h3 className="mt-5 font-display text-lg font-bold text-[var(--text)]">{t("sup.ticketT")}</h3>
       {sent && (
         <p role="status" className="mt-2 rounded-lg bg-[var(--surface-alt)] px-3 py-2 text-sm font-medium text-[var(--text)]">
           {t("sup.ticketSent")}
@@ -11184,6 +11473,8 @@ function SupportView({
               ))}
             </div>
           )}
+        </>
+      )}
         </>
       )}
     </div>
