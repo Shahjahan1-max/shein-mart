@@ -1310,8 +1310,8 @@ export const STR = {
 
   // Admin New Activity (highlights for everything customers do)
   "act.title": { en: "New Activity", hi: "नई गतिविधि" , ar: "نشاط جديد"},
-  "act.sub": { en: "The newest things customers did — orders, chat messages, wallet requests, tickets and password resets — highlighted until you open them. Opening an item marks it seen; the record itself always stays.", hi: "ग्राहकों ने जो सबसे नया किया — ऑर्डर, चैट संदेश, वॉलेट अनुरोध, टिकट और पासवर्ड रीसेट — खोलने तक हाइलाइट रहेगा। आइटम खोलने से वह 'देखा हुआ' हो जाता है; रिकॉर्ड हमेशा रहता है।" , ar: "أحدث ما فعله العملاء — الطلبات، رسائل الدردشة، طلبات المحفظة، التذاكر وطلبات إعادة تعيين كلمة المرور — مميّزة حتى تفتحها. فتح عنصر يعلّمه كمقروء؛ أما السجل نفسه فيبقى دائمًا."},
-  "act.none": { en: "No customer activity yet. New orders, messages, wallet requests, tickets and reset requests will appear here, highlighted.", hi: "अभी कोई ग्राहक गतिविधि नहीं है। नए ऑर्डर, संदेश, वॉलेट अनुरोध, टिकट और रीसेट अनुरोध यहाँ हाइलाइट होकर दिखेंगे।" , ar: "لا يوجد نشاط عملاء بعد. ستظهر هنا الطلبات والرسائل وطلبات المحفظة والتذاكر وطلبات إعادة التعيين الجديدة، مميّزة."},
+  "act.sub": { en: "Orders, chats, wallet requests, tickets and resets — highlighted until opened.", hi: "ऑर्डर, चैट, वॉलेट अनुरोध, टिकट और रीसेट — खोलने तक हाइलाइट।" , ar: "الطلبات والمحادثات وطلبات المحفظة والتذاكر وإعادة التعيين — مميّزة حتى تُفتح."},
+  "act.none": { en: "No customer activity yet.", hi: "अभी कोई ग्राहक गतिविधि नहीं है।" , ar: "لا يوجد نشاط عملاء بعد."},
   "act.newCount": { en: "new", hi: "नए" , ar: "جديد"},
   "act.placedOrder": { en: "placed an order", hi: "ने ऑर्डर दिया" , ar: "قدّم طلبًا"},
   "act.sentChat": { en: "sent a chat message", hi: "ने चैट संदेश भेजा" , ar: "أرسل رسالة دردشة"},
@@ -1322,7 +1322,7 @@ export const STR = {
   "act.hide": { en: "Hide entry", hi: "एंट्री छिपाएँ" , ar: "إخفاء الإدخال"},
   "act.hideQ": { en: "Hide this entry? Only this list entry goes — the record itself stays.", hi: "यह एंट्री छिपाएँ? केवल यह सूची-एंट्री जाएगी — रिकॉर्ड वैसा ही रहेगा।" , ar: "إخفاء هذا الإدخال؟ سيختفي إدخال القائمة هذا فقط — أما السجل نفسه فيبقى."},
   "act.confirmHide": { en: "Yes, hide", hi: "हाँ, छिपाएँ" , ar: "نعم، أخفِ"},
-  "act.noDeleteNote": { en: "Note: Orders and wallet money records are financial records — they cannot be deleted from these lists. Only their NEW highlight clears when you open them.", hi: "नोट: ऑर्डर और वॉलेट के पैसे वाले रिकॉर्ड वित्तीय रिकॉर्ड हैं — वे इन सूचियों से डिलीट नहीं होते। खोलने पर केवल उनकी NEW हाइलाइट हटती है।" , ar: "ملاحظة: الطلبات وسجلات أموال المحفظة سجلات مالية — لا يمكن حذفها من هذه القوائم. يزول تمييز «جديد» فقط عند فتحها."},
+  "act.noDeleteNote": { en: "Financial records cannot be deleted — opening only clears the NEW highlight.", hi: "वित्तीय रिकॉर्ड डिलीट नहीं होते — खोलने से केवल NEW हाइलाइट हटती है।" , ar: "السجلات المالية لا تُحذف — الفتح يزيل تمييز «جديد» فقط."},
 
   // Per-customer chat inside the customer's own admin section
   "chat.withCustomer": { en: "Live Chat with this customer", hi: "इस ग्राहक के साथ लाइव चैट" , ar: "دردشة مباشرة مع هذا العميل"},

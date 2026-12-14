@@ -9395,8 +9395,9 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               </section>
             </div>
             <div id="admin-activity" className="mt-6 scroll-mt-[calc(var(--header-h,3.5rem)+1rem)] rounded-2xl border-2 border-[var(--gold)]/60 bg-[var(--surface)] p-4">
-              <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">
-                🔔 {t("act.title")}
+              <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-extrabold text-[var(--text)]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] [&>svg]:h-5 [&>svg]:w-5" aria-hidden>{aChat}</span>
+                {t("act.title")}
                 {actCounts.total > 0 && <span className="rounded-full bg-[var(--alert)] px-2 py-0.5 text-xs font-bold text-[var(--alert-ink)]">{actCounts.total} {t("act.newCount")}</span>}
               </h3>
               <p className="mt-1 text-sm text-[var(--dim)]">{t("act.sub")}</p>
