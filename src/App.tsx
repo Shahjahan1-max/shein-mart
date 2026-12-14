@@ -4176,6 +4176,7 @@ function PrefsCard({
     <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_8px_30px_rgba(15,23,42,0.08)]">
       <h3 className="flex items-center gap-2 font-display text-lg font-bold text-[var(--text)]">{aGlobe} {t("pref.title")}</h3>
       <p className="mt-1 text-sm text-[var(--dim)]">{t("pref.sub")}</p>
+      {enabledLangs.length > 1 && (
       <div className="mt-4">
         <p className="text-xs font-bold uppercase tracking-wide text-[var(--dim)]">{t("header.language")}</p>
         <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t("header.language")}>
@@ -4192,6 +4193,8 @@ function PrefsCard({
           ))}
         </div>
       </div>
+      )}
+      {enabledCurrencies.length > 1 && (
       <div className="mt-4">
         <p className="text-xs font-bold uppercase tracking-wide text-[var(--dim)]">{t("header.currency")}</p>
         <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t("header.currency")}>
@@ -4208,6 +4211,7 @@ function PrefsCard({
           ))}
         </div>
       </div>
+      )}
     </section>
   );
 }
@@ -5360,7 +5364,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                 </div>
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <Field label={`${t("w.amount")} (${currency})`}>
+                  <Field label={`${t("w.amount")} (${currency === "INR" ? "₹" : currency === "USD" ? "$" : "₮"})`}>
                     <input required type="number" min={1} step="any" value={dep.amount} onChange={(e) => setDep({ ...dep, amount: e.target.value })} className={inputCls + " font-display text-lg font-bold"} aria-label="Deposit amount" />
                   </Field>
                   <Field label={depShot ? (depMethod === "USDT (Crypto)" ? t("dep.txnHashOpt") : t("dep.txnRefOpt")) : (depMethod === "USDT (Crypto)" ? t("dep.txnHash") : t("w.txnRef"))}>
@@ -5440,7 +5444,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
               </div>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <Field label={`${t("w.amount")} (${currency})`}>
+                <Field label={`${t("w.amount")} (${currency === "INR" ? "₹" : currency === "USD" ? "$" : "₮"})`}>
                   <input required type="number" min={1} step="any" value={wd.amount} onChange={(e) => setWd({ ...wd, amount: e.target.value })} className={inputCls + " font-display text-lg font-bold"} aria-label="Withdrawal amount" />
                 </Field>
                 {wdMethod === "UPI" && (
@@ -9636,7 +9640,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <form className="mt-5 rounded-xl border-2 border-[var(--accent)]/25 bg-[var(--surface)] p-4" onSubmit={(e) => { e.preventDefault(); setCreditOk(null); const amt = parseFloat(creditAmount) || 0; if (!(amt > 0)) { setCreditErr("Amount must be more than zero — please enter a valid amount."); return; } setCreditErr(null); credit.mutate(); }}>
                 <h4 className="font-display font-bold text-[var(--text)]">💰 {t("adm.addAmount")}</h4>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <Field label={`${t("w.amount")} (${currency})`}><input type="number" min={0} step="any" value={creditAmount} onChange={(e) => setCreditAmount(e.target.value)} className={inputCls} aria-label="Amount to add to seller wallet" /></Field>
+                  <Field label={`${t("w.amount")} (${currency === "INR" ? "₹" : currency === "USD" ? "$" : "₮"})`}><input type="number" min={0} step="any" value={creditAmount} onChange={(e) => setCreditAmount(e.target.value)} className={inputCls} aria-label="Amount to add to seller wallet" /></Field>
                   <Field label={t("adm.addAmountNote")}><input value={creditNote} onChange={(e) => setCreditNote(e.target.value)} className={inputCls} aria-label="Reason for adding amount" /></Field>
                 </div>
                 {creditErr && <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {creditErr}</p>}
@@ -9647,7 +9651,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <h4 className="font-display font-bold text-[var(--text)]">🏦 {t("wp.adminWithdraw")}</h4>
                 <p className="mt-1 text-xs leading-snug text-[var(--dim)]">{t("wp.adminWithdrawSub")}</p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <Field label={`${t("w.amount")} (${currency})`}><input type="number" min={0} step="any" value={awAmount} onChange={(e) => { setAwAmount(e.target.value); setAwReview(false); }} className={inputCls} aria-label="Amount to withdraw from seller wallet" /></Field>
+                  <Field label={`${t("w.amount")} (${currency === "INR" ? "₹" : currency === "USD" ? "$" : "₮"})`}><input type="number" min={0} step="any" value={awAmount} onChange={(e) => { setAwAmount(e.target.value); setAwReview(false); }} className={inputCls} aria-label="Amount to withdraw from seller wallet" /></Field>
                   <Field label={t("wp.noteReason")}><input value={awNote} onChange={(e) => { setAwNote(e.target.value); setAwReview(false); }} className={inputCls} aria-label="Reason for admin withdrawal" /></Field>
                 </div>
                 {awErr && <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {awErr}</p>}
@@ -12707,7 +12711,8 @@ const NAV: NavItem[] =
                     {iconGear} <span>{ui.t("menu.admin")}</span>
                   </button>
                 )}
-                <div className="my-2 border-t border-[var(--border)]" />
+                {(enabledLangs.length > 1 || enabledCurrencies.length > 1) && <div className="my-2 border-t border-[var(--border)]" />}
+                {enabledLangs.length > 1 && (<>
                 <p className="px-3 pb-1 text-xs font-bold uppercase tracking-wide text-[var(--dim)]">
                   {ui.t("menu.language")}
                 </p>
@@ -12726,6 +12731,8 @@ const NAV: NavItem[] =
                     </button>
                   ))}
                 </div>
+                </>)}
+                {enabledCurrencies.length > 1 && (<>
                 <p className="px-3 pb-1 pt-1 text-xs font-bold uppercase tracking-wide text-[var(--dim)]">
                   {ui.t("menu.currency")}
                 </p>
@@ -12744,6 +12751,7 @@ const NAV: NavItem[] =
                     </button>
                   ))}
                 </div>
+                </>)}
               </nav>
             </aside>
           </div>
