@@ -6277,7 +6277,7 @@ function SellerView({
                             onClick={() => { if (isNew) markOrderViewed.mutate(o.id); setOrderSection("pending"); setDeliverFor(o.id); setDeliverErr(null); setDeliverMsg(null); setTab("orders"); }}
                             className={goldBtn + " px-4 py-2.5 text-sm"}
                           >
-                            🚚 {t("sord.deliverBtn")}
+                            {t("sord.deliverBtn")}
                           </button>
                         </div>
                       );
@@ -6296,10 +6296,9 @@ function SellerView({
           <section aria-label={t("seller.walletCardTitle")} className="mt-5 rounded-2xl bg-[var(--accent)] p-4 text-[var(--accent-ink)] shadow-sm">
             <div className="flex flex-wrap items-center gap-3">
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-ink)]">👛 {t("seller.walletCardTitle")} · {t("fin.total")}</p>
+                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--accent-ink)]"><span className="flex [&>svg]:h-4 [&>svg]:w-4" aria-hidden>{aWallet}</span> {t("seller.walletCardTitle")} · {t("fin.total")}</p>
                 <p className="mt-1 font-display text-2xl font-extrabold">{walletQ.isPending ? "…" : fmt(walletQ.data?.totalBalance ?? 0)}</p>
                 <p className="mt-0.5 text-xs text-[var(--accent-ink)]">{t("w.balance")}: <strong>{walletQ.isPending ? "…" : fmt(walletQ.data?.availableBalance ?? 0)}</strong> · {t("fin.pendingCard")}: <strong>{walletQ.isPending ? "…" : fmt(walletQ.data?.pendingOrderHolds ?? 0)}</strong></p>
-                <p className="text-[11px] text-[var(--accent-ink)]">{t("fin.totalSub")}</p>
               </div>
               <button type="button" aria-label={t("seller.goWallet")} onClick={() => setTab("wallet")} className="rounded-full bg-[var(--surface)] px-4 py-2.5 text-sm font-bold text-[var(--accent-strong)]">{t("seller.goWallet")}</button>
             </div>
@@ -6311,7 +6310,7 @@ function SellerView({
             <section aria-label={t("plan.yourPlan")} className="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--dim)]">👑 {t("plan.yourPlan")} · <strong className="text-[var(--text)]">{t(`plan.${plan.planId}`)}</strong></p>
+                  <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--dim)]"><span className="flex text-[var(--gold)] [&>svg]:h-4 [&>svg]:w-4" aria-hidden>{aCrown}</span> {t("plan.yourPlan")} · <strong className="text-[var(--text)]">{t(`plan.${plan.planId}`)}</strong></p>
                   <p className="mt-1 text-sm text-[var(--text)]">
                     {plan.productLimit === null
                       ? t("plan.usageUnlimited").replace("{used}", String(plan.productsUsed))
@@ -6602,7 +6601,7 @@ function SellerView({
                                 onClick={() => { setDeliverFor(o.id); setDeliverErr(null); setDeliverMsg(null); }}
                                 className={goldBtn + " ml-auto px-4 py-2 text-sm"}
                               >
-                                🚚 {t("sord.deliverBtn")}
+                                {t("sord.deliverBtn")}
                               </button>
                             </div>
                           ) : (
