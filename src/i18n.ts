@@ -830,9 +830,7 @@ export const STR = {
   "sup.openChat": { en: "Open Chat", hi: "चैट खोलें" , ar: "فتح الدردشة"},
   "sup.backToSupport": { en: "← Back to Support", hi: "← सहायता पर वापस" , ar: "← العودة إلى الدعم"},
   "sup.attach": { en: "Attach a document or photo", hi: "दस्तावेज़ या फ़ोटो जोड़ें" , ar: "إرفاق مستند أو صورة"},
-  "sup.attachHint": {
-    en: "You can attach a JPG, PNG or PDF file (max 3 MB) — for example your payment proof.",
-    hi: "आप JPG, PNG या PDF फ़ाइल जोड़ सकते हैं (अधिकतम 3 MB) — जैसे आपका भुगतान प्रमाण।", ar: "يمكنك إرفاق ملف JPG أو PNG أو PDF (بحد أقصى 3 ميغابايت) — مثل إثبات الدفع الخاص بك."},
+  "sup.attachHint": { en: "Attach JPG, PNG or PDF (max 3 MB).", hi: "JPG, PNG या PDF जोड़ें (अधिकतम 3 MB)।" , ar: "أرفق JPG أو PNG أو PDF (بحد أقصى 3 ميغابايت)."},
   "sup.attachment": { en: "Attachment", hi: "अटैचमेंट" , ar: "مرفق"},
   "sup.jumpLatest": { en: "↓ Latest messages", hi: "↓ नवीनतम संदेश" , ar: "↓ أحدث الرسائل"},
   "sup.removeAttachment": { en: "Remove attachment", hi: "अटैचमेंट हटाएँ" , ar: "إزالة المرفق"},
