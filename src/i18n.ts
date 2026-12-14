@@ -1433,7 +1433,7 @@ export const STR = {
   "aord.shopsTitle": { en: "Shops — Registered Sellers", hi: "दुकानें — रजिस्टर्ड विक्रेता" , ar: "المتاجر — البائعون المسجلون"},
   "aord.shopsSub": { en: "Orders are grouped by shop (the seller's store) so nothing gets mixed up when there are many shops. The shop name comes first — tap a shop to see only that shop's orders. A gold NEW highlight marks a shop with new orders until you open it.", hi: "ऑर्डर दुकान (विक्रेता के स्टोर) के हिसाब से अलग-अलग रखे गए हैं ताकि ज़्यादा दुकानों पर कुछ गड़बड़ न हो। पहले दुकान का नाम दिखता है — किसी दुकान पर दबाएँ, सिर्फ़ उसी दुकान के ऑर्डर दिखेंगे। नए ऑर्डर वाली दुकान पर सुनहरा NEW निशान रहता है, जब तक आप उसे खोल न लें।" , ar: "الطلبات مجمّعة حسب المتجر (متجر البائع) حتى لا تختلط مع كثرة المتاجر. يظهر اسم المتجر أولًا — اضغط على متجر لترى طلبات ذلك المتجر فقط. علامة NEW الذهبية تظهر على المتجر الذي لديه طلبات جديدة حتى تفتحه."},
   "aord.searchShopsLabel": { en: "Search shops", hi: "दुकान खोजें" , ar: "بحث المتاجر"},
-  "aord.searchShopsPh": { en: "Search by shop name, seller name or Login ID…", hi: "दुकान के नाम, विक्रेता के नाम या लॉगिन आईडी से खोजें…" , ar: "ابحث باسم المتجر أو اسم البائع أو معرّف تسجيل الدخول…"},
+  "aord.searchShopsPh": { en: "Search shop or seller…", hi: "दुकान या विक्रेता खोजें…" , ar: "ابحث عن متجر أو بائع…"},
   "aord.noShopMatch": { en: "No shop matches this search.", hi: "कोई दुकान इस खोज से मेल नहीं खाती।" , ar: "لا يوجد متجر مطابق لهذا البحث."},
   "adm.searchUsersLabel": { en: "Search customers", hi: "ग्राहक खोजें" , ar: "بحث العملاء"},
   "adm.searchUsersPh": { en: "Search by name, email or phone…", hi: "नाम, ईमेल या फ़ोन से खोजें…" , ar: "ابحث بالاسم أو البريد الإلكتروني أو الهاتف…"},

@@ -9442,7 +9442,22 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <div className="flex flex-wrap items-center gap-3">
                 <h3 className="font-display text-lg font-extrabold text-[var(--text)]">{t("adm.sec.sellers")} <span className="text-[var(--dim)]">({apps.length})</span></h3>
                 {pendingSellerCount > 0 && <span className="rounded-full bg-[var(--amber-bg)] px-2.5 py-1 text-xs font-bold text-[var(--gold)]">⏳ {pendingSellerCount} {t("adm.pendingCount")}</span>}
-                <input value={sellerSearch} onChange={(e) => setSellerSearch(e.target.value)} placeholder={t("aord.searchShopsPh")} className={inputCls + " ml-auto w-full rounded-full! px-4! sm:w-72"} aria-label="Search sellers by shop name, seller name, email or phone" />
+                <span className="relative ml-auto w-full sm:w-72">
+                  <input value={sellerSearch} onChange={(e) => setSellerSearch(e.target.value)} placeholder={t("aord.searchShopsPh")} className={inputCls + " w-full rounded-full! px-4!"} aria-label="Search sellers by shop name, seller name, email or phone" />
+                  {sellerSearch.trim() !== "" && sellerApps.length > 0 && (
+                    <span className="absolute inset-x-0 top-full z-30 mt-1.5 block overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xl">
+                      {sellerApps.slice(0, 6).map((a) => (
+                        <button key={a.id} type="button" aria-label={`Open seller ${a.name}`} onClick={() => { setSelectedSellerId(a.id); setSellerTab("personal"); setSellerSearch(""); }} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left hover:bg-[var(--surface-alt)]">
+                          <AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-bold text-[var(--text)]">{a.storeName ?? a.name}</span>
+                            <span className="block truncate text-xs text-[var(--dim)]">{a.name}{a.email ? ` · ${a.email}` : ""}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </span>
+                  )}
+                </span>
               </div>
               {sellerSearch.trim() !== "" && sellerApps.length === 0 && apps.length > 0 && <p className="mt-2 text-sm text-[var(--dim)]">{t("aord.noShopMatch")}</p>}
               {apps.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noApplications")}</p> : <div className="mt-3 flex flex-col gap-3">{sellerApps.map((a) => (<div key={a.id} className={`rounded-xl border bg-[var(--surface)] p-4 ${a.verificationStatus === "pending" ? "border-2 border-[var(--gold)] shadow-[0_0_0_3px_var(--amber-bg)]" : "border-[var(--border)]"}`}>
