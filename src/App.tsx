@@ -5107,7 +5107,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
   const pmUsdt = settingsQ.data?.paymentUsdtEnabled ?? true;
   const depMethods = [pmUpi ? "UPI" : null, pmBank ? "Bank Transfer" : null, pmUsdt ? "USDT (Crypto)" : null].filter(Boolean) as Array<"UPI" | "Bank Transfer" | "USDT (Crypto)">;
   const wdMethods = [pmUpi ? "UPI" : null, pmBank ? "Bank Account" : null, pmUsdt ? "USDT (Crypto)" : null].filter(Boolean) as Array<"UPI" | "Bank Account" | "USDT (Crypto)">;
-  const [tab, setTab] = useState<"deposit" | "withdraw">("deposit");
+  const [tab, setTab] = useState<"deposit" | "withdraw" | "records">("deposit");
   // Arriving from a short-balance Deposit button (deliver order / buy
   // plan): the deposit amount is prefilled with the exact shortfall,
   // rounded UP in display currency so it never lands a rupee short,
@@ -5260,16 +5260,15 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
           address shows immediately without scrolling. The remaining
           details (totals, requests, money ledger) sit BELOW this
           section. */}
-      {/* One tidy action card: Deposit / Withdraw segmented tabs on
-          top, then method chips, where to send, and the form — all
-          for one action in one place, nothing scattered. */}
-      <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
-        <div className="grid grid-cols-2 gap-1.5 bg-[var(--surface-alt)] p-1.5" role="group" aria-label="Wallet action">
+      {/* Wallet sections — Deposit / Withdraw / Records. One section
+          at a time: click a tab and only that section shows, so the
+          wallet never becomes one long scattered form. */}
+      <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-sm" role="group" aria-label="Wallet section">
           <button
             type="button"
             onClick={() => setTab("deposit")}
             aria-pressed={tab === "deposit"}
-            className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${tab === "deposit" ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow" : "text-[var(--dim)] hover:text-[var(--text)]"}`}
+            className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] sm:gap-2 sm:px-4 sm:text-[15px] ${tab === "deposit" ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow" : "text-[var(--dim)] hover:text-[var(--text)]"}`}
           >
             {aDownload} {t("w.deposit")}
           </button>
@@ -5277,12 +5276,22 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
             type="button"
             onClick={() => setTab("withdraw")}
             aria-pressed={tab === "withdraw"}
-            className={`flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${tab === "withdraw" ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow" : "text-[var(--dim)] hover:text-[var(--text)]"}`}
+            className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] sm:gap-2 sm:px-4 sm:text-[15px] ${tab === "withdraw" ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow" : "text-[var(--dim)] hover:text-[var(--text)]"}`}
           >
             {aUpload} {t("w.withdraw")}
           </button>
-        </div>
+          <button
+            type="button"
+            onClick={() => setTab("records")}
+            aria-pressed={tab === "records"}
+            className={`flex items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] sm:gap-2 sm:px-4 sm:text-[15px] ${tab === "records" ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow" : "text-[var(--dim)] hover:text-[var(--text)]"}`}
+          >
+            {aReceipt} {t("w.records")}
+          </button>
+      </div>
 
+      {tab !== "records" && (
+      <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
         <div className="p-4 sm:p-5">
           {msg && (
             <p role="status" className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-900">
@@ -5487,7 +5496,10 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
           )}
         </div>
       </div>
+      )}
 
+      {tab === "records" && (
+      <>
       {/* Remaining finance details (held orders, Total Deposited,
           Total Withdrawn, requests awaiting approval) — below the
           deposit/withdraw address section. hideBalance: Total /
@@ -5501,7 +5513,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
           approval. FinanceSummary itself is shared with Admin screens
           and stays untouched; only this wallet tab renders its own
           cards from the same financeView. */}
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-alt)] text-[var(--gold)]" aria-hidden>{aDownload}</span>
           <p className="mt-2 font-display text-xl font-extrabold text-[var(--accent)]">{fmt(financeView.totalDeposited ?? 0)}</p>
@@ -5587,7 +5599,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
           { id: "withdrawals" as const, label: t("w.recWithdrawals"), count: recWithdrawals },
         ];
         return (
-          <div className="mt-5 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+          <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
             <div className="flex flex-wrap items-center gap-3 px-4 pt-4 sm:px-5">
               <h4 className="font-display text-lg font-extrabold text-[var(--text)]">{t("w.records")}</h4>
               <input
@@ -5678,6 +5690,8 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
           </div>
         );
       })()}
+      </>
+      )}
     </div>
   );
 }
