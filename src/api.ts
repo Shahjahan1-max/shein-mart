@@ -11,7 +11,11 @@
 // the dead Render service, so ignore any onrender.com value and use the
 // Prisma URL instead. Once VITE_API_URL is updated in the Vercel
 // dashboard to the Prisma URL, the env value takes over again.
-const PRISMA_API_URL = "https://kbpquqxrz4tts8zzyymbewm5.sin.prisma.build";
+const PRISMA_API_URL = "https://api.sheinmart.com";
+// Fallback: the generated Prisma domain for the same backend. If the
+// custom domain ever stops resolving, calls retry here so the store
+// keeps working.
+const FALLBACK_API_URL = "https://kbpquqxrz4tts8zzyymbewm5.sin.prisma.build";
 const _envApiUrl = import.meta.env.VITE_API_URL ?? "";
 export const API_URL =
   _envApiUrl && !_envApiUrl.includes("onrender.com")
@@ -96,11 +100,24 @@ async function callAction(action: string, args: unknown): Promise<any> {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ action, args, token: token ?? undefined }),
       });
-    } catch {
-      // fetch threw before any HTTP response arrived (network down or the
-      // server still booting): retry, unless this action must not run twice.
-      if (attempt + 1 < attempts) continue;
-      throw new Error(SERVER_UNREACHABLE);
+    } catch (e) {
+      // Custom domain unreachable: try the generated Prisma domain for
+      // the same backend once before giving up / retrying.
+      if (API_URL !== FALLBACK_API_URL && !NO_RETRY_ACTIONS.has(action)) {
+        try {
+          res = await fetch(`${FALLBACK_API_URL}/actions`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ action, args, token: token ?? undefined }),
+          });
+        } catch {
+          if (attempt + 1 < attempts) continue;
+          throw new Error(SERVER_UNREACHABLE);
+        }
+      } else {
+        if (attempt + 1 < attempts) continue;
+        throw new Error(SERVER_UNREACHABLE);
+      }
     }
     let data: any = null;
     try {
