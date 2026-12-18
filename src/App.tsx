@@ -8848,6 +8848,9 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   </div>
                   <p className="mt-0.5 text-xs text-[var(--dim)]">{r.email ?? ""}{r.phone ? ` · ${fmtPhone(r.phone, null)}` : ""}</p>
                   {(r.storeNameEntered || r.accountStoreName) && <p className="mt-0.5 text-xs text-[var(--dim)]">{t("adm.storeEntered")}: <strong className="text-[var(--text)]">{r.storeNameEntered || "—"}</strong> · {t("adm.storeOnRecord")}: <strong className="text-[var(--text)]">{r.accountStoreName ?? "—"}</strong></p>}
+                  {r.accountRole === "seller" && (r.storeNameEntered && r.accountStoreName && r.storeNameEntered.trim().toLowerCase() === r.accountStoreName.trim().toLowerCase()
+                    ? <p className="mt-1 text-xs font-bold text-[var(--success-text)]">✓ Store name matches account record</p>
+                    : <p className="mt-1 text-xs font-bold text-rose-600">⚠ Store name does not match — verify on live chat / registered mobile before approving</p>)}
                   {r.status === "pending" && (blocked ? (
                     <p className="mt-2 rounded-lg bg-[var(--surface-alt)] px-2 py-1.5 text-xs text-[var(--dim)]">You do not have permission to do this.</p>
                   ) : resetOpenId === r.id ? (
