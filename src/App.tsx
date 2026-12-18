@@ -4266,6 +4266,8 @@ function AccountView({
   const [authNote, setAuthNote] = useState<string | null>(null);
   const [forgotId, setForgotId] = useState("");
   const [forgotStore, setForgotStore] = useState("");
+  const [forgotNewPw, setForgotNewPw] = useState("");
+  const [forgotNewPw2, setForgotNewPw2] = useState("");
   const [forgotErr, setForgotErr] = useState<string | null>(null);
   const [forgotSent, setForgotSent] = useState(false);
   // Forgot-password panel belongs to the sign-in form only: close it
@@ -4308,7 +4310,7 @@ function AccountView({
   useEffect(() => {
     if (convertIntentUserId != null) onConvertIntentConsumed?.();
   }, [convertIntentUserId]);
-  const forgotMut = useMutation({ mutationFn: () => api.requestPasswordReset({ identifier: forgotId.trim(), storeName: forgotStore.trim() || undefined, lang }), onSuccess: () => { setForgotSent(true); setForgotErr(null); }, onError: () => { setForgotSent(true); setForgotErr(null); } });
+  const forgotMut = useMutation({ mutationFn: () => api.requestPasswordReset({ identifier: forgotId.trim(), storeName: forgotStore.trim() || undefined, lang, newPassword: forgotNewPw || undefined }), onSuccess: () => { setForgotSent(true); setForgotErr(null); }, onError: () => { setForgotSent(true); setForgotErr(null); } });
   const hasAdmin = useQuery({
     queryKey: ["has-admin"],
     queryFn: () => api.hasAdmin({}),
@@ -4925,7 +4927,18 @@ function AccountView({
                         </Field>
                         <p className="mt-1 text-[11px] leading-snug text-[var(--dim)]">{t("fp.storeHelp")}</p>
                       </div>
-                      <button type="button" disabled={forgotMut.isPending} onClick={() => { const v = forgotId.trim(); const okId = v.includes("@") ? isEmailOk(v) : phoneValidForCountry(v, null); if (!okId) { setForgotErr(t("fp.identifierMissing")); return; } setForgotErr(null); forgotMut.mutate(); }} className={primaryBtn + " mt-2 w-full py-2 text-[13px]"}>{t("fp.submit")}</button>
+                      <div className="mt-2">
+                        <Field label="New Password (choose your own)">
+                          <input type="password" value={forgotNewPw} onChange={(e) => setForgotNewPw(e.target.value)} className={inputCls} aria-label="New password for password reset" />
+                        </Field>
+                      </div>
+                      <div className="mt-2">
+                        <Field label="Confirm New Password">
+                          <input type="password" value={forgotNewPw2} onChange={(e) => setForgotNewPw2(e.target.value)} className={inputCls} aria-label="Confirm new password for password reset" />
+                        </Field>
+                        <p className="mt-1 text-[11px] leading-snug text-[var(--dim)]">After Admin approval, sign in with this new password. You will also get a notification in Live Support chat.</p>
+                      </div>
+                      <button type="button" disabled={forgotMut.isPending} onClick={() => { const v = forgotId.trim(); const okId = v.includes("@") ? isEmailOk(v) : phoneValidForCountry(v, null); if (!okId) { setForgotErr(t("fp.identifierMissing")); return; } if (!forgotNewPw || forgotNewPw.length < 8) { setForgotErr("New Password must be at least 8 characters."); return; } if (forgotNewPw !== forgotNewPw2) { setForgotErr("New Password and Confirm Password do not match."); return; } setForgotErr(null); forgotMut.mutate(); }} className={primaryBtn + " mt-2 w-full py-2 text-[13px]"}>{t("fp.submit")}</button>
                     </>
                   )}
                   <p className="mt-2 text-[11px] leading-snug text-[var(--dim)]">{t("fp.note")}</p>
@@ -8065,7 +8078,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const createExtraAdmin = useMutation({ mutationFn: () => api.adminCreateAdditionalAdmin({ adminId: user!.id, creatorPassword: addAdminForm.creatorPassword, name: addAdminForm.name.trim(), email: addAdminForm.email.trim(), password: addAdminForm.password }), onSuccess: (r) => { if (!r.ok) { setAddAdminServerErr(r.error ?? "Failed."); setAddAdminOk(null); return; } setAddAdminServerErr(null); setAddAdminOk(`${t("adm.adminAddedOk")} ${r.user?.email ?? addAdminForm.email.trim()}`); setAddAdminForm({ name: "", email: "", password: "", confirmPassword: "", creatorPassword: "" }); setAddAdminTouched(false); invalidateAdminAccounts(); }, onError: (e) => setAddAdminServerErr(String(e)) });
   const resetAdminPw = useMutation({ mutationFn: () => api.adminResetAdminPassword({ adminId: user!.id, targetAdminId: resetTargetId!, actorPassword: resetForm.actorPassword, newPassword: resetForm.newPassword }), onSuccess: (r) => { const target = (adminAccounts.data?.admins ?? []).find((a) => a.id === resetTargetId); if (!r.ok) { setResetServerErr(r.error ?? "Failed."); setResetOk(null); return; } setResetServerErr(null); setResetOk(`${t("adm.resetPwOk")} ${target?.email ?? ""}`); setResetForm({ newPassword: "", confirmPassword: "", actorPassword: "" }); setResetTouched(false); setResetTargetId(null); invalidateAdminAccounts(); }, onError: (e) => setResetServerErr(String(e)) });
   const removeAdmin = useMutation({ mutationFn: () => api.adminRemoveAdmin({ adminId: user!.id, targetAdminId: removeTarget!.id, actorPassword: removePassword }), onSuccess: (r) => { if (!r.ok) { setRemoveServerErr(r.error ?? "Failed."); return; } setRemoveOk(`${t("adm.adminRemovedOk")} ${removeTarget?.email ?? ""}`); setRemoveServerErr(null); setRemoveTarget(null); setRemovePassword(""); setRemoveTouched(false); invalidateAdminAccounts(); }, onError: (e) => setRemoveServerErr(String(e)) });
-  const completeReset = useMutation({ mutationFn: (args: { requestId: number; newPassword: string }) => api.adminCompletePasswordReset({ adminId: user!.id, requestId: args.requestId, newPassword: args.newPassword }), onSuccess: (r, args) => { const req = (resetRequests.data?.requests ?? []).find((x) => x.id === args.requestId); if (!r.ok) { setResetReqErr(r.error ?? "Failed."); setResetReqOk(null); return; } setResetReqErr(null); setResetReqOk(`${t("adm.resetDoneOk")} ${req?.email ?? req?.name ?? ""} — ${t("adm.resetTellClient")}`); setResetCopyMsg(`Assalamualaikum, your sheinmart password has been reset. Login ID: ${req?.email ?? req?.phone ?? ""}  New Password: ${args.newPassword}  Please sign in at sheinmart.com and change this password after login.`); setResetOpenId(null); queryClient.invalidateQueries({ queryKey: ["password-reset-requests"] }); markSeen.mutate({ kind: "reset", refId: args.requestId }); }, onError: (e) => setResetReqErr(String(e)) });
+  const completeReset = useMutation({ mutationFn: (args: { requestId: number; newPassword: string }) => api.adminCompletePasswordReset({ adminId: user!.id, requestId: args.requestId, newPassword: args.newPassword }), onSuccess: (r, args) => { const req = (resetRequests.data?.requests ?? []).find((x) => x.id === args.requestId); if (!r.ok) { setResetReqErr(r.error ?? "Failed."); setResetReqOk(null); return; } setResetReqErr(null); setResetReqOk(`${t("adm.resetDoneOk")} ${req?.email ?? req?.name ?? ""} — ${t("adm.resetTellClient")}`); setResetCopyMsg(args.newPassword ? `Assalamualaikum, your sheinmart password has been reset. Login ID: ${req?.email ?? req?.phone ?? ""}  New Password: ${args.newPassword}  Please sign in at sheinmart.com and change this password after login.` : null); setResetOpenId(null); queryClient.invalidateQueries({ queryKey: ["password-reset-requests"] }); markSeen.mutate({ kind: "reset", refId: args.requestId }); }, onError: (e) => setResetReqErr(String(e)) });
   const setUserPw = useMutation({
     mutationFn: (userId: number) => { const d = directPwDraft[userId] ?? { newPassword: "", confirmPassword: "" }; return api.adminSetUserPassword({ adminId: user!.id, userId, newPassword: d.newPassword, confirmPassword: d.confirmPassword }); },
     onSuccess: (r, userId) => { if (!r.ok) { setDirectPwResult({ userId, ok: false, text: r.error ?? "Failed." }); return; } setDirectPwResult({ userId, ok: true, text: `${t("adm.setPwOk")} ${r.accountName ?? ""} (${r.loginId ?? ""})` }); setDirectPwDraft({ ...directPwDraft, [userId]: { newPassword: "", confirmPassword: "" } }); invalidateAdmin(); },
@@ -8846,6 +8859,12 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                         <button type="button" aria-label={`Complete password reset for ${r.name}`} disabled={completeReset.isPending} onClick={() => { if (!draft.newPassword || draft.newPassword.length < 8) { setResetReqErr(t("adm.val.newPwShort")); return; } if (draft.confirmPassword !== draft.newPassword) { setResetReqErr(t("adm.val.confirmMismatch")); return; } setResetReqErr(null); completeReset.mutate({ requestId: r.id, newPassword: draft.newPassword }); }} className={primaryBtn + " px-3 py-1.5 text-xs"}>{t("adm.resetPwAction")}</button>
                         <button type="button" aria-label={`Cancel password reset for ${r.name}`} onClick={() => setResetOpenId(null)} className={ghostBtn + " px-3 py-1.5 text-xs"}>{t("adm.cancel")}</button>
                       </div>
+                    </div>
+                  ) : (r as any).hasNewPassword ? (
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-[var(--success-bg)] px-2 py-0.5 text-xs font-bold text-[var(--success-text)]">Client chose a new password</span>
+                      <button type="button" aria-label={`Approve password reset for ${r.name}`} disabled={completeReset.isPending} onClick={() => { setResetReqErr(null); completeReset.mutate({ requestId: r.id, newPassword: "" }); }} className={primaryBtn + " px-3 py-1.5 text-xs"}>✓ Approve &amp; Apply</button>
+                      <button type="button" aria-label={`Set a different password for ${r.name}`} onClick={() => { setResetOpenId(r.id); setResetReqErr(null); setResetReqOk(null); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>Set different password</button>
                     </div>
                   ) : (
                     <button type="button" aria-label={`Reset password for ${r.name}`} onClick={() => { setResetOpenId(r.id); setResetReqErr(null); setResetReqOk(null); }} className={primaryBtn + " mt-2 px-3 py-1.5 text-xs"}>🔑 {t("adm.resetPwAction")}</button>
