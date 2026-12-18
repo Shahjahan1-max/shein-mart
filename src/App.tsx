@@ -1052,7 +1052,7 @@ function ShopView({
   priceMax: string;
   onPriceMaxChange: (v: string) => void;
 }) {
-  const { t, fmt, lang } = useUi();
+  const { t, fmt, lang, currency } = useUi();
   const queryClient = useQueryClient();
   const setCategory = onCategoryChange;
   const setSearch = onSearchChange;
@@ -1132,8 +1132,8 @@ function ShopView({
   // on the rotated grid list. "Featured" keeps the rotation order.
   const displayProducts = useMemo(() => {
     let list = rotatedProducts;
-    const min = priceMin.trim() === "" ? NaN : Number(priceMin);
-    const max = priceMax.trim() === "" ? NaN : Number(priceMax);
+    const min = priceMin.trim() === "" ? NaN : toInr(Number(priceMin), currency);
+    const max = priceMax.trim() === "" ? NaN : toInr(Number(priceMax), currency);
     if (!Number.isNaN(min)) list = list.filter((p) => p.buyerPrice >= min);
     if (!Number.isNaN(max)) list = list.filter((p) => p.buyerPrice <= max);
     if (sortMode === "priceAsc") return [...list].sort((a, b) => a.buyerPrice - b.buyerPrice);
@@ -1144,7 +1144,7 @@ function ShopView({
       return db - da;
     });
     return list;
-  }, [rotatedProducts, sortMode, priceMin, priceMax]);
+  }, [rotatedProducts, sortMode, priceMin, priceMax, currency]);
   function clearShopFilters() {
     onSortModeChange("featured");
     onPriceMinChange("");
@@ -1849,11 +1849,11 @@ function ShopView({
               <h3 className="text-sm font-bold uppercase tracking-wide text-[var(--dim)]">{t("filt.price")}</h3>
               <div className="mt-2 grid grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="text-xs font-semibold text-[var(--dim)]">{t("filt.min")} (₹ INR)</span>
+                  <span className="text-xs font-semibold text-[var(--dim)]">{t("filt.min")} ({currency === "INR" ? "₹ INR" : currency === "USD" ? "$ USD" : "USDT"})</span>
                   <input type="number" inputMode="numeric" min={0} value={priceMin} onChange={(e) => onPriceMinChange(e.target.value)} placeholder="0" className={`${inputCls} mt-1 w-full`} aria-label={t("filt.min")} />
                 </label>
                 <label className="block">
-                  <span className="text-xs font-semibold text-[var(--dim)]">{t("filt.max")} (₹ INR)</span>
+                  <span className="text-xs font-semibold text-[var(--dim)]">{t("filt.max")} ({currency === "INR" ? "₹ INR" : currency === "USD" ? "$ USD" : "USDT"})</span>
                   <input type="number" inputMode="numeric" min={0} value={priceMax} onChange={(e) => onPriceMaxChange(e.target.value)} placeholder="—" className={`${inputCls} mt-1 w-full`} aria-label={t("filt.max")} />
                 </label>
               </div>
