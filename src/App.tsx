@@ -3695,6 +3695,7 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
 
 function VerificationBanner({ user }: { user: NonNullable<User> }) {
   const { t } = useUi();
+  const [showRefill, setShowRefill] = useState(false);
   if (user.role !== "seller") return null;
   if (user.verificationStatus === "pending") {
     return (
@@ -3705,10 +3706,20 @@ function VerificationBanner({ user }: { user: NonNullable<User> }) {
     );
   }
   if (user.verificationStatus === "rejected") {
+    if (showRefill) {
+      return (
+        <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+          <SellerApplicationForm convertUser={user} onDone={() => window.location.reload()} />
+        </div>
+      );
+    }
     return (
       <div className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-900">
         <strong>{t("acc.rejectedT")}</strong>
         <p className="mt-0.5">{t("acc.rejectedD")}</p>
+        <button type="button" onClick={() => setShowRefill(true)} className="mt-3 rounded-full bg-rose-600 px-4 py-2 text-sm font-bold text-white">
+          Fill the form again
+        </button>
       </div>
     );
   }
