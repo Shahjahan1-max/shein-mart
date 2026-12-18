@@ -4936,12 +4936,11 @@ function AccountView({
                         <Field label="Confirm New Password">
                           <input type="password" value={forgotNewPw2} onChange={(e) => setForgotNewPw2(e.target.value)} className={inputCls} aria-label="Confirm new password for password reset" />
                         </Field>
-                        <p className="mt-1 text-[11px] leading-snug text-[var(--dim)]">After Admin approval, sign in with this new password. You will also get a notification in Live Support chat.</p>
+                        <p className="mt-1 text-[11px] leading-snug text-[var(--dim)]">After approval, sign in with this password.</p>
                       </div>
                       <button type="button" disabled={forgotMut.isPending} onClick={() => { const v = forgotId.trim(); const okId = v.includes("@") ? isEmailOk(v) : phoneValidForCountry(v, null); if (!okId) { setForgotErr(t("fp.identifierMissing")); return; } if (!forgotNewPw || forgotNewPw.length < 8) { setForgotErr("New Password must be at least 8 characters."); return; } if (forgotNewPw !== forgotNewPw2) { setForgotErr("New Password and Confirm Password do not match."); return; } setForgotErr(null); forgotMut.mutate(); }} className={primaryBtn + " mt-2 w-full py-2 text-[13px]"}>{t("fp.submit")}</button>
                     </>
                   )}
-                  <p className="mt-2 text-[11px] leading-snug text-[var(--dim)]">{t("fp.note")}</p>
                 </div>
               )}
             </div>

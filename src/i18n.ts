@@ -1160,11 +1160,11 @@ export const STR = {
   "adm.adminAddedOk": { en: "New admin created successfully. New admin Gmail:", hi: "नया एडमिन सफलतापूर्वक बन गया। नए एडमिन का Gmail:" , ar: "تم إنشاء المدير الجديد بنجاح. Gmail المدير الجديد:"},
   "fp.link": { en: "Forgot Password?", hi: "पासवर्ड भूल गए?" , ar: "هل نسيت كلمة المرور؟"},
   "fp.title": { en: "Forgot Password", hi: "पासवर्ड भूल गए" , ar: "نسيت كلمة المرور"},
-  "fp.sub": { en: "Enter the Gmail or mobile number of your account. Nobody — not even Customer Service — can see your old password, so a reset request is created for Customer Service instead.", hi: "अपने खाते का Gmail या मोबाइल नंबर लिखें। कोई भी — ग्राहक सेवा भी नहीं — आपका पुराना पासवर्ड नहीं देख सकता, इसलिए ग्राहक सेवा के लिए रीसेट अनुरोध बनाया जाता है।" },
+  "fp.sub": { en: "Enter your Gmail or mobile number and choose a new password.", hi: "अपना Gmail या मोबाइल नंबर लिखें और नया पासवर्ड चुनें।" , ar: "أدخل Gmail أو رقم الجوال واختر كلمة مرور جديدة." },
   "fp.identifier": { en: "Gmail or mobile number", hi: "Gmail या मोबाइल नंबर" },
   "fp.submit": { en: "Create Reset Request", hi: "रीसेट अनुरोध बनाएँ" , ar: "إنشاء طلب إعادة تعيين"},
-  "fp.neutral": { en: "If this account exists, a reset request has been created. Customer Service will verify you (on live chat / your registered mobile) and complete the reset — please contact Support on live chat to finish faster.", hi: "यदि यह खाता मौजूद है, तो रीसेट अनुरोध बन गया है। ग्राहक सेवा आपकी पुष्टि करेगी (लाइव चैट / आपके पंजीकृत मोबाइल पर) और रीसेट पूरा करेगी — जल्दी पूरा करने के लिए लाइव चैट पर सहायता से संपर्क करें।" },
-  "fp.note": { en: "Note: Automatic email/SMS reset links will be enabled on the secure live version when an email/SMS service is connected. In this version, resets are completed by Customer Service as described above.", hi: "नोट: स्वचालित ईमेल/SMS रीसेट लिंक सुरक्षित लाइव संस्करण पर ईमेल/SMS सेवा जुड़ने पर चालू होंगे। इस संस्करण में रीसेट ऊपर बताए अनुसार ग्राहक सेवा द्वारा पूरे किए जाते हैं।" },
+  "fp.neutral": { en: "Request sent. After approval, sign in with your new password.", hi: "अनुरोध भेज दिया गया। मंज़ूरी के बाद नए पासवर्ड से साइन इन करें।" , ar: "تم إرسال الطلب. بعد الموافقة، سجّل الدخول بكلمة المرور الجديدة." },
+  "fp.note": { en: "", hi: "" , ar: "" },
   "fp.identifierMissing": { en: "Please enter your Gmail or your 10-digit mobile number.", hi: "कृपया अपना Gmail या 10 अंकों का मोबाइल नंबर लिखें।" },
   "cp.tempNotice": { en: "You are using a password given by Customer Service. Please set your own password.", hi: "आप ग्राहक सेवा द्वारा दिया गया पासवर्ड उपयोग कर रहे हैं। कृपया अपना खुद का पासवर्ड सेट करें।" , ar: "أنت تستخدم كلمة مرور أعطتها خدمة العملاء. يرجى تعيين كلمة المرور الخاصة بك."},
   "cp.tempBtn": { en: "Change Password Now", hi: "अभी पासवर्ड बदलें" , ar: "غيّر كلمة المرور الآن"},
@@ -1679,10 +1679,10 @@ export type StrKey = keyof typeof STR;
 // sections in English. Admin-internal blocks (bulk profit, catalog
 // generation, theme names…) still fall back to English — see entryText.
 const AR_EXTRA: Partial<Record<string, string>> = {
-  "fp.sub": "أدخل Gmail أو رقم الهاتف المحمول لحسابك. لا يمكن لأي شخص — ولا حتى خدمة العملاء — رؤية كلمة المرور القديمة، لذا يُنشأ طلب إعادة تعيين لخدمة العملاء بدلاً من ذلك.",
+  "fp.sub": "أدخل Gmail أو رقم الجوال واختر كلمة مرور جديدة.",
   "fp.identifier": "Gmail أو رقم الهاتف المحمول",
-  "fp.neutral": "إذا كان هذا الحساب موجودًا، فقد أُنشئ طلب إعادة تعيين. ستتحقق منك خدمة العملاء (في الدردشة المباشرة / على رقمك المسجل) وتكمل إعادة التعيين — يرجى التواصل مع الدعم في الدردشة المباشرة للإنهاء بشكل أسرع.",
-  "fp.note": "ملاحظة: ستُفعَّل روابط إعادة التعيين التلقائية عبر البريد الإلكتروني / الرسائل النصية في النسخة المباشرة الآمنة عند توصيل خدمة بريد إلكتروني / رسائل نصية. في هذه النسخة، تكمل خدمة العملاء إعادة التعيين كما هو موضح أعلاه.",
+  "fp.neutral": "تم إرسال الطلب. بعد الموافقة، سجّل الدخول بكلمة المرور الجديدة.",
+  "fp.note": "",
   "fp.identifierMissing": "يرجى إدخال Gmail أو رقم هاتفك المحمول.",
   "fp.storeName": "اسم المتجر (للبائعين فقط — يتركه المشترون فارغًا)",
   "fp.storeHelp": "إذا كنت بائعًا، اكتب اسم متجرك تمامًا كما هو في حساب البائع الخاص بك — ستتحقق خدمة العملاء منه مقابل حسابك.",
