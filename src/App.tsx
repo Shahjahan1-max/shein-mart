@@ -9338,7 +9338,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                         <div key={o.id} className={`flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2.5 text-sm ${isNewRecent ? "border-[var(--gold)] bg-[var(--amber-bg)] ring-1 ring-[var(--gold)]/50" : "border-[var(--border)]"}`}>
                           <strong className="text-[var(--text)]">#{o.id}</strong>
                           {isNewRecent && <NewBadge />}
-                          <span className="min-w-0 flex-1 truncate text-[var(--dim)]">{buyer?.name ?? "—"}</span>
+                          <span className="min-w-0 flex-1 truncate text-[var(--dim)]">{o.customerName?.trim() || buyer?.name || "—"}</span>
                           <span className="text-xs text-[var(--dim)]">{new Date(o.createdAt).toLocaleDateString()}</span>
                           <StatusBadge status={o.status} />
                           <button type="button" aria-label={`View order ${o.id}`} onClick={() => { if (isNewRecent) markSeen.mutate({ kind: "order", refId: o.id }); setOrdersShopKey(orderShopKey(o)); setOrdersShowAll(false); setSection("orders"); }} className="text-xs font-bold text-[var(--gold)]">→</button>
