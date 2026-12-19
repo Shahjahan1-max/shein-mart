@@ -5813,7 +5813,7 @@ function SellerView({
     queryKey: ["my-session", user?.id],
     queryFn: () => api.refreshMySession({}),
     enabled: isSeller && !verified,
-    refetchInterval: 15000,
+    refetchInterval: 60000,
   });
   useEffect(() => {
     const fresh = sessionRefresh.data?.user;
@@ -5834,7 +5834,7 @@ function SellerView({
     queryKey: ["seller-notifications", user?.id],
     queryFn: () => api.listSellerNotifications({ sellerId: user!.id }),
     enabled: verified,
-    refetchInterval: 10000,
+    refetchInterval: 60000,
   });
   const unreadCount = notifs.data?.unreadCount ?? 0;
   // Per-order "new" highlight: an order stays highlighted (NEW badge)
@@ -5854,7 +5854,7 @@ function SellerView({
     queryKey: ["seller-notices", user?.id],
     queryFn: () => api.listSellerNotices({ sellerId: user!.id }),
     enabled: isSeller,
-    refetchInterval: 15000,
+    refetchInterval: 60000,
   });
   const dismissNotice = useMutation({
     mutationFn: (noticeId: number) => api.dismissSellerNotice({ sellerId: user!.id, noticeId }),
@@ -5941,7 +5941,7 @@ function SellerView({
     queryKey: ["wallet-unread", user?.id],
     queryFn: () => api.getWalletUnread({ sellerId: user!.id }),
     enabled: isSeller,
-    refetchInterval: 10000,
+    refetchInterval: 60000,
   });
   const walletUnread = walletUnreadQ.data?.unreadCount ?? 0;
   const markWalletSeen = useMutation({
@@ -7082,7 +7082,7 @@ function CustomerChatPanel({ adminId, userId, customerName }: { adminId: number;
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deletedMsg, setDeletedMsg] = useState<string | null>(null);
   const [deleteErr, setDeleteErr] = useState<string | null>(null);
-  const chat = useQuery({ queryKey: ["chat-messages", userId], queryFn: () => api.listChatMessages({ userId }), refetchInterval: 5000 });
+  const chat = useQuery({ queryKey: ["chat-messages", userId], queryFn: () => api.listChatMessages({ userId }), refetchInterval: 20000 });
   const messages = chat.data?.messages ?? [];
   const lastMsg = messages[messages.length - 1];
   const markSeen = useMutation({
@@ -7473,11 +7473,11 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const [bulkApplied, setBulkApplied] = useState<string | null>(null);
   const [bulkConfirming, setBulkConfirming] = useState(false);
 
-  const overview = useQuery({ queryKey: ["admin-overview", user?.id], queryFn: () => api.adminOverview({ adminId: user!.id }), enabled: !!user && user.role === "admin", refetchInterval: 15000 });
+  const overview = useQuery({ queryKey: ["admin-overview", user?.id], queryFn: () => api.adminOverview({ adminId: user!.id }), enabled: !!user && user.role === "admin", refetchInterval: 60000 });
   const products = useQuery({ queryKey: ["products", { category: "All", search: "" }], queryFn: () => api.listProducts({ category: "All", search: "" }), enabled: !!user && user.role === "admin" });
-  const applications = useQuery({ queryKey: ["seller-applications", user?.id], queryFn: () => api.listSellerApplications({ adminId: user!.id }), enabled: !!user && user.role === "admin", refetchInterval: 15000 });
-  const chatThreads = useQuery({ queryKey: ["admin-chats", user?.id], queryFn: () => api.adminChatThreads({ adminId: user!.id }), enabled: !!user && user.role === "admin", refetchInterval: 8000 });
-  const walletRequests = useQuery({ queryKey: ["admin-wallet", user?.id], queryFn: () => api.adminWalletRequests({ adminId: user!.id }), enabled: !!user && user.role === "admin", refetchInterval: 15000 });
+  const applications = useQuery({ queryKey: ["seller-applications", user?.id], queryFn: () => api.listSellerApplications({ adminId: user!.id }), enabled: !!user && user.role === "admin", refetchInterval: 60000 });
+  const chatThreads = useQuery({ queryKey: ["admin-chats", user?.id], queryFn: () => api.adminChatThreads({ adminId: user!.id }), enabled: !!user && user.role === "admin", refetchInterval: 30000 });
+  const walletRequests = useQuery({ queryKey: ["admin-wallet", user?.id], queryFn: () => api.adminWalletRequests({ adminId: user!.id }), enabled: !!user && user.role === "admin", refetchInterval: 60000 });
   const adminAccounts = useQuery({ queryKey: ["admin-accounts", user?.id], queryFn: () => api.listAdminAccounts({ adminId: user!.id }), enabled: !!user && user.role === "admin" });
   const resetRequests = useQuery({ queryKey: ["password-reset-requests", user?.id], queryFn: () => api.listPasswordResetRequests({ adminId: user!.id }), enabled: !!user && user.role === "admin" });
   const [resetPwDraft, setResetPwDraft] = useState<Record<number, { newPassword: string; confirmPassword: string }>>({});
@@ -7577,7 +7577,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const [userDrop, setUserDrop] = useState(false);
   const [spSellerFilter, setSpSellerFilter] = useState("all");
   // New Activity (customer orders / chats / wallet / tickets / resets)
-  const activity = useQuery({ queryKey: ["admin-activity", user?.id], queryFn: () => api.adminActivityFeed({ adminId: user!.id }), enabled: !!user && user.role === "admin", refetchInterval: 15000 });
+  const activity = useQuery({ queryKey: ["admin-activity", user?.id], queryFn: () => api.adminActivityFeed({ adminId: user!.id }), enabled: !!user && user.role === "admin", refetchInterval: 60000 });
   const [hideConfirmKey, setHideConfirmKey] = useState<string | null>(null);
   const [ticketDeleteId, setTicketDeleteId] = useState<number | null>(null);
   const [ticketDeleteMsg, setTicketDeleteMsg] = useState<string | null>(null);
@@ -7666,7 +7666,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     if (!r.ok) { setChatAttErr(r.error); return; }
     setChatPendingAtt(r.att);
   }
-  const openChat = useQuery({ queryKey: ["chat-messages", openChatUser], queryFn: () => api.listChatMessages({ userId: openChatUser! }), enabled: openChatUser !== null, refetchInterval: 5000 });
+  const openChat = useQuery({ queryKey: ["chat-messages", openChatUser], queryFn: () => api.listChatMessages({ userId: openChatUser! }), enabled: openChatUser !== null, refetchInterval: 20000 });
   // Initialise the Settings forms from the saved settings ONCE per
   // Admin Panel visit. This must NOT re-run on every settings refetch:
   // saving one block (e.g. toggling Deposits OFF) invalidates the
@@ -11009,7 +11009,7 @@ function LiveChat({
     queryKey: ["chat-messages", user?.id],
     queryFn: () => api.listChatMessages({ userId: user!.id }),
     enabled: !!user && user.role !== "admin",
-    refetchInterval: 5000,
+    refetchInterval: 20000,
   });
   const send = useMutation({
     mutationFn: () =>
@@ -11281,7 +11281,7 @@ function SupportView({
     queryKey: ["chat-unread", user?.id],
     queryFn: () => api.getChatUnread({ userId: user!.id }),
     enabled: !!user && user.role !== "admin",
-    refetchInterval: 10000,
+    refetchInterval: 60000,
   });
   const chatUnread = chatUnreadQ.data?.unreadCount ?? 0;
 
@@ -12070,7 +12070,7 @@ export function App() {
     queryKey: ["seller-notifications", user?.id],
     queryFn: () => api.listSellerNotifications({ sellerId: user!.id }),
     enabled: !!user && user.role === "seller",
-    refetchInterval: 10000,
+    refetchInterval: 60000,
   });
   const sellerUnread = sellerNotifs.data?.unreadCount ?? 0;
   const markSellerSeen = useMutation({
@@ -12083,7 +12083,7 @@ export function App() {
     queryKey: ["wallet-unread", user?.id],
     queryFn: () => api.getWalletUnread({ sellerId: user!.id }),
     enabled: !!user && user.role === "seller",
-    refetchInterval: 10000,
+    refetchInterval: 60000,
   });
   const walletUnread = walletUnreadQ.data?.unreadCount ?? 0;
 
