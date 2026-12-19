@@ -9333,12 +9333,15 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   <div className="mt-3 flex flex-col gap-2">
                     {ordersNewFirst.slice(0, 5).map((o) => {
                       const buyer = (ov.users ?? []).find((u) => u.id === o.buyerId);
+                      const shopInfo = sellerInfoByOrder.get(o.id);
+                      const shopUser = (ov.users ?? []).find((u) => u.id === (shopInfo?.primarySellerId ?? o.sellerId));
+                      const shopName = shopInfo?.primaryStoreName?.trim() || shopUser?.storeName?.trim() || shopInfo?.primarySellerName || shopUser?.name || o.customerName?.trim() || buyer?.name || "—";
                       const isNewRecent = newOrderIdSet.has(o.id);
                       return (
                         <div key={o.id} className={`flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2.5 text-sm ${isNewRecent ? "border-[var(--gold)] bg-[var(--amber-bg)] ring-1 ring-[var(--gold)]/50" : "border-[var(--border)]"}`}>
                           <strong className="text-[var(--text)]">#{o.id}</strong>
                           {isNewRecent && <NewBadge />}
-                          <span className="min-w-0 flex-1 truncate text-[var(--dim)]">{o.customerName?.trim() || buyer?.name || "—"}</span>
+                          <span className="min-w-0 flex-1 truncate text-[var(--dim)]">{shopName}</span>
                           <span className="text-xs text-[var(--dim)]">{new Date(o.createdAt).toLocaleDateString()}</span>
                           <StatusBadge status={o.status} />
                           <button type="button" aria-label={`View order ${o.id}`} onClick={() => { if (isNewRecent) markSeen.mutate({ kind: "order", refId: o.id }); setOrdersShopKey(orderShopKey(o)); setOrdersShowAll(false); setSection("orders"); }} className="text-xs font-bold text-[var(--gold)]">→</button>
