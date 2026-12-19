@@ -7517,6 +7517,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   // Seller detail → Orders → Quick Send: one quantity box + one Send
   // Order button per product row. No customer form at all.
   const [quickQty, setQuickQty] = useState<Record<number, string>>({});
+  const [quickProfit, setQuickProfit] = useState<Record<number, string>>({});
   const [quickErr, setQuickErr] = useState<string | null>(null);
   const [quickOk, setQuickOk] = useState<string | null>(null);
   // Reminder notices (per order + one general notice per seller)
@@ -7807,11 +7808,12 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     onError: (e) => setReal180Result({ ok: false, error: String(e), inserted: 0, skipped: 0, totalNow: products.data?.products.length ?? 0 }),
   });
   const quickSend = useMutation({
-    mutationFn: (args: { productId: number; qty: number }) => api.adminQuickSendSellerOrder({
+    mutationFn: (args: { productId: number; qty: number; profitPercent: number }) => api.adminQuickSendSellerOrder({
       adminId: user!.id,
       sellerId: selectedSellerId!,
       productId: args.productId,
       qty: args.qty,
+      profitPercent: args.profitPercent,
     }),
     onSuccess: (r) => {
       if (!r.ok) { setQuickErr(r.error ?? "Failed."); setQuickOk(null); return; }
@@ -8278,11 +8280,16 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               const qtyN = parseInt(qtyRaw, 10);
               const qtyValid = !Number.isNaN(qtyN) && qtyN >= 1 && qtyN <= 99;
               const sending = quickSend.isPending && quickSend.variables?.productId === r.productId;
+              const profitRaw = quickProfit[r.productId] ?? String(r.profitPercent);
+              const profitN = parseFloat(profitRaw);
+              const profitValid = !Number.isNaN(profitN) && profitN >= 0 && profitN <= 500;
+              const profitAmt = profitValid ? Math.round((r.basePrice * profitN) / 100) : r.profitAmount;
+              const sellPrice = r.basePrice + profitAmt;
               return (
                 <div key={r.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
                   <div className="min-w-0 flex-1 basis-40">
                     <p className="line-clamp-1 text-sm font-semibold text-[var(--text)]">{r.productName}</p>
-                    <p className="text-xs text-[var(--dim)]">{fmt(r.sellingPrice)} · {t("qs.stock")}: {r.stock}</p>
+                    <p className="text-xs text-[var(--dim)]">{fmt(sellPrice)} · {t("qs.stock")}: {r.stock} · <span className="font-bold text-[var(--accent)]">Profit {fmt(profitAmt * (qtyValid ? qtyN : 1))}</span></p>
                   </div>
                   <label className="flex items-center gap-1.5 text-xs font-semibold text-[var(--dim)]">
                     {t("qs.qty")}
@@ -8293,11 +8300,20 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                       aria-label={`Quantity for ${r.productName}`}
                     />
                   </label>
+                  <label className="flex items-center gap-1.5 text-xs font-semibold text-[var(--dim)]">
+                    Profit %
+                    <input
+                      type="number" min={0} max={500} step="0.5" value={profitRaw}
+                      onChange={(e) => setQuickProfit({ ...quickProfit, [r.productId]: e.target.value })}
+                      className="w-16 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-sm font-bold text-[var(--text)]"
+                      aria-label={`Profit percent for ${r.productName}`}
+                    />
+                  </label>
                   <button
                     type="button"
                     aria-label={`Send order of ${r.productName} to ${seller.storeName ?? seller.name}`}
-                    disabled={!qtyValid || quickSend.isPending}
-                    onClick={() => { setQuickErr(null); setQuickOk(null); quickSend.mutate({ productId: r.productId, qty: qtyN }); }}
+                    disabled={!qtyValid || !profitValid || quickSend.isPending}
+                    onClick={() => { setQuickErr(null); setQuickOk(null); quickSend.mutate({ productId: r.productId, qty: qtyN, profitPercent: profitN }); }}
                     className={goldBtn + " px-3 py-2 text-xs"}
                   >
                     {sending ? t("qs.sending") : `📨 ${t("qs.sendBtn")}`}
