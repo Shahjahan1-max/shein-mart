@@ -1300,7 +1300,7 @@ function ShopView({
       if (pa !== -1 || pb !== -1) return (pa === -1 ? 99 : pa) - (pb === -1 ? 99 : pb);
       return counts[b]! - counts[a]!;
     });
-    return cats.slice(0, 6).map((c) => ({ category: c, photo: categoryPhoto[c]! }));
+    return cats.slice(0, 10).map((c) => ({ category: c, photo: categoryPhoto[c]! }));
   }, [allProducts.data, categoryPhoto]);
   // Featured: biggest real discounts first, topped up with the rest, plus
   // the day's Fresh Arrivals (the "New Today" section was removed
@@ -1547,7 +1547,7 @@ function ShopView({
     <div>
       {/* Premium editorial hero: large real product photo on one side,
           serif headline + Explore button on the other; stacks on mobile. */}
-      <section aria-label={t("hero.title")} className="hero-panel mt-3 grid items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-r from-[#EFE3D2] via-[#F6EEE1] to-[#E9DCC8] px-5 py-6 sm:px-8 sm:py-10 md:grid-cols-2 md:gap-10">
+      <section aria-label={t("hero.title")} className="hero-panel -mx-3 grid items-center gap-4 overflow-hidden bg-gradient-to-r from-[#EFE3D2] via-[#F6EEE1] to-[#E9DCC8] px-5 py-8 sm:-mx-4 sm:px-10 sm:py-12 md:grid-cols-2 md:gap-10">
         <div className="order-2 md:order-1">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--gold)]">
             {t("daily.badge")}
@@ -1621,7 +1621,7 @@ function ShopView({
             {t("coll.title")}
           </h2>
           <p className="mt-1 text-sm text-[var(--dim)]">{t("coll.sub")}</p>
-          <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
+          <div className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3 lg:grid-cols-10">
             {collectionCards.map((c) => (
               <button
                 key={c.category}
@@ -12507,6 +12507,16 @@ const NAV: NavItem[] =
               )}
               {/* Header Cart removed: buyers reach the cart from the
                   footer Cart tab (new bag icon) instead. */}
+              <select value={lang} onChange={(e) => changeLang(e.target.value as Lang)} aria-label="Language" className="hidden bg-transparent text-sm font-semibold text-[var(--text)] outline-none lg:block">
+                <option value="en">English</option><option value="hi">Hindi</option><option value="ar">Arabic</option>
+              </select>
+              <select value={currency} onChange={(e) => changeCurrency(e.target.value as Currency)} aria-label="Currency" className="hidden bg-transparent text-sm font-semibold text-[var(--text)] outline-none lg:block">
+                <option value="USD">USD ($)</option><option value="INR">INR (₹)</option><option value="USDT">USDT</option>
+              </select>
+              <button type="button" onClick={() => setView("cart")} aria-label="Cart" className="relative hidden items-center gap-1 text-sm font-semibold text-[var(--text)] lg:flex">
+                {dBag} Cart
+                {cartCount > 0 && <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--gold)] px-1 text-[10px] font-bold text-white">{cartCount}</span>}
+              </button>
               <button
                 type="button"
                 onClick={() => changeTheme(theme === "dark" ? "light" : "dark")}
@@ -12599,6 +12609,7 @@ const NAV: NavItem[] =
                 {aStore} {user?.role === "seller" ? ui.t("acc.sellerDash") : ui.t("menu.becomeSeller")}
               </button>
               )}
+              <button type="button" onClick={goSupport} className="flex items-center gap-1.5 px-3 py-2 text-[15px] font-semibold text-[var(--text)] hover:text-[var(--gold)]">Help <span aria-hidden>⌄</span></button>
               <span className="flex-1" />
               {view === "shop" && (
               <label className="flex min-w-0 max-w-xs flex-1 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 focus-within:ring-2 focus-within:ring-[var(--gold)] lg:hidden">
