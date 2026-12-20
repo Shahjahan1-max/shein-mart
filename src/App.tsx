@@ -3266,7 +3266,7 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
     storeAddress: "",
     businessType: "Individual",
     gstNumber: "",
-    docType: "Aadhaar Card" as
+    docType: "National ID Card" as
       | "Aadhaar Card"
       | "Ration Card"
       | "PAN Card"
