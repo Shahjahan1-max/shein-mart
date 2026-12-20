@@ -4248,6 +4248,11 @@ function AccountView({
   // the button stays hidden until the owner sets it up.
   const googleSettingsQ = useQuery({ queryKey: ["settings"], queryFn: () => api.getSettings({}) });
   const googleEnabled = googleSettingsQ.data?.googleSignInEnabled ?? false;
+  // Auth background photo: a real product photo from our own catalog
+  // (Bags/Fashion first), shown full-bleed behind the sign-in card
+  // like the reference design.
+  const authBgQ = useQuery({ queryKey: ["allProducts"], queryFn: () => api.listProducts({ category: "All", search: "" }), enabled: !user });
+  const authBg = (() => { const list = authBgQ.data?.products ?? []; const pick = list.find((p) => (p.category === "Bags" || p.category === "Fashion") && resolveProductImage(p.imageAsset)) ?? list.find((p) => resolveProductImage(p.imageAsset)); return pick ? resolveProductImage(pick.imageAsset) : undefined; })();
   const [mode, setMode] = useState<"login" | "register" | "admin">("login");
   const [role, setRole] = useState<"buyer" | "seller">("buyer");
   const [method, setMethod] = useState<"gmail" | "mobile">("gmail");
@@ -4704,8 +4709,8 @@ function AccountView({
   }
 
   return (
-    <div className="mx-auto -mx-3 max-w-none bg-gradient-to-br from-[#EFE3D2] via-[#F6EEE1] to-[#E9DCC8] px-4 py-8 sm:-mx-4 sm:py-12">
-    <div className="mx-auto max-w-md rounded-2xl bg-[var(--surface)] p-6 shadow-[0_12px_40px_rgba(18,38,63,0.12)] sm:p-8">
+    <div className="relative mx-auto -mx-3 max-w-none overflow-hidden bg-[#EFE3D2] bg-cover bg-center px-4 py-8 sm:-mx-4 sm:py-12" style={authBg ? { backgroundImage: `linear-gradient(rgba(246,238,225,0.55),rgba(239,227,210,0.75)), url(${authBg})` } : undefined}>
+    <div className="relative mx-auto max-w-md rounded-2xl bg-[var(--surface)]/95 p-6 shadow-[0_12px_40px_rgba(18,38,63,0.18)] backdrop-blur sm:p-8 lg:mr-[8%]">
       {/* Sign-in first: guests land on the sign-in form only. The
           register page opens from the link under the form, and a
           completed registration returns here with a notice. */}
