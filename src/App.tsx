@@ -743,7 +743,7 @@ function ProductCard({
           {product.name}
         </h3>
         <div className="mt-auto pt-1">
-          <p className={`font-extrabold leading-tight tracking-tight text-[var(--text)] ${dense ? "text-[15px]" : "text-lg"}`}>
+          <p className={`product-price font-extrabold leading-tight tracking-tight ${dense ? "text-[15px]" : "text-lg"}`}>
             {fmt(product.buyerPrice)}
           </p>
           {product.oldPrice && product.oldPrice > product.buyerPrice && (
@@ -8672,7 +8672,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 </div>
                 <div className="mt-2 rounded-md bg-white p-2 shadow-sm">
                   <div className="h-8 rounded" style={{ backgroundColor: "#EFE9D8" }} />
-                  <div className="mt-1.5 text-[10px] font-bold text-[#292524]">Every category, honest prices</div>
+                  <div className="mt-1.5 text-[10px] font-bold text-[#292524]">Everyday essentials, thoughtfully selected</div>
                 </div>
               </div>
               <div className="p-3">
@@ -8694,10 +8694,10 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   <span className="ml-auto h-3 flex-1 max-w-16 rounded-full" style={{ backgroundColor: "#E9F4F4" }} />
                 </div>
                 <div className="mt-1.5 rounded px-2 py-1" style={{ backgroundColor: "#0E6E6E" }}>
-                  <span className="text-[9px] font-bold text-white">Shop · Categories · Become a Seller</span>
+                  <span className="text-[9px] font-bold text-white">Previous design</span>
                 </div>
                 <div className="mt-2 flex items-center gap-2 rounded-md p-2" style={{ backgroundColor: "#0E6E6E" }}>
-                  <span className="text-[10px] font-bold leading-tight text-white">Find your everyday favorites</span>
+                  <span className="text-[10px] font-bold leading-tight text-white">Every category, honest prices</span>
                   <span className="ml-auto h-3 w-8 shrink-0 rounded-full" style={{ backgroundColor: "#FF6A4D" }} />
                 </div>
               </div>
@@ -11899,7 +11899,7 @@ export function App() {
   // is kept off the Admin Panel itself, so its appearance never changes.
   const liveTheme = settings.data?.storefrontTheme ?? "premium";
   const effectiveTheme = themePreview ?? liveTheme;
-  const storefrontThemeClass = effectiveTheme === "fresh" && view !== "admin" ? " theme-fresh" : "";
+  const storefrontThemeClass = view === "admin" ? " admin-old" : effectiveTheme === "fresh" ? " theme-fresh" : " theme-premium";
   // Admin-chosen store design (settings): colour scheme recolours the
   // whole store for everyone; layout design rearranges the chrome.
   const colorScheme = settings.data?.colorScheme ?? "navy";

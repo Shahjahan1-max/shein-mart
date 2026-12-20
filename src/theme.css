@@ -737,3 +737,25 @@ button:disabled:active {
   .feat-marquee { overflow-x: auto; }
   .feat-marquee-track { animation: none; transform: none; }
 }
+
+/* New Premium Design (reference): cream/navy/gold whole storefront */
+.theme-premium{--bg:#FAF5EC;--surface:#FFFEFB;--surface-alt:#F3ECDD;--text:#12263F;--dim:#6B6259;--border:#E7DFD0;--accent:#12263F;--accent-strong:#0B1B30;--accent-soft:#EFE8D8;--gold:#A97C2F;--gold-ink:#fff}
+.theme-premium .site-header{background:#FFFEFB;border-bottom:1px solid var(--border);box-shadow:0 1px 10px rgba(18,38,63,.06)}
+.theme-premium .product-card{border-radius:12px}
+.theme-premium .product-price{color:var(--gold)}
+.theme-premium .coll-card{border-radius:12px}
+.theme-premium footer{background:#12263F;color:#F3ECDD;border-radius:16px 16px 0 0}
+.theme-premium footer a,.theme-premium footer p,.theme-premium footer span{color:#F3ECDD}
+.theme-premium input,.theme-premium select,.theme-premium textarea{border-radius:8px}
+.theme-premium h1,.theme-premium h2{letter-spacing:-.01em}
+/* Previous Design: old palette/buttons/hero */
+:root .theme-fresh{--bg:#FAF6EF;--surface:#FFFEFB;--surface-alt:#F3ECDD;--text:#292524;--dim:#6B6259;--border:#E7DFD0;--accent:#1a365d;--accent-strong:#122847;--accent-soft:#EFE8D8;--accent-ink:#fff;--gold:#B08D3E;--gold-ink:#fff;--font-display:Georgia,"Times New Roman",serif}
+.theme-fresh .site-header{background:var(--bg);border-bottom:2px solid var(--gold)}
+.theme-fresh .topnav-row{background:transparent}
+.theme-fresh .topnav-row button{color:var(--text)}
+.theme-fresh .hero-panel{background:transparent;padding:1rem 0}
+.theme-fresh .hero-panel h2{color:var(--text)}
+.theme-fresh .hero-panel p.max-w-xl{color:var(--dim)}
+.theme-fresh .product-price{color:var(--text)}
+/* Admin Panel always old look */
+.admin-old{--bg:#FAF6EF;--surface:#FFFEFB;--surface-alt:#F3ECDD;--text:#292524;--dim:#6B6259;--border:#E7DFD0;--accent:#1a365d;--accent-strong:#122847;--accent-soft:#EFE8D8;--gold:#B08D3E}
