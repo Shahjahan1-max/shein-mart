@@ -650,7 +650,7 @@ function EmptyState({
 }) {
   return (
     <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-8 text-center">
-      <h2 className="font-display text-xl font-bold text-[var(--text)]">{title}</h2>
+      <h2 className="text-center font-display text-2xl font-extrabold text-[var(--text)]">{title}</h2>
       <p className="mx-auto mt-2 max-w-sm text-sm text-[var(--dim)]">{text}</p>
       {actionLabel && onAction && (
         <button type="button" onClick={onAction} className={primaryBtn + " mt-4"}>
@@ -4698,7 +4698,8 @@ function AccountView({
   }
 
   return (
-    <div className="mx-auto max-w-md">
+    <div className="mx-auto -mx-3 max-w-none bg-gradient-to-br from-[#EFE3D2] via-[#F6EEE1] to-[#E9DCC8] px-4 py-8 sm:-mx-4 sm:py-12">
+    <div className="mx-auto max-w-md rounded-2xl bg-[var(--surface)] p-6 shadow-[0_12px_40px_rgba(18,38,63,0.12)] sm:p-8">
       {/* Sign-in first: guests land on the sign-in form only. The
           register page opens from the link under the form, and a
           completed registration returns here with a notice. */}
@@ -4714,7 +4715,7 @@ function AccountView({
         <p className="mt-3 font-display text-xl font-extrabold tracking-tight text-[var(--text)]">
           {storeName}<span className="text-[var(--gold)]">.</span>
         </p>
-        <p className="text-sm text-[var(--dim)]">{t("header.tagline")}</p>
+        <p className="text-sm text-[var(--dim)]">{mode === "register" ? "Join sheinmart to shop or sell" : "Welcome back to sheinmart"}</p>
       </div>
       {externalError && (
         <p role="alert" className="mt-4 rounded-xl bg-[var(--danger-bg)] px-4 py-3 text-sm font-semibold text-[var(--danger-text-700)]">
@@ -4734,7 +4735,7 @@ function AccountView({
             aria-label="Continue with Gmail"
             aria-pressed={method === "gmail"}
             onClick={() => { setMethod("gmail"); setAuthTouched(false); setError(null); }}
-            className={`flex items-center justify-center gap-2 rounded-full border px-3 py-3 text-sm font-bold ${method === "gmail" ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]" : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"}`}
+            className={`flex items-center justify-center gap-2 border-b-2 px-3 py-3 text-sm font-bold ${method === "gmail" ? "border-[var(--gold)] text-[var(--text)]" : "border-[var(--border)] text-[var(--dim)]"}`}
           >
             {aMail} {t("auth.withGmail")}
           </button>
@@ -4743,7 +4744,7 @@ function AccountView({
             aria-label="Continue with Mobile Number"
             aria-pressed={method === "mobile"}
             onClick={() => { setMethod("mobile"); setAuthTouched(false); setError(null); }}
-            className={`flex items-center justify-center gap-2 rounded-full border px-3 py-3 text-sm font-bold ${method === "mobile" ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]" : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"}`}
+            className={`flex items-center justify-center gap-2 border-b-2 px-3 py-3 text-sm font-bold ${method === "mobile" ? "border-[var(--gold)] text-[var(--text)]" : "border-[var(--border)] text-[var(--dim)]"}`}
           >
             {aPhone} {t("auth.withMobile")}
           </button>
@@ -4755,7 +4756,7 @@ function AccountView({
           <button
             type="button"
             onClick={() => { window.location.href = `${API_URL}/auth/google/start`; }}
-            className="mt-4 flex w-full items-center justify-center gap-3 rounded-full border border-[var(--border)] bg-white px-4 py-3 text-sm font-bold text-[#1f1f1f] shadow-sm transition-colors hover:bg-gray-50"
+            className="mt-4 flex w-full items-center justify-center gap-3 rounded-lg border border-[var(--border)] bg-white px-4 py-3 text-sm font-bold text-[#1f1f1f] transition-colors hover:bg-gray-50"
           >
             {GoogleGIcon} Continue with Google
           </button>
@@ -4788,7 +4789,7 @@ function AccountView({
         </div>
       ) : (
         <form
-          className="mt-4 flex flex-col gap-3 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_8px_30px_rgba(15,23,42,0.08)]"
+          className="mt-4 flex flex-col gap-3"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -4800,7 +4801,6 @@ function AccountView({
             else createAdmin.mutate();
           }}
         >
-          <div aria-hidden className="-mx-5 -mt-5 mb-1 h-1.5 bg-gradient-to-r from-[var(--accent)] via-[var(--gold)] to-[var(--accent)]" />
           <h2 className="font-display text-xl font-bold text-[var(--text)]">
             {mode === "login"
               ? t("acc.welcome")
@@ -5020,6 +5020,7 @@ function AccountView({
           </button>
         </p>
       )}
+    </div>
     </div>
   );
 }
