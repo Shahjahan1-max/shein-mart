@@ -134,7 +134,7 @@ function clientPhoneSpec(country: string | null | undefined): ClientPhoneSpec | 
 }
 function phonePlaceholder(country: string | null | undefined): string {
   const spec = clientPhoneSpec(country);
-  return spec ? spec.example : "03XX XXXXXXX";
+  return spec ? spec.example : "98XXX XXXXX";
 }
 // True when `raw` is a plausible number for `country` (accepts the
 // local form with trunk 0, the bare national form, or the full
@@ -4893,7 +4893,7 @@ function AccountView({
               </Field>
             ) : (
               <Field label={t("auth.identifierMobile")}>
-                <input inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="03XX XXXXXXX" className={errInputCls(!!authErrFor("phone"))} aria-label="Mobile number" />
+                <input inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="98XXX XXXXX / 03XX XXXXXXX" className={errInputCls(!!authErrFor("phone"))} aria-label="Mobile number" />
                 <FieldError msg={authErrFor("phone")} />
               </Field>
             )
