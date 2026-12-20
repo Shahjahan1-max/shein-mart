@@ -1584,7 +1584,7 @@ function ShopView({
             aria-label={heroProduct.name}
             className="order-1 w-full md:order-2"
           >
-            <span className="relative block overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+            <span className="relative block overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_92%,transparent),linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)] [mask-composite:intersect]">
               {heroPrev && heroPrev.id !== heroProduct.id && (
                 <span key={`hero-out-${heroPrev.id}`} aria-hidden="true" className="hero-spot-out absolute inset-0 z-0 block">
                   <span className="block aspect-[4/3] md:aspect-[4/5]">
@@ -1600,6 +1600,7 @@ function ShopView({
                   <ProductImage
                     product={heroProduct}
                     fallbackSrc={categoryPhoto[heroProduct.category]}
+                    className="h-full w-full object-cover mix-blend-multiply"
                   />
                 </span>
               </span>
