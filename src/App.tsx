@@ -702,6 +702,8 @@ function ProductCard({
   fallbackImage?: string;
 }) {
   const { t, fmt, lang } = useUi();
+  const [wish, setWish] = useState(() => { try { return (JSON.parse(localStorage.getItem("sheinmart-wishlist") ?? "[]") as number[]).includes(product.id); } catch { return false; } });
+  function toggleWish(e: React.MouseEvent) { e.stopPropagation(); const next = !wish; setWish(next); try { const list = JSON.parse(localStorage.getItem("sheinmart-wishlist") ?? "[]") as number[]; localStorage.setItem("sheinmart-wishlist", JSON.stringify(next ? [...new Set([...list, product.id])] : list.filter((id) => id !== product.id))); } catch { /* ignore */ } }
   const discount = product.oldPrice
     ? Math.round((1 - product.buyerPrice / product.oldPrice) * 100)
     : 0;
@@ -729,8 +731,11 @@ function ProductCard({
             -{discount}%
           </span>
         )}
+        <button type="button" onClick={toggleWish} aria-label={wish ? "Remove from wishlist" : "Add to wishlist"} aria-pressed={wish} className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 shadow-sm">
+          <svg aria-hidden viewBox="0 0 24 24" fill={wish ? "#dc2626" : "none"} stroke={wish ? "#dc2626" : "currentColor"} strokeWidth="1.8" className="h-4 w-4 text-[var(--text)]"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 7 5.5 5 8 5c1.6 0 3.1.8 4 2.1C12.9 5.8 14.4 5 16 5c2.5 0 4.5 2 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9Z" /></svg>
+        </button>
         {product.stock <= 0 && (
-          <span className="absolute right-2 top-2 rounded-md bg-rose-600 px-1.5 py-0.5 text-xs font-bold text-white">
+          <span className="absolute right-2 top-11 rounded-md bg-rose-600 px-1.5 py-0.5 text-xs font-bold text-white">
             {t("shop.outOfStock")}
           </span>
         )}
@@ -951,7 +956,7 @@ function ProductDetail({
                       type="button"
                       disabled={product.stock <= 0}
                       onClick={() => onAddToCartQty(product, safeQty, true)}
-                      className={primaryBtn + " flex-1 py-2.5"}
+                      className={ghostBtn + " flex-1 py-2.5"}
                     >
                       {t("shop.buyNow")}
                     </button>
@@ -1656,7 +1661,7 @@ function ShopView({
           <h2 className="font-display text-3xl font-extrabold tracking-tight text-[var(--text)]">
             {t("feat.title")}
           </h2>
-          <p className="mt-1 text-sm text-[var(--dim)]">{t("feat.sub")}</p>
+          <div className="flex items-center justify-between gap-3"><p className="mt-1 text-sm text-[var(--dim)]">{t("feat.sub")}</p><button type="button" onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })} className="shrink-0 text-sm font-bold text-[var(--gold)]">View all &gt;</button></div>
           {/* Featured marquee: continuous right-to-left scroll, looping
               seamlessly. Only this row animates; the second copy is
               aria-hidden + inert so each product is met once. */}
@@ -4779,13 +4784,13 @@ function AccountView({
         </>
       )}
       {mode === "register" && (
-        <div className="mt-4 flex gap-2" role="group" aria-label="Choose account type">
-          <Chip active={role === "buyer"} onClick={() => setRole("buyer")} label="Register as buyer">
-            {t("acc.buyer")}
-          </Chip>
-          <Chip active={role === "seller"} onClick={() => setRole("seller")} label="Apply as seller">
-            {t("acc.seller")}
-          </Chip>
+        <div className="mt-4 grid grid-cols-2 gap-2" role="group" aria-label="Choose account type">
+          {([["buyer", t("acc.buyer"), "Shop products"], ["seller", t("acc.seller"), "List and sell products"]] as const).map(([r, label, sub]) => (
+            <button key={r} type="button" onClick={() => setRole(r)} aria-pressed={role === r} aria-label={r === "buyer" ? "Register as buyer" : "Apply as seller"} className={`flex items-center gap-2 rounded-xl border p-3 text-left ${role === r ? "border-[var(--gold)] bg-[#FBF3E2]" : "border-[var(--border)] bg-[var(--surface)]"}`}>
+              <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-[var(--text)]">{label}</span><span className="block truncate text-xs text-[var(--dim)]">{sub}</span></span>
+              <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${role === r ? "border-[var(--gold)]" : "border-[var(--border)]"}`}>{role === r && <span className="h-2.5 w-2.5 rounded-full bg-[var(--gold)]" />}</span>
+            </button>
+          ))}
         </div>
       )}
 
@@ -4904,7 +4909,10 @@ function AccountView({
           </Field>
           {mode === "login" && (
             <div className="-mt-1">
-              <button type="button" onClick={() => { setShowForgot(!showForgot); setForgotSent(false); setForgotErr(null); }} aria-expanded={showForgot} className="text-sm font-bold text-[var(--accent)] underline underline-offset-2">{showForgot ? t("fp.backToLogin") : t("fp.link")}</button>
+              <div className="flex items-center justify-between gap-3">
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text)]"><input type="checkbox" checked={showAuthPw} onChange={(e) => setShowAuthPw(e.target.checked)} className="h-4 w-4 accent-[var(--gold)]" /> Show password</label>
+                <button type="button" onClick={() => { setShowForgot(!showForgot); setForgotSent(false); setForgotErr(null); }} aria-expanded={showForgot} className="text-sm font-bold text-[var(--gold)] underline underline-offset-2">{showForgot ? t("fp.backToLogin") : t("fp.link")}</button>
+              </div>
               {showForgot && (
                 <div className="mt-2 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-3">
                   <p className="font-display text-sm font-bold text-[var(--text)]">{t("fp.title")}</p>
