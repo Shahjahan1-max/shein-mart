@@ -12,6 +12,7 @@ import { api, API_URL, getSessionToken, setSessionToken, clearSessionToken, type
 import { PdfViewer, fileToBase64 } from "./compat";
 import { QRCodeSVG } from "qrcode.react";
 import {
+import { HERO_BG, AUTH_BG } from "./premiumBg";
 formatMoney,
 toInr,
 USD_RATE,
@@ -1552,7 +1553,7 @@ function ShopView({
     <div>
       {/* Premium editorial hero: large real product photo on one side,
           serif headline + Explore button on the other; stacks on mobile. */}
-      <section aria-label={t("hero.title")} className="hero-panel -mx-3 grid items-center gap-4 overflow-hidden bg-gradient-to-r from-[#EFE3D2] via-[#F6EEE1] to-[#E9DCC8] px-5 py-8 sm:-mx-4 sm:px-10 sm:py-12 md:grid-cols-2 md:gap-10">
+      <section aria-label={t("hero.title")} className="hero-panel -mx-3 grid items-center gap-4 overflow-hidden bg-[#EFE3D2] bg-cover bg-center px-5 py-10 sm:-mx-4 sm:px-10 sm:py-16 md:grid-cols-2 md:gap-10" style={{ backgroundImage: `url(${HERO_BG})` }}>
         <div className="order-2 md:order-1">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--gold)]">
             {t("daily.badge")}
@@ -1587,7 +1588,7 @@ function ShopView({
             type="button"
             onClick={() => openDetail(heroProduct)}
             aria-label={heroProduct.name}
-            className="order-1 w-full md:order-2"
+            className="order-1 hidden w-full md:order-2 md:block md:opacity-0"
           >
             <span className="relative block overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_92%,transparent),linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)] [mask-composite:intersect]">
               {heroPrev && heroPrev.id !== heroProduct.id && (
@@ -4714,7 +4715,7 @@ function AccountView({
   }
 
   return (
-    <div className="relative mx-auto -mx-3 max-w-none overflow-hidden bg-[#EFE3D2] bg-cover bg-center px-4 py-8 sm:-mx-4 sm:py-12" style={authBg ? { backgroundImage: `linear-gradient(rgba(246,238,225,0.55),rgba(239,227,210,0.75)), url(${authBg})` } : undefined}>
+    <div className="relative mx-auto -mx-3 max-w-none overflow-hidden bg-[#EFE3D2] bg-cover bg-center px-4 py-8 sm:-mx-4 sm:py-12" style={{ backgroundImage: `url(${AUTH_BG})` }}>
     <div className="relative mx-auto max-w-md rounded-2xl bg-[var(--surface)]/95 p-6 shadow-[0_12px_40px_rgba(18,38,63,0.18)] backdrop-blur sm:p-8 lg:mr-[8%]">
       {/* Sign-in first: guests land on the sign-in form only. The
           register page opens from the link under the form, and a
