@@ -12402,7 +12402,7 @@ const NAV: NavItem[] =
             <p className="text-sm text-[var(--dim)]">{ui.t("auth.googleSigningInSub")}</p>
           </div>
         )}
-        <header ref={headerRef} className="site-header sticky top-0 z-40 border-b-2 border-[var(--gold)] bg-[var(--bg)] shadow-[0_1px_16px_rgba(15,23,42,0.10)] pt-safe">
+        <header ref={headerRef} className="site-header sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/95 shadow-[0_1px_12px_rgba(18,38,63,0.06)] backdrop-blur pt-safe">
           <div className={`hdr-row mx-auto flex ${containerW} flex-nowrap items-center gap-x-1 sm:gap-x-1.5 px-2 sm:px-4 py-2.5`}>
             <button
               type="button"
@@ -12430,9 +12430,16 @@ const NAV: NavItem[] =
                 {ui.t("acc.sellerDash")}
               </span>
             )}
-            <span className="hdr-tagline ml-2 hidden shrink-0 text-xs font-medium text-[var(--dim)] lg:block">
+            <span className="hdr-tagline ml-2 hidden shrink-0 text-xs font-medium text-[var(--dim)]">
               {ui.t("header.tagline")}
             </span>
+            {view === "shop" && (
+              <label className="mx-6 hidden min-w-0 max-w-xl flex-1 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 focus-within:border-[var(--gold)] focus-within:ring-2 focus-within:ring-[var(--gold)]/20 lg:flex">
+                <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-4 w-4 shrink-0 text-[var(--dim)]"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                <input value={shopSearch} onChange={(e) => setShopSearch(e.target.value)} placeholder={ui.t("shop.searchPlaceholder")} aria-label={ui.t("shop.searchPlaceholder")} className="min-w-0 flex-1 bg-transparent text-sm text-[var(--text)] outline-none placeholder:text-[var(--dim)]" />
+                <span className="shrink-0 rounded-md bg-[var(--gold)] px-3 py-1 text-xs font-bold text-white">Search</span>
+              </label>
+            )}
             <div className="hdr-actions ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
               
               {user?.role === "seller" && (
@@ -12564,7 +12571,7 @@ const NAV: NavItem[] =
                 type="button"
                 onClick={() => setView("shop")}
                 aria-current={view === "shop" && !collectionsInView ? "page" : undefined}
-                className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-bold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${view === "shop" && !collectionsInView ? "bg-[var(--accent)] text-[var(--accent-ink)] ring-2 ring-[var(--gold)]" : "bg-[var(--surface)] text-[var(--accent)] hover:shadow-md"}`}
+                className={`flex items-center gap-1.5 px-3 py-2 text-[15px] font-semibold focus-visible:outline-none ${view === "shop" && !collectionsInView ? "text-[var(--gold)]" : "text-[var(--text)] hover:text-[var(--gold)]"}`}
               >
                 {dBag} {ui.t("nav.shop")}
               </button>
@@ -12572,7 +12579,7 @@ const NAV: NavItem[] =
                 type="button"
                 onClick={goCollectionsTop}
                 aria-current={view === "shop" && collectionsInView ? "true" : undefined}
-                className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-bold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${view === "shop" && collectionsInView ? "bg-[var(--accent)] text-[var(--accent-ink)] ring-2 ring-[var(--gold)]" : "bg-[var(--surface)] text-[var(--accent)] hover:shadow-md"}`}
+                className={`flex items-center gap-1.5 px-3 py-2 text-[15px] font-semibold focus-visible:outline-none ${view === "shop" && collectionsInView ? "text-[var(--gold)]" : "text-[var(--text)] hover:text-[var(--gold)]"}`}
               >
                 {aGrid} {ui.t("menu.categories")}
               </button>
@@ -12581,14 +12588,14 @@ const NAV: NavItem[] =
                 type="button"
                 onClick={() => (user?.role === "seller" ? goSellerTab("home") : goBecomeSeller())}
                 aria-current={user?.role === "seller" && view === "seller" ? "page" : undefined}
-                className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-bold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${user?.role === "seller" && view === "seller" ? "bg-[var(--accent)] text-[var(--accent-ink)] ring-2 ring-[var(--gold)]" : "bg-[var(--surface)] text-[var(--accent)] hover:shadow-md"}`}
+                className={`flex items-center gap-1.5 px-3 py-2 text-[15px] font-semibold focus-visible:outline-none ${user?.role === "seller" && view === "seller" ? "text-[var(--gold)]" : "text-[var(--text)] hover:text-[var(--gold)]"}`}
               >
                 {aStore} {user?.role === "seller" ? ui.t("acc.sellerDash") : ui.t("menu.becomeSeller")}
               </button>
               )}
               <span className="flex-1" />
               {view === "shop" && (
-              <label className="flex min-w-0 max-w-xs flex-1 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-[var(--gold)]">
+              <label className="flex min-w-0 max-w-xs flex-1 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 focus-within:ring-2 focus-within:ring-[var(--gold)] lg:hidden">
                 <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-4 w-4 shrink-0 text-[var(--dim)]">
                   <circle cx="11" cy="11" r="7" />
                   <path d="m20 20-3.5-3.5" />
@@ -13080,7 +13087,7 @@ const NAV: NavItem[] =
         {view !== "seller" && view !== "admin" && user?.role !== "seller" && layoutDesign !== "menu" && layoutDesign !== "minimal" && (
         <nav
           aria-label="Desktop navigation"
-          className={`scrollbar-none fixed bottom-5 left-1/2 z-40 hidden max-w-[calc(100vw-1.5rem)] -translate-x-1/2 gap-1 overflow-x-auto rounded-full border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.12)] transition-all duration-300 sm:flex ${navHidden ? "translate-y-[160%] opacity-0 pointer-events-none" : ""}`}
+          className={`scrollbar-none fixed bottom-5 left-1/2 z-40 hidden max-w-[calc(100vw-1.5rem)] -translate-x-1/2 gap-1 overflow-x-auto rounded-full border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.12)] transition-all duration-300 ${navHidden ? "translate-y-[160%] opacity-0 pointer-events-none" : ""}`}
         >
           {NAV.map((n) => (
             <button
