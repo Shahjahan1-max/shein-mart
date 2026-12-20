@@ -650,7 +650,7 @@ function EmptyState({
 }) {
   return (
     <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-8 text-center">
-      <h2 className="text-center font-display text-2xl font-extrabold text-[var(--text)]">{title}</h2>
+      <h2 className="font-display text-xl font-bold text-[var(--text)]">{title}</h2>
       <p className="mx-auto mt-2 max-w-sm text-sm text-[var(--dim)]">{text}</p>
       {actionLabel && onAction && (
         <button type="button" onClick={onAction} className={primaryBtn + " mt-4"}>
@@ -662,10 +662,10 @@ function EmptyState({
 }
 
 const inputCls =
-  "w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-base text-[var(--text)] outline-none focus:border-[var(--gold)] focus:ring-2 focus:ring-[var(--gold)]/20";
+  "w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]";
 
 const primaryBtn =
-  "rounded-lg bg-[var(--gold)] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:brightness-110 disabled:opacity-50";
+  "rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-[var(--accent-ink)] shadow-sm disabled:opacity-50";
 const goldBtn =
   "rounded-xl bg-[var(--gold)] px-4 py-2.5 text-sm font-bold text-[var(--gold-ink)] shadow-sm disabled:opacity-50";
 const ghostBtn =
@@ -702,8 +702,6 @@ function ProductCard({
   fallbackImage?: string;
 }) {
   const { t, fmt, lang } = useUi();
-  const [wish, setWish] = useState(() => { try { return (JSON.parse(localStorage.getItem("sheinmart-wishlist") ?? "[]") as number[]).includes(product.id); } catch { return false; } });
-  function toggleWish(e: React.MouseEvent) { e.stopPropagation(); const next = !wish; setWish(next); try { const list = JSON.parse(localStorage.getItem("sheinmart-wishlist") ?? "[]") as number[]; localStorage.setItem("sheinmart-wishlist", JSON.stringify(next ? [...new Set([...list, product.id])] : list.filter((id) => id !== product.id))); } catch { /* ignore */ } }
   const discount = product.oldPrice
     ? Math.round((1 - product.buyerPrice / product.oldPrice) * 100)
     : 0;
@@ -731,11 +729,8 @@ function ProductCard({
             -{discount}%
           </span>
         )}
-        <button type="button" onClick={toggleWish} aria-label={wish ? "Remove from wishlist" : "Add to wishlist"} aria-pressed={wish} className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 shadow-sm">
-          <svg aria-hidden viewBox="0 0 24 24" fill={wish ? "#dc2626" : "none"} stroke={wish ? "#dc2626" : "currentColor"} strokeWidth="1.8" className="h-4 w-4 text-[var(--text)]"><path d="M12 20.5C7 16.5 3.5 13.3 3.5 9.6 3.5 7 5.5 5 8 5c1.6 0 3.1.8 4 2.1C12.9 5.8 14.4 5 16 5c2.5 0 4.5 2 4.5 4.6 0 3.7-3.5 6.9-8.5 10.9Z" /></svg>
-        </button>
         {product.stock <= 0 && (
-          <span className="absolute right-2 top-11 rounded-md bg-rose-600 px-1.5 py-0.5 text-xs font-bold text-white">
+          <span className="absolute right-2 top-2 rounded-md bg-rose-600 px-1.5 py-0.5 text-xs font-bold text-white">
             {t("shop.outOfStock")}
           </span>
         )}
@@ -748,7 +743,7 @@ function ProductCard({
           {product.name}
         </h3>
         <div className="mt-auto pt-1">
-          <p className={`product-price font-extrabold leading-tight tracking-tight ${dense ? "text-[15px]" : "text-lg"}`}>
+          <p className={`font-extrabold leading-tight tracking-tight text-[var(--text)] ${dense ? "text-[15px]" : "text-lg"}`}>
             {fmt(product.buyerPrice)}
           </p>
           {product.oldPrice && product.oldPrice > product.buyerPrice && (
@@ -956,7 +951,7 @@ function ProductDetail({
                       type="button"
                       disabled={product.stock <= 0}
                       onClick={() => onAddToCartQty(product, safeQty, true)}
-                      className={ghostBtn + " flex-1 py-2.5"}
+                      className={primaryBtn + " flex-1 py-2.5"}
                     >
                       {t("shop.buyNow")}
                     </button>
@@ -1305,7 +1300,7 @@ function ShopView({
       if (pa !== -1 || pb !== -1) return (pa === -1 ? 99 : pa) - (pb === -1 ? 99 : pb);
       return counts[b]! - counts[a]!;
     });
-    return cats.slice(0, 10).map((c) => ({ category: c, photo: categoryPhoto[c]! }));
+    return cats.slice(0, 6).map((c) => ({ category: c, photo: categoryPhoto[c]! }));
   }, [allProducts.data, categoryPhoto]);
   // Featured: biggest real discounts first, topped up with the rest, plus
   // the day's Fresh Arrivals (the "New Today" section was removed
@@ -1552,12 +1547,8 @@ function ShopView({
     <div>
       {/* Premium editorial hero: large real product photo on one side,
           serif headline + Explore button on the other; stacks on mobile. */}
-      <section aria-label={t("hero.title")} className="hero-panel relative -mx-3 grid min-h-[300px] items-center gap-4 overflow-hidden bg-[#EFE3D2] px-5 py-8 sm:-mx-4 sm:min-h-[340px] sm:px-10 sm:py-10 md:grid-cols-2 md:gap-10">
-        {heroProducts.map((p, i) => { const src = resolveProductImage(p.imageAsset) ?? categoryPhoto[p.category]; return src ? (
-          <span key={p.id} aria-hidden className="absolute inset-y-0 right-0 w-[62%] bg-cover bg-center transition-opacity duration-1000 sm:w-[55%]" style={{ backgroundImage: `url(${src})`, opacity: i === heroSlot % heroProducts.length ? 1 : 0, maskImage: "linear-gradient(to right, transparent, black 28%)", WebkitMaskImage: "linear-gradient(to right, transparent, black 28%)" }} />
-        ) : null; })}
-        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#F6EEE1] via-[#F6EEE1]/55 to-transparent" />
-        <div className="relative z-10 order-2 max-w-[78%] sm:max-w-none md:order-1">
+      <section aria-label={t("hero.title")} className="hero-panel grid items-center gap-4 py-4 sm:py-10 md:grid-cols-2 md:gap-10">
+        <div className="order-2 md:order-1">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--gold)]">
             {t("daily.badge")}
           </p>
@@ -1591,9 +1582,9 @@ function ShopView({
             type="button"
             onClick={() => openDetail(heroProduct)}
             aria-label={heroProduct.name}
-            className="order-1 hidden w-full md:order-2 md:block md:opacity-0"
+            className="order-1 w-full md:order-2"
           >
-            <span className="relative block overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_92%,transparent),linear-gradient(to_bottom,transparent,black_10%,black_90%,transparent)] [mask-composite:intersect]">
+            <span className="relative block overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
               {heroPrev && heroPrev.id !== heroProduct.id && (
                 <span key={`hero-out-${heroPrev.id}`} aria-hidden="true" className="hero-spot-out absolute inset-0 z-0 block">
                   <span className="block aspect-[4/3] md:aspect-[4/5]">
@@ -1609,7 +1600,6 @@ function ShopView({
                   <ProductImage
                     product={heroProduct}
                     fallbackSrc={categoryPhoto[heroProduct.category]}
-                    className="h-full w-full object-cover mix-blend-multiply"
                   />
                 </span>
               </span>
@@ -1619,7 +1609,42 @@ function ShopView({
         )}
       </section>
 
+      {category === "All" && !search.trim() && (
+        <section aria-label={t("part.title")} className="mt-6">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-[var(--text)]">
+            {t("part.title")}
+          </h2>
+          {/* Auto-scrolling platform tiles: same seamless-loop pattern as
+              the Featured marquee (two identical halves, -50% shift,
+              pauses on hover/focus, static under reduced motion). */}
+          <div className="feat-marquee mt-4 overflow-hidden">
+            <div className="feat-marquee-track flex w-max">
+              {[0, 1].map((half) => (
+                <div key={half} className="flex gap-3 pr-3" aria-hidden={half === 1}>
+                  {partnerTiles.map((p, i) => (
+                    <a
+                      key={`${half}-${i}`}
+                      href={p.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      tabIndex={half === 1 ? -1 : undefined}
+                      aria-label={p.name}
+                      className={`flex w-[120px] shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border border-[var(--border)] px-3 py-4 text-center shadow-sm transition-shadow hover:shadow-md ${p.tileCls}`}
+                    >
+                      <span aria-hidden className="flex h-9 items-center justify-center">{p.icon}</span>
+                      <span className="font-display text-sm font-bold text-[var(--text)]">{p.name}</span>
+                    </a>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
+      <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 shadow-sm">
+        <p className="text-[13px] font-semibold text-[var(--text)]">{t("daily.explore")}</p>
+      </div>
 
       {category === "All" && !search.trim() && collectionCards.length > 0 && (
         <section
@@ -1631,14 +1656,14 @@ function ShopView({
             {t("coll.title")}
           </h2>
           <p className="mt-1 text-sm text-[var(--dim)]">{t("coll.sub")}</p>
-          <div className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3 lg:grid-cols-10">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
             {collectionCards.map((c) => (
               <button
                 key={c.category}
                 type="button"
                 onClick={() => goCategory(c.category)}
                 aria-label={`${trCategory(lang, c.category)}`}
-                className="coll-card group overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] text-center shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                className="coll-card group overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg"
               >
                 <span className="block aspect-[4/3] overflow-hidden">
                   <img
@@ -1648,7 +1673,7 @@ function ShopView({
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </span>
-                <span className="flex items-center justify-center gap-1 px-2 py-2">
+                <span className="flex items-baseline justify-between gap-2 px-4 py-2.5">
                   <span className="font-display text-base font-bold text-[var(--text)]">
                     {trCategory(lang, c.category)}
                   </span>
@@ -1665,7 +1690,7 @@ function ShopView({
           <h2 className="font-display text-3xl font-extrabold tracking-tight text-[var(--text)]">
             {t("feat.title")}
           </h2>
-          <div className="flex items-center justify-between gap-3"><p className="mt-1 text-sm text-[var(--dim)]">{t("feat.sub")}</p><button type="button" onClick={() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" })} className="shrink-0 text-sm font-bold text-[var(--gold)]">View all &gt;</button></div>
+          <p className="mt-1 text-sm text-[var(--dim)]">{t("feat.sub")}</p>
           {/* Featured marquee: continuous right-to-left scroll, looping
               seamlessly. Only this row animates; the second copy is
               aria-hidden + inert so each product is met once. */}
@@ -1963,7 +1988,7 @@ function ShopView({
           role="status"
           className="fixed inset-x-3 bottom-[4.75rem] z-50 mx-auto flex max-w-xl items-center gap-3 rounded-xl bg-[var(--accent)] px-4 py-3 text-[var(--accent-ink)] shadow-xl sm:bottom-6"
         >
-          <span aria-hidden className="text-lg leading-none"></span>
+          <span aria-hidden className="text-lg leading-none">🛒</span>
           <p className="min-w-0 flex-1 text-sm font-semibold leading-snug">
             <span className="line-clamp-1">{cartToast}</span>
             {t("shop.addedToCart")}
@@ -2043,7 +2068,7 @@ function ExternalProductsSection() {
   return (
     <section id="external-products" className="mt-8 rounded-2xl border-2 border-[var(--gold)]/50 bg-[var(--surface)] p-4 sm:p-5" aria-label={t("ext.title")}>
       <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">
-        {t("ext.title")}
+        🌐 {t("ext.title")}
       </h3>
       <p className="mt-1.5 max-w-2xl text-sm leading-snug text-[var(--dim)]">{t("ext.note")}</p>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filter external products by category">
@@ -2329,7 +2354,7 @@ function CheckoutView({
           {t("co.successD")} {placed.payment}.
         </p>
         {placed.payment.startsWith("Prepaid — ") && (
-          <p className="mx-auto mt-2 max-w-md rounded-lg bg-[var(--amber-bg)] px-3 py-2 text-sm font-semibold text-[var(--text)]">{t("co.successPrepaid")}</p>
+          <p className="mx-auto mt-2 max-w-md rounded-lg bg-[var(--amber-bg)] px-3 py-2 text-sm font-semibold text-[var(--text)]">⏳ {t("co.successPrepaid")}</p>
         )}
         <button type="button" onClick={onDone} className={primaryBtn + " mt-4"}>
           {t("co.viewOrders")}
@@ -2339,16 +2364,7 @@ function CheckoutView({
   }
   return (
     <div>
-      <div className="rounded-2xl bg-[var(--accent)] px-5 py-5">
-        <h2 className="font-display text-2xl font-bold text-white">{t("co.title")}</h2>
-        <ol className="mt-4 flex items-center gap-2 text-xs font-semibold text-white/85" aria-label="Checkout steps">
-          <li className="flex items-center gap-1.5"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--gold)] font-bold text-white">1</span>{t("co.address")}</li>
-          <li aria-hidden className="h-px flex-1 bg-white/30" />
-          <li className="flex items-center gap-1.5"><span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/50 font-bold">2</span>{t("co.payment")}</li>
-          <li aria-hidden className="h-px flex-1 bg-white/30" />
-          <li className="flex items-center gap-1.5"><span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/50 font-bold">3</span>{t("co.title")}</li>
-        </ol>
-      </div>
+      <h2 className="font-display text-2xl font-bold text-[var(--text)]">{t("co.title")}</h2>
       <form
         className="mt-4 flex flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4"
         noValidate
@@ -2452,7 +2468,7 @@ function CheckoutView({
               onClick={() => setPayWhen("delivery")}
               className={`rounded-xl border p-3 text-left ${payWhen === "delivery" ? "border-[var(--accent)] bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]" : "border-[var(--border)] bg-[var(--surface)]"}`}
             >
-              <span className="block font-display text-sm font-bold text-[var(--text)]">{t("co.cod")}</span>
+              <span className="block font-display text-sm font-bold text-[var(--text)]">💵 {t("co.cod")}</span>
               <span className="mt-0.5 block text-xs leading-snug text-[var(--dim)]">{t("co.payOnDeliveryD")}</span>
             </button>
             <button
@@ -2518,7 +2534,7 @@ function CheckoutView({
                     />
                     {payShot && (
                       <p className="mt-1 flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
-                        {payShot.fileName}
+                        📷 {payShot.fileName}
                         <button type="button" onClick={() => pickPayShot(null)} aria-label="Remove payment screenshot" className="text-rose-600">✕</button>
                       </p>
                     )}
@@ -2803,7 +2819,7 @@ function OrderCard({ order, hideItems, proofViewerId, reviewBuyerId, codActor, b
         <h3 className="font-display font-bold text-[var(--text)]">Order #{order.id}</h3>
         <StatusBadge status={order.status} />
         {byCustomer && (
-          <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent-strong)]">{buyerView ? null : ""}{t("order.byCustomer")}</span>
+          <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent-strong)]">{buyerView ? null : "🧾 "}{t("order.byCustomer")}</span>
         )}
         <span className="ml-auto text-xs text-[var(--dim)]">
           {new Date(order.createdAt).toLocaleString()}
@@ -2903,7 +2919,7 @@ function OrderCard({ order, hideItems, proofViewerId, reviewBuyerId, codActor, b
           behind this card never return another customer's order. */}
       {(order.address || order.phone) && (
         <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)]">
-          {buyerView ? null : ""}{t("order.deliverTo")}:{" "}
+          {buyerView ? null : "📍 "}{t("order.deliverTo")}:{" "}
           <span className="text-[var(--text)]">
             {buyerView && order.customerName ? `${order.customerName}, ` : ""}
             {order.address}
@@ -2913,7 +2929,7 @@ function OrderCard({ order, hideItems, proofViewerId, reviewBuyerId, codActor, b
           </span>
           {order.phone && (
             <>
-              {" "}· {buyerView ? null : ""}<span className="text-[var(--text)]">{order.phone}</span>
+              {" "}· {buyerView ? null : "📞 "}<span className="text-[var(--text)]">{order.phone}</span>
             </>
           )}
         </p>
@@ -2921,17 +2937,17 @@ function OrderCard({ order, hideItems, proofViewerId, reviewBuyerId, codActor, b
       {(order.paymentReference || order.hasPaymentProof) && (
         <p className="mt-1.5 text-xs text-[var(--dim)]">
           {order.paymentReference && (
-            <>{buyerView ? null : ""}{t("order.payRef")}: <strong className="break-all text-[var(--text)]">{order.paymentReference}</strong></>
+            <>{buyerView ? null : "🧾 "}{t("order.payRef")}: <strong className="break-all text-[var(--text)]">{order.paymentReference}</strong></>
           )}
           {order.paymentReference && order.hasPaymentProof ? " · " : ""}
-          {order.hasPaymentProof && <>{buyerView ? null : ""}{t("order.proofAttached")}</>}
+          {order.hasPaymentProof && <>{buyerView ? null : "📷 "}{t("order.proofAttached")}</>}
         </p>
       )}
       {/* Prepaid payment verification gate — clear stage text for the
           buyer (and the Admin). Sellers never receive these orders in
           their lists, so nothing here appears on the seller side. */}
       {order.paymentStatus === "pending" && (
-        <p className="mt-2 rounded-lg bg-[var(--amber-bg)] px-3 py-2 text-xs font-semibold text-[var(--text)]">{t("paygate.under")}</p>
+        <p className="mt-2 rounded-lg bg-[var(--amber-bg)] px-3 py-2 text-xs font-semibold text-[var(--text)]">⏳ {t("paygate.under")}</p>
       )}
       {order.paymentStatus === "verified" && order.status !== "Delivered" && (
         <p className="mt-2 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-xs font-semibold text-[var(--success-text)]">✓ {t("paygate.verified")}</p>
@@ -3079,7 +3095,7 @@ function FileNameField({ label, value, onChange, required, kind, onUpload }: {
         className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" />
       {busy && <span className="mt-1 block text-xs font-semibold text-[var(--dim)]">{t("sa.uploading")}</span>}
       {uerr && <span role="alert" className="mt-1 block text-xs font-semibold text-rose-600">⚠ {uerr}</span>}
-      {value && !uerr && <span className="mt-1 block text-xs text-[var(--dim)]">{value}{done ? ` — ${t("sa.uploaded")}` : ""}</span>}
+      {value && !uerr && <span className="mt-1 block text-xs text-[var(--dim)]">📎 {value}{done ? ` — ${t("sa.uploaded")}` : ""}</span>}
       {preview && <img src={preview} alt={label} className="mt-2 h-20 w-20 rounded-lg object-cover border border-[var(--border)]" />}
     </Field>
   );
@@ -3108,13 +3124,16 @@ function FinanceSummary({ finance, compact, hideBalance }: { finance: { availabl
     <div className="grid grid-cols-3 gap-2">
       <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5">
         <p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("w.balance")}</p>
-        <p className="font-display text-base font-extrabold text-emerald-600">{fmt(finance.availableBalance)}</p>      </div>
+        <p className="font-display text-base font-extrabold text-emerald-600">{fmt(finance.availableBalance)}</p>
+      </div>
       <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5">
         <p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("fin.pendingCard")}</p>
-        <p className="font-display text-base font-extrabold text-amber-600">{fmt(pendingHeld)}</p>      </div>
+        <p className="font-display text-base font-extrabold text-amber-600">{fmt(pendingHeld)}</p>
+      </div>
       <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5">
         <p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("fin.total")}</p>
-        <p className="font-display text-base font-extrabold text-[var(--text)]">{fmt(totalBalance)}</p>      </div>
+        <p className="font-display text-base font-extrabold text-[var(--text)]">{fmt(totalBalance)}</p>
+      </div>
     </div>
     )}
     {/* Per-order held list — exactly what makes up Pending */}
@@ -3163,7 +3182,7 @@ function FinanceSummary({ finance, compact, hideBalance }: { finance: { availabl
 
         {finance.withdrawals !== undefined && (
           <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
-            <p className="text-sm font-bold text-[var(--text)]">{t("fin.withdrawalsList")} ({finance.withdrawals.length})</p>
+            <p className="text-sm font-bold text-[var(--text)]">⬆️ {t("fin.withdrawalsList")} ({finance.withdrawals.length})</p>
             {finance.withdrawals.length === 0 ? (
               <p className="mt-1 text-sm text-[var(--dim)]">{t("fin.noWithdrawals")}</p>
             ) : (
@@ -3182,7 +3201,7 @@ function FinanceSummary({ finance, compact, hideBalance }: { finance: { availabl
         )}
         {finance.deposits !== undefined && (
           <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
-            <p className="text-sm font-bold text-[var(--text)]">{t("fin.depositsList")} ({finance.deposits.length})</p>
+            <p className="text-sm font-bold text-[var(--text)]">⬇️ {t("fin.depositsList")} ({finance.deposits.length})</p>
             {finance.deposits.length === 0 ? (
               <p className="mt-1 text-sm text-[var(--dim)]">{t("fin.noDeposits")}</p>
             ) : (
@@ -3394,7 +3413,7 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
   if (submitted) {
     return (
       <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
-        <p className="font-display text-4xl"></p>
+        <p className="font-display text-4xl">🕒</p>
         <h3 className="mt-2 font-display text-xl font-bold text-[var(--text)]">
           {t("sa.doneT")}
         </h3>
@@ -3410,10 +3429,9 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
 
   return (
     <div ref={topRef} className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-md">
-      <div className="-mx-5 -mt-5 mb-5 bg-[var(--accent)] px-5 py-6 sm:px-7">
-        <h3 className="font-display text-2xl font-bold text-white sm:text-3xl">{t("sa.title")}</h3>
-        <p className="mt-1 text-sm italic text-white/80">{t(isConvert ? "sa.convertSub" : "sa.sub")}</p>
-      </div>
+      <div aria-hidden className="-mx-5 -mt-5 mb-4 h-1.5 bg-gradient-to-r from-[var(--accent)] via-[var(--gold)] to-[var(--accent)]" />
+      <h3 className="font-display text-xl font-bold text-[var(--text)]">{t("sa.title")}</h3>
+      <p className="mt-1 text-sm text-[var(--dim)]">{t(isConvert ? "sa.convertSub" : "sa.sub")}</p>
       <ol className="mt-4 flex gap-2" aria-label="Application steps">
         {steps.map((label, i) => (
           <li key={label} className="flex-1">
@@ -3422,10 +3440,15 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
               aria-label={`Go to step ${i + 1}: ${label}`}
               aria-current={step === i + 1 ? "step" : undefined}
               onClick={() => { setStep(i + 1); setTouched(false); setError(null); window.scrollTo(0, 0); }}
-              className="flex w-full flex-col items-center gap-1 px-1 py-1 text-center"
+              className={`w-full rounded-lg px-2 py-1.5 text-center text-xs font-bold ${
+                step === i + 1
+                  ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow"
+                  : step > i + 1
+                    ? "bg-[var(--surface-alt)] text-[var(--accent)]"
+                    : "bg-[var(--surface-alt)] text-[var(--dim)]"
+              }`}
             >
-              <span className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-bold ${step === i + 1 ? "border-[var(--gold)] bg-[var(--gold)] text-white" : step > i + 1 ? "border-[var(--gold)] text-[var(--gold)]" : "border-[var(--border)] text-[var(--dim)]"}`}>{step > i + 1 && stepErrors(i + 1).length === 0 ? "✓" : i + 1}</span>
-              <span className={`text-xs ${step === i + 1 ? "font-bold text-[var(--gold)]" : "font-semibold text-[var(--dim)]"}`}>{label}</span>
+              {step > i + 1 && stepErrors(i + 1).length === 0 ? "✓ " : `${i + 1}. `}{label}
             </button>
           </li>
         ))}
@@ -3698,7 +3721,7 @@ function VerificationBanner({ user }: { user: NonNullable<User> }) {
   if (user.verificationStatus === "pending") {
     return (
       <div className="mt-4 rounded-xl bg-[var(--amber-bg)] px-4 py-3 text-sm text-[var(--text)]">
-        <strong>{t("acc.pendingT")}</strong>
+        <strong>⏳ {t("acc.pendingT")}</strong>
         <p className="mt-0.5">{t("acc.pendingD")}</p>
       </div>
     );
@@ -4257,11 +4280,6 @@ function AccountView({
   // the button stays hidden until the owner sets it up.
   const googleSettingsQ = useQuery({ queryKey: ["settings"], queryFn: () => api.getSettings({}) });
   const googleEnabled = googleSettingsQ.data?.googleSignInEnabled ?? false;
-  // Auth background photo: a real product photo from our own catalog
-  // (Bags/Fashion first), shown full-bleed behind the sign-in card
-  // like the reference design.
-  const authBgQ = useQuery({ queryKey: ["allProducts"], queryFn: () => api.listProducts({ category: "All", search: "" }), enabled: !user });
-  const authBg = (() => { const list = authBgQ.data?.products ?? []; const pick = list.find((p) => (p.category === "Bags" || p.category === "Fashion") && resolveProductImage(p.imageAsset)) ?? list.find((p) => resolveProductImage(p.imageAsset)); return pick ? resolveProductImage(pick.imageAsset) : undefined; })();
   const [mode, setMode] = useState<"login" | "register" | "admin">("login");
   const [role, setRole] = useState<"buyer" | "seller">("buyer");
   const [method, setMethod] = useState<"gmail" | "mobile">("gmail");
@@ -4718,8 +4736,7 @@ function AccountView({
   }
 
   return (
-    <div className="relative mx-auto -mx-3 max-w-none overflow-hidden bg-[#EFE3D2] bg-cover bg-center px-4 py-8 sm:-mx-4 sm:py-12" style={authBg ? { backgroundImage: `linear-gradient(to right, rgba(246,238,225,0.25), rgba(246,238,225,0.65)), url(${authBg})` } : undefined}>
-    <div className="relative mx-auto max-w-md rounded-2xl bg-[var(--surface)]/95 p-6 shadow-[0_12px_40px_rgba(18,38,63,0.18)] backdrop-blur sm:p-8 lg:mr-[8%]">
+    <div className="mx-auto max-w-md">
       {/* Sign-in first: guests land on the sign-in form only. The
           register page opens from the link under the form, and a
           completed registration returns here with a notice. */}
@@ -4735,7 +4752,7 @@ function AccountView({
         <p className="mt-3 font-display text-xl font-extrabold tracking-tight text-[var(--text)]">
           {storeName}<span className="text-[var(--gold)]">.</span>
         </p>
-        <p className="text-sm text-[var(--dim)]">{mode === "register" ? "Join sheinmart to shop or sell" : "Welcome back to sheinmart"}</p>
+        <p className="text-sm text-[var(--dim)]">{t("header.tagline")}</p>
       </div>
       {externalError && (
         <p role="alert" className="mt-4 rounded-xl bg-[var(--danger-bg)] px-4 py-3 text-sm font-semibold text-[var(--danger-text-700)]">
@@ -4755,7 +4772,7 @@ function AccountView({
             aria-label="Continue with Gmail"
             aria-pressed={method === "gmail"}
             onClick={() => { setMethod("gmail"); setAuthTouched(false); setError(null); }}
-            className={`flex items-center justify-center gap-2 border-b-2 px-3 py-3 text-sm font-bold ${method === "gmail" ? "border-[var(--gold)] text-[var(--text)]" : "border-[var(--border)] text-[var(--dim)]"}`}
+            className={`flex items-center justify-center gap-2 rounded-full border px-3 py-3 text-sm font-bold ${method === "gmail" ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]" : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"}`}
           >
             {aMail} {t("auth.withGmail")}
           </button>
@@ -4764,7 +4781,7 @@ function AccountView({
             aria-label="Continue with Mobile Number"
             aria-pressed={method === "mobile"}
             onClick={() => { setMethod("mobile"); setAuthTouched(false); setError(null); }}
-            className={`flex items-center justify-center gap-2 border-b-2 px-3 py-3 text-sm font-bold ${method === "mobile" ? "border-[var(--gold)] text-[var(--text)]" : "border-[var(--border)] text-[var(--dim)]"}`}
+            className={`flex items-center justify-center gap-2 rounded-full border px-3 py-3 text-sm font-bold ${method === "mobile" ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]" : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"}`}
           >
             {aPhone} {t("auth.withMobile")}
           </button>
@@ -4776,7 +4793,7 @@ function AccountView({
           <button
             type="button"
             onClick={() => { window.location.href = `${API_URL}/auth/google/start`; }}
-            className="mt-4 flex w-full items-center justify-center gap-3 rounded-lg border border-[var(--border)] bg-white px-4 py-3 text-sm font-bold text-[#1f1f1f] transition-colors hover:bg-gray-50"
+            className="mt-4 flex w-full items-center justify-center gap-3 rounded-full border border-[var(--border)] bg-white px-4 py-3 text-sm font-bold text-[#1f1f1f] shadow-sm transition-colors hover:bg-gray-50"
           >
             {GoogleGIcon} Continue with Google
           </button>
@@ -4788,13 +4805,13 @@ function AccountView({
         </>
       )}
       {mode === "register" && (
-        <div className="mt-4 grid grid-cols-2 gap-2" role="group" aria-label="Choose account type">
-          {([["buyer", t("acc.buyer"), "Shop products"], ["seller", t("acc.seller"), "List and sell products"]] as const).map(([r, label, sub]) => (
-            <button key={r} type="button" onClick={() => setRole(r)} aria-pressed={role === r} aria-label={r === "buyer" ? "Register as buyer" : "Apply as seller"} className={`flex items-center gap-2 rounded-xl border p-3 text-left ${role === r ? "border-[var(--gold)] bg-[#FBF3E2]" : "border-[var(--border)] bg-[var(--surface)]"}`}>
-              <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-[var(--text)]">{label}</span><span className="block truncate text-xs text-[var(--dim)]">{sub}</span></span>
-              <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${role === r ? "border-[var(--gold)]" : "border-[var(--border)]"}`}>{role === r && <span className="h-2.5 w-2.5 rounded-full bg-[var(--gold)]" />}</span>
-            </button>
-          ))}
+        <div className="mt-4 flex gap-2" role="group" aria-label="Choose account type">
+          <Chip active={role === "buyer"} onClick={() => setRole("buyer")} label="Register as buyer">
+            {t("acc.buyer")}
+          </Chip>
+          <Chip active={role === "seller"} onClick={() => setRole("seller")} label="Apply as seller">
+            {t("acc.seller")}
+          </Chip>
         </div>
       )}
 
@@ -4809,7 +4826,7 @@ function AccountView({
         </div>
       ) : (
         <form
-          className="mt-4 flex flex-col gap-3"
+          className="mt-4 flex flex-col gap-3 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[0_8px_30px_rgba(15,23,42,0.08)]"
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
@@ -4821,6 +4838,7 @@ function AccountView({
             else createAdmin.mutate();
           }}
         >
+          <div aria-hidden className="-mx-5 -mt-5 mb-1 h-1.5 bg-gradient-to-r from-[var(--accent)] via-[var(--gold)] to-[var(--accent)]" />
           <h2 className="font-display text-xl font-bold text-[var(--text)]">
             {mode === "login"
               ? t("acc.welcome")
@@ -4913,10 +4931,7 @@ function AccountView({
           </Field>
           {mode === "login" && (
             <div className="-mt-1">
-              <div className="flex items-center justify-between gap-3">
-                <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text)]"><input type="checkbox" checked={showAuthPw} onChange={(e) => setShowAuthPw(e.target.checked)} className="h-4 w-4 accent-[var(--gold)]" /> Show password</label>
-                <button type="button" onClick={() => { setShowForgot(!showForgot); setForgotSent(false); setForgotErr(null); }} aria-expanded={showForgot} className="text-sm font-bold text-[var(--gold)] underline underline-offset-2">{showForgot ? t("fp.backToLogin") : t("fp.link")}</button>
-              </div>
+              <button type="button" onClick={() => { setShowForgot(!showForgot); setForgotSent(false); setForgotErr(null); }} aria-expanded={showForgot} className="text-sm font-bold text-[var(--accent)] underline underline-offset-2">{showForgot ? t("fp.backToLogin") : t("fp.link")}</button>
               {showForgot && (
                 <div className="mt-2 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-3">
                   <p className="font-display text-sm font-bold text-[var(--text)]">{t("fp.title")}</p>
@@ -5043,7 +5058,6 @@ function AccountView({
           </button>
         </p>
       )}
-    </div>
     </div>
   );
 }
@@ -5347,7 +5361,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                 <p className="text-sm font-bold text-[var(--text)]">⏸ {!depositsOn ? t("dep.off") : t("pm.depUnavailable")}</p>
                 {onGoSupport && (
                   <button type="button" onClick={onGoSupport} className={primaryBtn + " mt-3"}>
-                    {t("dep.contact")}
+                    💬 {t("dep.contact")}
                   </button>
                 )}
               </div>
@@ -5391,7 +5405,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                       <p className="min-w-0 flex-1 text-sm font-medium leading-relaxed text-[var(--text)]">{(settingsQ.data?.localDepositNote ?? "").trim() ? settingsQ.data!.localDepositNote : t("dep.local")}</p>
                       {onGoSupport && (
                         <button type="button" onClick={onGoSupport} className={ghostBtn + " shrink-0 self-start px-3 py-1.5 text-[13px] sm:self-auto"}>
-                          {t("dep.contact")}
+                          💬 {t("dep.contact")}
                         </button>
                       )}
                     </div>
@@ -5429,7 +5443,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                     <p className="mt-1 text-[11px] leading-snug text-[var(--dim)]">{t("dep.shotHint")}</p>
                     {depShot && (
                       <span className="mt-1.5 flex w-fit max-w-full items-center gap-1 rounded-lg bg-[var(--surface-alt)] px-2 py-1 text-xs font-semibold text-[var(--text)]">
-                        <span className="truncate">{depShot.fileName} — {t("dep.shotAttached")}</span>
+                        <span className="truncate">📷 {depShot.fileName} — {t("dep.shotAttached")}</span>
                         <button type="button" aria-label="Remove payment screenshot" onClick={() => setDepShot(null)} className="shrink-0 px-1 font-bold text-rose-600">
                           ✕
                         </button>
@@ -5455,7 +5469,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
               <p className="text-sm font-bold text-[var(--text)]">⏸ {t("pm.wdUnavailable")}</p>
               {onGoSupport && (
                 <button type="button" onClick={onGoSupport} className={primaryBtn + " mt-3"}>
-                  {t("dep.contact")}
+                  💬 {t("dep.contact")}
                 </button>
               )}
             </div>
@@ -5677,7 +5691,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                     return (
                       <li key={e.id} className="flex items-center gap-3 border-b border-[var(--border)] px-2 py-3 last:border-b-0">
                         <span aria-hidden className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base ${credit ? "bg-emerald-50" : "bg-rose-50"}`}>
-                          {e.kind === "deposit" ? "" : e.kind === "withdraw" || e.kind === "withdraw_paid" ? "" : e.kind === "admin_withdraw" ? "" : e.kind === "order_payment_held" || e.kind === "order_payment_released" ? "" : e.kind === "order_completed" ? "✅" : ""}
+                          {e.kind === "deposit" ? "⬇️" : e.kind === "withdraw" || e.kind === "withdraw_paid" ? "⬆️" : e.kind === "admin_withdraw" ? "🏦" : e.kind === "order_payment_held" || e.kind === "order_payment_released" ? "🧾" : e.kind === "order_completed" ? "✅" : "💰"}
                         </span>
                         <span className="min-w-0 flex-1">
                           <strong className="text-sm text-[var(--text)]">{kindLabel(e.kind)}</strong>
@@ -5686,7 +5700,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                             {e.method ? ` · ${e.method}` : ""}
                             {e.reference ? ` · ${e.reference}` : ""}
                             {e.note ? ` · ${e.note}` : ""}
-                            {e.hasScreenshot ? ` · ${t("dep.shotAttached")}` : ""}
+                            {e.hasScreenshot ? ` · 📷 ${t("dep.shotAttached")}` : ""}
                           </span>
                           <span className="mt-0.5 block text-[11px] text-[var(--dim)]">{t("fin.running")}: <strong className="text-[var(--text)]">{fmt(e.runningBalance)}</strong></span>
                         </span>
@@ -6047,7 +6061,7 @@ function SellerView({
             className="rounded-2xl border-2 border-[var(--gold)] bg-[var(--amber-bg)] p-4"
           >
             <p className="font-display text-sm font-bold text-[var(--text)]">
-              {t("snotice.title")}
+              📣 {t("snotice.title")}
             </p>
             <p className="mt-1 text-sm text-[var(--text)]">{n.message}</p>
             <p className="mt-1 text-xs text-[var(--dim)]">
@@ -6070,7 +6084,7 @@ function SellerView({
             onClick={onGoSupport}
             className="w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--accent-strong)]"
           >
-            {t("verif.contactSupport")}
+            💬 {t("verif.contactSupport")}
           </button>
         )}
       </div>
@@ -6462,7 +6476,7 @@ function SellerView({
           <p className="text-sm text-[var(--dim)]">{t("plan.sub")}</p>
           {plan && (
             <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-sm">
-              <span className="text-sm text-[var(--text)]">{t("plan.walletBalance")}: <strong>{fmt(plan.availableBalance)}</strong></span>
+              <span className="text-sm text-[var(--text)]">👛 {t("plan.walletBalance")}: <strong>{fmt(plan.availableBalance)}</strong></span>
               <span className="text-sm text-[var(--text)]">{plan.productLimit === null ? t("plan.usageUnlimited").replace("{used}", String(plan.productsUsed)) : t("plan.usage").replace("{used}", String(plan.productsUsed)).replace("{limit}", String(plan.productLimit))}</span>
               {plan.expiresAt && <span className="text-sm text-[var(--dim)]">{t("plan.expires").replace("{date}", new Date(plan.expiresAt).toLocaleDateString())}</span>}
               <button type="button" onClick={() => setTab("wallet")} className="ml-auto text-sm font-bold text-[var(--accent)]">{t("seller.goWallet")} →</button>
@@ -6489,9 +6503,9 @@ function SellerView({
                   </p>
                   {c.priceUsd > 0 && <p className="mt-0.5 text-xs text-[var(--dim)]">{t("plan.walletPrice").replace("{inr}", fmt(c.priceInr))}</p>}
                   <ul className="mt-3 flex flex-col gap-1.5 text-sm text-[var(--text)]">
-                    <li>{c.limit === null ? t("plan.unlimited") : `${c.limit} ${t("plan.products")}`}</li>
-                    <li>{c.bonus === 0 ? t("plan.bonusNone") : t("plan.bonus").replace("{pct}", String(c.bonus))}</li>
-                    <li>{c.priceUsd === 0 ? t("plan.noExpiry") : t("plan.validity")}</li>
+                    <li>📦 {c.limit === null ? t("plan.unlimited") : `${c.limit} ${t("plan.products")}`}</li>
+                    <li>💰 {c.bonus === 0 ? t("plan.bonusNone") : t("plan.bonus").replace("{pct}", String(c.bonus))}</li>
+                    <li>📅 {c.priceUsd === 0 ? t("plan.noExpiry") : t("plan.validity")}</li>
                   </ul>
                   <div className="mt-4">
                     {isCurrent ? (
@@ -6510,7 +6524,7 @@ function SellerView({
                       {buyResult.kind === "insufficient" && (
                         <>
                           <p className="mt-1.5">{t("plan.shortfall").replace("{amount}", fmt(buyResult.shortfall))}</p>
-                          <button type="button" onClick={() => { setWalletDepositPrefill({ amountInr: buyResult.shortfall, note: t("plan.depNote") }); setTab("wallet"); }} className="mt-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)]">{t("sord.depositHere").replace("{amount}", fmt(buyResult.shortfall))}</button>
+                          <button type="button" onClick={() => { setWalletDepositPrefill({ amountInr: buyResult.shortfall, note: t("plan.depNote") }); setTab("wallet"); }} className="mt-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)]">💰 {t("sord.depositHere").replace("{amount}", fmt(buyResult.shortfall))}</button>
                         </>
                       )}
                     </div>
@@ -6616,7 +6630,7 @@ function SellerView({
                       )}
                       {isShipment && (
                         <p className="flex items-center gap-2 rounded-t-xl bg-[var(--amber)] px-3 py-1.5 text-xs font-bold text-[#451a03]">
-                          <span aria-hidden></span> {t("sord.waitingApproval")}
+                          <span aria-hidden>⏳</span> {t("sord.waitingApproval")}
                         </p>
                       )}
                       <OrderCard order={o} hideItems codActor={{ role: "seller", id: user.id }} />
@@ -6638,7 +6652,7 @@ function SellerView({
                             </div>
                           ) : (
                             <div role="group" aria-label={`${t("sord.deliverTitle")} — Order #${o.id}`} className="rounded-xl border-2 border-[var(--gold)]/60 bg-[var(--surface-alt)] p-3">
-                              <p className="font-display text-sm font-bold text-[var(--text)]">{t("sord.deliverTitle")} — Order #{o.id}</p>
+                              <p className="font-display text-sm font-bold text-[var(--text)]">🚚 {t("sord.deliverTitle")} — Order #{o.id}</p>
                               <dl className="mt-2 flex flex-col gap-1.5 text-sm">
                                 <div className="flex items-baseline justify-between gap-3">
                                   <dt className="text-[var(--dim)]">{t("sord.walletBalance")} ({t("w.balance")})</dt>
@@ -6681,7 +6695,7 @@ function SellerView({
                               <p className="mt-2 rounded-lg bg-[var(--surface)] px-3 py-2 text-xs leading-snug text-[var(--text)]">ℹ️ {t("sord.holdLine")}.</p>
                               <p className="mt-1.5 rounded-lg bg-[var(--surface)] px-3 py-2 text-xs leading-snug text-[var(--text)]">✅ {t("sord.onComplete")}</p>
                               {short && <p role="alert" className="mt-2 rounded-lg bg-[var(--danger-bg)] px-3 py-2 text-sm font-semibold text-[var(--danger-text-700)]">⚠ {t("sord.shortLine").replace("{balance}", fmt(walletBalance)).replace("{amount}", fmt(shortfall))}</p>}
-                              {short && pendingDep > 0 && <p role="status" className="mt-1.5 rounded-lg bg-[var(--amber-bg)] px-3 py-2 text-xs font-semibold leading-snug text-[var(--text)]">{t("sord.pendingDepLine").replace("{amount}", fmt(pendingDep))}</p>}
+                              {short && pendingDep > 0 && <p role="status" className="mt-1.5 rounded-lg bg-[var(--amber-bg)] px-3 py-2 text-xs font-semibold leading-snug text-[var(--text)]">⏳ {t("sord.pendingDepLine").replace("{amount}", fmt(pendingDep))}</p>}
                               {deliverErr && <p role="alert" className="mt-2 rounded-lg bg-[var(--danger-bg)] px-3 py-2 text-sm font-semibold text-[var(--danger-text-700)]">⚠ {deliverErr}</p>}
                               <div className="mt-3 flex flex-wrap gap-2">
                                 {short ? (
@@ -6691,7 +6705,7 @@ function SellerView({
                                     onClick={() => { setWalletDepositPrefill({ amountInr: shortfall, note: t("sord.depNoteOrder").replace("{id}", String(o.id)) }); setTab("wallet"); }}
                                     className={goldBtn + " px-4 py-2 text-sm"}
                                   >
-                                    {t("sord.depositHere").replace("{amount}", fmt(shortfall))}
+                                    💰 {t("sord.depositHere").replace("{amount}", fmt(shortfall))}
                                   </button>
                                 ) : (
                                   <button
@@ -6701,7 +6715,7 @@ function SellerView({
                                     onClick={() => deliverOrder.mutate(o.id)}
                                     className={goldBtn + " px-4 py-2 text-sm"}
                                   >
-                                    {deliverOrder.isPending ? t("common.loading") : `${t("sord.confirmDeliver")}`}
+                                    {deliverOrder.isPending ? t("common.loading") : `💳 ${t("sord.confirmDeliver")}`}
                                   </button>
                                 )}
                                 <button
@@ -6732,7 +6746,7 @@ function SellerView({
                 shows money, never order history. */}
             <section aria-label={t("sord.historyTitle")} className="mt-8 border-t-2 border-[var(--border)] pt-5">
               <h3 className="font-display text-lg font-bold text-[var(--text)]">
-                {t("sord.historyTitle")}
+                📜 {t("sord.historyTitle")}
               </h3>
               <p className="mt-1 text-sm text-[var(--dim)]">{t("sord.historySub")}</p>
               {historyOrders.length === 0 ? (
@@ -7167,7 +7181,7 @@ function CustomerChatPanel({ adminId, userId, customerName }: { adminId: number;
   return (
     <div ref={panelRef} className="mt-4 scroll-mt-[calc(var(--header-h,3.5rem)+1rem)] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
       <h4 className="flex flex-wrap items-center gap-2 font-display font-bold text-[var(--text)]">
-        {t("chat.withCustomer")} — {customerName}
+        💬 {t("chat.withCustomer")} — {customerName}
         {lastMsg?.sender === "customer" && <span className="rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">{t("chat.waiting")}</span>}
       </h4>
       {deletedMsg && <p role="status" className="mt-2 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {deletedMsg}</p>}
@@ -7187,7 +7201,7 @@ function CustomerChatPanel({ adminId, userId, customerName }: { adminId: number;
         <button type="submit" aria-label={`Send reply to ${customerName}`} disabled={(!draft.trim() && !pendingAtt) || send.isPending} className={primaryBtn + " shrink-0"}>{t("adm.send")}</button>
       </form>
       {messages.length > 0 && !confirmingDelete && (
-        <button type="button" aria-label={`Delete chat conversation with ${customerName}`} onClick={() => { setConfirmingDelete(true); setDeleteErr(null); setDeletedMsg(null); }} className="mt-3 text-sm font-bold text-rose-600">{t("chat.deleteBtn")}</button>
+        <button type="button" aria-label={`Delete chat conversation with ${customerName}`} onClick={() => { setConfirmingDelete(true); setDeleteErr(null); setDeletedMsg(null); }} className="mt-3 text-sm font-bold text-rose-600">🗑 {t("chat.deleteBtn")}</button>
       )}
       {confirmingDelete && (
         <div className="mt-3 rounded-xl border-2 border-rose-300 bg-[var(--danger-bg)] p-3">
@@ -7267,7 +7281,7 @@ function OrderPaymentProofView({ orderId, adminId }: { orderId: number; adminId:
   if (!open) {
     return (
       <button type="button" aria-label={`View payment proof for order ${orderId}`} onClick={(e) => { e.stopPropagation(); setOpen(true); }} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-bold text-[var(--accent)]">
-        {t("order.viewProof")}
+        🖼 {t("order.viewProof")}
       </button>
     );
   }
@@ -7281,7 +7295,7 @@ function OrderPaymentProofView({ orderId, adminId }: { orderId: number; adminId:
         <div className="flex flex-col gap-2">
           <img src={url} alt={name} className="max-h-64 w-auto max-w-full rounded-lg border border-[var(--border)] object-contain" />
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-semibold text-[var(--dim)]">{name}{q.data?.size ? ` · ${formatBytes(q.data.size)}` : ""}</span>
+            <span className="font-semibold text-[var(--dim)]">📷 {name}{q.data?.size ? ` · ${formatBytes(q.data.size)}` : ""}</span>
             <a href={url} download={name} target="_blank" rel="noreferrer" aria-label={`${t("adm.download")}: ${name}`} className="font-bold text-[var(--accent)]">
               {t("adm.download")}
             </a>
@@ -7314,7 +7328,7 @@ function DepositScreenshotView({ txId, adminId }: { txId: number; adminId: numbe
   if (!open) {
     return (
       <button type="button" aria-label={`View payment screenshot for wallet request ${txId}`} onClick={(e) => { e.stopPropagation(); setOpen(true); }} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-bold text-[var(--accent)]">
-        {t("dep.viewShot")}
+        🖼 {t("dep.viewShot")}
       </button>
     );
   }
@@ -7328,7 +7342,7 @@ function DepositScreenshotView({ txId, adminId }: { txId: number; adminId: numbe
         <div className="flex flex-col gap-2">
           <img src={url} alt={name} className="max-h-64 w-auto max-w-full rounded-lg border border-[var(--border)] object-contain" />
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-semibold text-[var(--dim)]">{name}{q.data?.size ? ` · ${formatBytes(q.data.size)}` : ""}</span>
+            <span className="font-semibold text-[var(--dim)]">📷 {name}{q.data?.size ? ` · ${formatBytes(q.data.size)}` : ""}</span>
             <a href={url} download={name} target="_blank" rel="noreferrer" aria-label={`${t("adm.download")}: ${name}`} className="font-bold text-[var(--accent)]">
               {t("adm.download")}
             </a>
@@ -7380,7 +7394,7 @@ function PayWithdrawPanel({
   ];
   return (
     <div className="mt-3 rounded-xl border-2 border-emerald-600/50 bg-[var(--success-bg)] p-3" role="group" aria-label={`${t("wp.payTitle")} #${request.id}`}>
-      <p className="font-display text-sm font-bold text-[var(--text)]">{t("wp.payTitle")} #{request.id}</p>
+      <p className="font-display text-sm font-bold text-[var(--text)]">💸 {t("wp.payTitle")} #{request.id}</p>
       <dl className="mt-2 flex flex-col gap-1.5 text-sm">
         {rows.map(([k, v, strong]) => (
           <div key={k} className="flex flex-wrap items-baseline gap-x-2">
@@ -7747,7 +7761,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   // tab, so the gate works identically everywhere the order appears.
   const renderPaymentGate = (o: Order) => (
     <div className="mt-2 rounded-xl bg-[var(--amber-bg)] px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
-      <p className="text-xs font-bold text-[var(--text)]">{t("paygate.title")}</p>
+      <p className="text-xs font-bold text-[var(--text)]">💳 {t("paygate.title")}</p>
       <p className="mt-0.5 text-xs text-[var(--dim)]">{t("paygate.adminNote")}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button type="button" aria-label={`Verify payment for order ${o.id}`} disabled={reviewPayment.isPending} onClick={() => reviewPayment.mutate({ orderId: o.id, decision: "verify" })} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50">✓ {t("paygate.verifyBtn")}</button>
@@ -8117,10 +8131,10 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         <button type="button" aria-label={`Set a new password for ${target.name}`} aria-expanded={directPwOpen === target.id} onClick={() => setDirectPwOpen(directPwOpen === target.id ? null : target.id)} className="font-display text-sm font-bold text-[var(--accent)]">{t("adm.setPwOpen")}</button>
         {directPwOpen === target.id && (
           <form className="mt-3" onSubmit={(e) => { e.preventDefault(); if (!d.newPassword) { setDirectPwResult({ userId: target.id, ok: false, text: t("cp.val.newMissing") }); return; } if (d.newPassword.length < 8) { setDirectPwResult({ userId: target.id, ok: false, text: t("adm.val.newPwShort") }); return; } if (d.newPassword !== d.confirmPassword) { setDirectPwResult({ userId: target.id, ok: false, text: t("cp.val.mismatch") }); return; } setUserPw.mutate(target.id); }}>
-            <h4 className="font-display font-bold text-[var(--text)]">{t("adm.setPwTitle")} — {target.name}</h4>
+            <h4 className="font-display font-bold text-[var(--text)]">🔑 {t("adm.setPwTitle")} — {target.name}</h4>
             <p className="mt-1 text-xs leading-snug text-[var(--dim)]">{t("adm.setPwSub")}</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <Field label={t("cp.new")}><span className="flex gap-1"><input type={showTypedPw ? "text" : "password"} value={d.newPassword} onChange={(e) => setDirectPwDraft({ ...directPwDraft, [target.id]: { ...d, newPassword: e.target.value } })} className={inputCls} aria-label={`New password for ${target.name}`} /><button type="button" aria-label="Show or hide the new password while typing" onClick={() => setShowTypedPw(!showTypedPw)} className="shrink-0 rounded-lg border border-[var(--border)] px-2.5">{showTypedPw ? "" : ""}</button></span></Field>
+              <Field label={t("cp.new")}><span className="flex gap-1"><input type={showTypedPw ? "text" : "password"} value={d.newPassword} onChange={(e) => setDirectPwDraft({ ...directPwDraft, [target.id]: { ...d, newPassword: e.target.value } })} className={inputCls} aria-label={`New password for ${target.name}`} /><button type="button" aria-label="Show or hide the new password while typing" onClick={() => setShowTypedPw(!showTypedPw)} className="shrink-0 rounded-lg border border-[var(--border)] px-2.5">{showTypedPw ? "🙈" : "👁️"}</button></span></Field>
               <Field label={t("cp.confirm")}><input type={showTypedPw ? "text" : "password"} value={d.confirmPassword} onChange={(e) => setDirectPwDraft({ ...directPwDraft, [target.id]: { ...d, confirmPassword: e.target.value } })} className={inputCls} aria-label={`Confirm new password for ${target.name}`} /></Field>
             </div>
             {res && (res.ok ? <p role="status" className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900">✓ {res.text}</p> : <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {res.text}</p>)}
@@ -8137,11 +8151,11 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
       <>
             {/* Bulk Profit % panel — its own Profit % section */}
             <div className="mt-3 rounded-2xl border-2 border-[var(--accent)]/30 bg-[var(--surface)] p-4">
-              <h4 className="font-display text-base font-bold text-[var(--text)]">{t("bulk.title")}</h4>
+              <h4 className="font-display text-base font-bold text-[var(--text)]">📊 {t("bulk.title")}</h4>
               <p className="mt-1 text-sm text-[var(--dim)]">{t("bulk.sub")}</p>
               {bulkLast ? (
                 <div className="mt-3 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5 text-sm">
-                  <p className="font-display font-bold text-[var(--text)]">{t("bulk.lastChange")}</p>
+                  <p className="font-display font-bold text-[var(--text)]">🕘 {t("bulk.lastChange")}</p>
                   <p className="mt-0.5 text-[var(--text)]">{new Date(bulkLast.createdAt).toLocaleString()} · {bulkLast.scopeLabel} · {bulkLast.modeLabel} · {bulkLast.affectedCount} {t("bulk.applyProducts")}</p>
                   <p className="text-xs text-[var(--dim)]">{bulkLast.detail}</p>
                 </div>
@@ -8228,7 +8242,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 {bulkServerErr && <p role="alert" className="mt-3 text-sm font-semibold text-rose-600">⚠ {bulkServerErr}</p>}
                 {bulkApplied && <p role="status" className="mt-3 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {bulkApplied}</p>}
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <button type="submit" disabled={previewBulk.isPending} className={primaryBtn}>{previewBulk.isPending ? t("bulk.previewing") : `${t("bulk.previewBtn")}`}</button>
+                  <button type="submit" disabled={previewBulk.isPending} className={primaryBtn}>{previewBulk.isPending ? t("bulk.previewing") : `👁 ${t("bulk.previewBtn")}`}</button>
                 </div>
               </form>
               {bulkPreview && (
@@ -8279,7 +8293,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     return (
       <section aria-label={t("qs.title")} className="mt-5 rounded-2xl border-2 border-[var(--gold)]/60 bg-[var(--surface)] p-4">
         <h4 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-[var(--text)]">
-          {t("qs.title")}
+          📨 {t("qs.title")}
         </h4>
         <p className="mt-1 text-sm text-[var(--dim)]">{t("qs.sub")}</p>
         {quickErr && <p role="alert" className="mt-3 text-sm font-semibold text-rose-600">⚠ {quickErr}</p>}
@@ -8329,7 +8343,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                     onClick={() => { setQuickErr(null); setQuickOk(null); quickSend.mutate({ productId: r.productId, qty: qtyN, profitPercent: profitN }); }}
                     className={goldBtn + " px-3 py-2 text-xs"}
                   >
-                    {sending ? t("qs.sending") : `${t("qs.sendBtn")}`}
+                    {sending ? t("qs.sending") : `📨 ${t("qs.sendBtn")}`}
                   </button>
                   {!qtyValid && qtyRaw.trim() !== "" && <p className="w-full text-xs font-semibold text-rose-600">⚠ {t("so.val.qty")}</p>}
                 </div>
@@ -8359,7 +8373,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     );
     return (
       <section aria-label={t("sord.title")} className="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-        <h4 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-[var(--text)]">{t("sord.title")} ({orders.length})</h4>
+        <h4 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-[var(--text)]">🧾 {t("sord.title")} ({orders.length})</h4>
         <p className="mt-1 text-sm text-[var(--dim)]">{t("sord.sub")}</p>
         {sellerOrdersAdmin.isPending ? (
           <p className="mt-2 text-sm text-[var(--dim)]">{t("common.loading")}</p>
@@ -8393,8 +8407,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label={`Order ${o.id} status`}>
                     <span className="text-xs font-semibold text-[var(--dim)]">{t("adm.statusWord")}:</span>
-                    {statusBtn(o, "Pending", `${t("sord.markPending")}`)}
-                    {statusBtn(o, "Shipped", `${t("sord.markShipped")}`)}
+                    {statusBtn(o, "Pending", `📦 ${t("sord.markPending")}`)}
+                    {statusBtn(o, "Shipped", `🚚 ${t("sord.markShipped")}`)}
                     {statusBtn(o, "Delivered", `✅ ${t("sord.markCompleted")}`)}
                     {o.status !== "Cancelled" && (
                       <button type="button" aria-label={`Cancel order ${o.id}`} disabled={setStatus.isPending} onClick={() => setStatus.mutate({ orderId: o.id, status: "Cancelled" })} className="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-bold text-rose-600 disabled:opacity-50">✕ {trStatus(lang, "Cancelled")}</button>
@@ -8402,7 +8416,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   </div>
                   {o.status === "Shipped" && (
                     <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-[var(--amber-bg)] px-3 py-2.5">
-                      <span className="text-xs font-bold text-[var(--text)]">{t("sord.waitingApproval")}</span>
+                      <span className="text-xs font-bold text-[var(--text)]">⏳ {t("sord.waitingApproval")}</span>
                       <button type="button" aria-label={`Approve shipment and complete order ${o.id}`} disabled={reviewShip.isPending} onClick={() => reviewShip.mutate({ orderId: o.id, decision: "approve" })} className={goldBtn + " px-3 py-1.5 text-xs"}>✅ {t("sord.approveBtn")}</button>
                       <button type="button" aria-label={`Return order ${o.id} to pending`} disabled={reviewShip.isPending} onClick={() => reviewShip.mutate({ orderId: o.id, decision: "return" })} className={ghostBtn + " px-3 py-1.5 text-xs"}>↩ {t("sord.returnPending")}</button>
                       {reviewErr && <p role="alert" className="w-full text-xs font-semibold text-rose-600">⚠ {reviewErr}</p>}
@@ -8411,10 +8425,10 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   {pending && (
                     <div className="mt-3 rounded-xl bg-[var(--amber-bg)] px-3 py-2.5">
                       {noticeOpenOrderId !== o.id ? (
-                        <button type="button" aria-label={`Send reminder notice for order ${o.id}`} onClick={() => { setNoticeOpenOrderId(o.id); setNoticeResult(null); }} className="text-sm font-bold text-[var(--accent)]">{t("notice.title")} →</button>
+                        <button type="button" aria-label={`Send reminder notice for order ${o.id}`} onClick={() => { setNoticeOpenOrderId(o.id); setNoticeResult(null); }} className="text-sm font-bold text-[var(--accent)]">📣 {t("notice.title")} →</button>
                       ) : (
                         <div>
-                          <p className="text-sm font-bold text-[var(--text)]">{t("notice.title")} — Order #{o.id}</p>
+                          <p className="text-sm font-bold text-[var(--text)]">📣 {t("notice.title")} — Order #{o.id}</p>
                           <p className="mt-0.5 text-xs text-[var(--dim)]">{t("notice.sub")}</p>
                           <p className="mt-2 rounded-lg bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]">{t("notice.defaultOrder")} <strong>(Order #{o.id})</strong></p>
                           <textarea value={draft} onChange={(e) => setNoticeDraft({ ...noticeDraft, [o.id]: e.target.value })} rows={2} placeholder={t("notice.customPh")} className={inputCls + " mt-2"} aria-label={`Custom note for the order ${o.id} reminder`} />
@@ -8438,7 +8452,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         )}
         {/* General notice to this seller (not tied to one order) */}
         <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-3">
-          <p className="font-display text-sm font-bold text-[var(--text)]">{t("notice.generalTitle")}</p>
+          <p className="font-display text-sm font-bold text-[var(--text)]">📣 {t("notice.generalTitle")}</p>
           <textarea value={noticeGeneral} onChange={(e) => setNoticeGeneral(e.target.value)} rows={2} placeholder={t("notice.generalPh")} className={inputCls + " mt-2"} aria-label="General notice message for this seller" />
           {noticeResult?.key === "general" && (noticeResult.ok
             ? <p role="status" className="mt-2 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {noticeResult.text}</p>
@@ -8458,7 +8472,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     const uses = f.ledger.filter((e) => e.direction === "debit" && (e.status === "completed" || e.status === "paid" || (e.kind === "order_payment_held" && e.status === "pending")));
     return (
       <section aria-label={t("stmt.title")} className="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-        <h4 className="font-display font-bold text-[var(--text)]">{t("stmt.title")}</h4>
+        <h4 className="font-display font-bold text-[var(--text)]">🧾 {t("stmt.title")}</h4>
         <div className="mt-3 grid grid-cols-3 gap-3">
           <div className="rounded-xl bg-[var(--surface-alt)] p-3 text-center">
             <p className="font-display text-base font-extrabold text-[var(--text)] sm:text-lg">{fmt(f.totalCreditsCompleted)}</p>
@@ -8483,12 +8497,12 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-xl bg-[var(--surface-alt)] p-3 text-center">
             <p className="font-display text-base font-extrabold text-[var(--text)] sm:text-lg">{fmt(f.totalWithdrawn)}</p>
-            <p className="mt-0.5 text-[11px] font-semibold text-[var(--dim)]">{t("w.withdrawn")}</p>
+            <p className="mt-0.5 text-[11px] font-semibold text-[var(--dim)]">⬆️ {t("w.withdrawn")}</p>
             <p className="text-[10px] leading-tight text-[var(--dim)]">{t("fin.withdrawnSub")}</p>
           </div>
           <div className="rounded-xl bg-[var(--surface-alt)] p-3 text-center">
             <p className="font-display text-base font-extrabold text-[var(--text)] sm:text-lg">{fmt(f.totalDeposited)}</p>
-            <p className="mt-0.5 text-[11px] font-semibold text-[var(--dim)]">{t("w.deposited")}</p>
+            <p className="mt-0.5 text-[11px] font-semibold text-[var(--dim)]">⬇️ {t("w.deposited")}</p>
             <p className="text-[10px] leading-tight text-[var(--dim)]">{t("fin.depositedSub")}</p>
           </div>
         </div>
@@ -8528,7 +8542,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
           <div className="mt-2 flex flex-col gap-1.5">
             {uses.map((e) => (
               <div key={e.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm">
-                <span aria-hidden>{e.kind === "order_payment_held" || e.kind === "order_payment" ? "" : ""}</span>
+                <span aria-hidden>{e.kind === "order_payment_held" || e.kind === "order_payment" ? "🧾" : "⬆️"}</span>
                 <strong className="text-[var(--text)]">{kindLabel(e.kind)}</strong>
                 <span className="text-xs text-[var(--dim)]">{e.reference}{e.method ? ` · ${e.method}` : ""}{e.note ? ` · ${e.note}` : ""}</span>
                 <span className="ml-auto font-display font-bold text-[var(--text)]">−{fmt(e.amount)}</span>
@@ -8547,7 +8561,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     const last = settings?.lastPriceSyncAt ? new Date(settings.lastPriceSyncAt) : null;
     return (
       <section aria-label={t("price.title")} className="mt-3 rounded-2xl border-2 border-[var(--accent)]/30 bg-[var(--surface)] p-4">
-        <h4 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-[var(--text)]">{t("price.title")}</h4>
+        <h4 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-[var(--text)]">💲 {t("price.title")}</h4>
         <p className="mt-1 text-sm text-[var(--dim)]">{t("price.sub")}</p>
         <p className="mt-2 text-xs text-[var(--dim)]">
           {t("price.last")}: {last ? <strong className="text-[var(--text)]">{last.toLocaleString()}</strong> : t("price.never")}
@@ -8583,7 +8597,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     const valid = val >= 1 && (bgenMode === "add" ? true : val > total);
     return (
       <section aria-label={t("bgen.title")} className="mt-3 rounded-2xl border-2 border-[var(--gold)]/60 bg-[var(--surface)] p-4">
-        <h4 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-[var(--text)]">{t("bgen.title")}</h4>
+        <h4 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-[var(--text)]">🧺 {t("bgen.title")}</h4>
         <p className="mt-1 text-sm text-[var(--dim)]">{t("bgen.sub")}</p>
         <p className="mt-2 text-sm text-[var(--text)]">{t("bgen.currentTotal")}: <strong className="font-display">{total}</strong></p>
         <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={t("bgen.title")}>
@@ -8685,7 +8699,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     return (
       <div>
         <section aria-label={t("theme.storeTitle")} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <h4 className="font-display text-base font-bold text-[var(--text)]">{t("theme.storeTitle")}</h4>
+          <h4 className="font-display text-base font-bold text-[var(--text)]">🏪 {t("theme.storeTitle")}</h4>
           <p className="mt-1 text-sm text-[var(--dim)]">{t("theme.storeSub")}</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <div className={`overflow-hidden rounded-xl border ${liveTheme === "premium" ? "border-[var(--accent)] ring-2 ring-[var(--accent)]" : "border-[var(--border)]"}`}>
@@ -8696,7 +8710,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 </div>
                 <div className="mt-2 rounded-md bg-white p-2 shadow-sm">
                   <div className="h-8 rounded" style={{ backgroundColor: "#EFE9D8" }} />
-                  <div className="mt-1.5 text-[10px] font-bold text-[#292524]">Everyday essentials, thoughtfully selected</div>
+                  <div className="mt-1.5 text-[10px] font-bold text-[#292524]">Every category, honest prices</div>
                 </div>
               </div>
               <div className="p-3">
@@ -8718,10 +8732,10 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   <span className="ml-auto h-3 flex-1 max-w-16 rounded-full" style={{ backgroundColor: "#E9F4F4" }} />
                 </div>
                 <div className="mt-1.5 rounded px-2 py-1" style={{ backgroundColor: "#0E6E6E" }}>
-                  <span className="text-[9px] font-bold text-white">Previous design</span>
+                  <span className="text-[9px] font-bold text-white">Shop · Categories · Become a Seller</span>
                 </div>
                 <div className="mt-2 flex items-center gap-2 rounded-md p-2" style={{ backgroundColor: "#0E6E6E" }}>
-                  <span className="text-[10px] font-bold leading-tight text-white">Every category, honest prices</span>
+                  <span className="text-[10px] font-bold leading-tight text-white">Find your everyday favorites</span>
                   <span className="ml-auto h-3 w-8 shrink-0 rounded-full" style={{ backgroundColor: "#FF6A4D" }} />
                 </div>
               </div>
@@ -8743,7 +8757,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
           {themeMsg && <p role="status" className="mt-3 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {themeMsg}</p>}
         </section>
         <section aria-label={t("theme.title")} className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <h4 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-[var(--text)]">{t("theme.title")}</h4>
+          <h4 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-[var(--text)]">🎨 {t("theme.title")}</h4>
           <p className="mt-1 text-sm text-[var(--dim)]">{t("theme.sub")}</p>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" role="radiogroup" aria-label={t("theme.title")}>
             {schemes.map((s) => (
@@ -8769,7 +8783,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
           </div>
         </section>
         <section aria-label={t("theme.layoutTitle")} className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <h4 className="font-display text-base font-bold text-[var(--text)]">{t("theme.layoutTitle")}</h4>
+          <h4 className="font-display text-base font-bold text-[var(--text)]">🖥️ {t("theme.layoutTitle")}</h4>
           <p className="mt-1 text-sm text-[var(--dim)]">{t("theme.layoutSub")}</p>
           <div className="mt-3 flex flex-col gap-2" role="radiogroup" aria-label={t("theme.layoutTitle")}>
             {layouts.map((l) => (
@@ -8808,7 +8822,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
           </button>
         </section>
         <section aria-label={t("theme.logoTitle")} className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <h4 className="font-display text-base font-bold text-[var(--text)]">{t("theme.logoTitle")}</h4>
+          <h4 className="font-display text-base font-bold text-[var(--text)]">🖼️ {t("theme.logoTitle")}</h4>
           <p className="mt-1 text-sm text-[var(--dim)]">{t("theme.logoSub")}</p>
           {settings?.headerLogoUrl ? (
             <div className="mt-3 flex items-center gap-3">
@@ -8865,7 +8879,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     const canManage = resetRequests.data?.viewerCanManageOthers ?? false;
     return (
       <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-        <h4 className="flex flex-wrap items-center gap-2 font-display font-bold text-[var(--text)]">{t(titleKey)} ({list.filter((r) => r.status === "pending").length} pending)
+        <h4 className="flex flex-wrap items-center gap-2 font-display font-bold text-[var(--text)]">🔑 {t(titleKey)} ({list.filter((r) => r.status === "pending").length} pending)
           {list.filter((r) => r.status === "pending").length > 0 && <span className="rounded-full bg-[var(--alert)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert-ink)]">{list.filter((r) => r.status === "pending").length}</span>}
         </h4>
         <p className="mt-1 text-xs leading-snug text-[var(--dim)]">{t("adm.resetRequestsSub")}</p>
@@ -8892,7 +8906,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                     <p className="mt-2 rounded-lg bg-[var(--surface-alt)] px-2 py-1.5 text-xs text-[var(--dim)]">You do not have permission to do this.</p>
                   ) : resetOpenId === r.id ? (
                     <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                      <Field label={t("cp.new")}><span className="flex gap-1"><input type={showTypedPw ? "text" : "password"} value={draft.newPassword} onChange={(e) => setResetPwDraft({ ...resetPwDraft, [r.id]: { ...draft, newPassword: e.target.value } })} className={inputCls} aria-label={`New password for ${r.name}`} /><button type="button" aria-label="Show or hide the new password while typing" onClick={() => setShowTypedPw(!showTypedPw)} className="shrink-0 rounded-lg border border-[var(--border)] px-2.5">{showTypedPw ? "" : ""}</button></span></Field>
+                      <Field label={t("cp.new")}><span className="flex gap-1"><input type={showTypedPw ? "text" : "password"} value={draft.newPassword} onChange={(e) => setResetPwDraft({ ...resetPwDraft, [r.id]: { ...draft, newPassword: e.target.value } })} className={inputCls} aria-label={`New password for ${r.name}`} /><button type="button" aria-label="Show or hide the new password while typing" onClick={() => setShowTypedPw(!showTypedPw)} className="shrink-0 rounded-lg border border-[var(--border)] px-2.5">{showTypedPw ? "🙈" : "👁️"}</button></span></Field>
                       <Field label={t("cp.confirm")}><input type="password" value={draft.confirmPassword} onChange={(e) => setResetPwDraft({ ...resetPwDraft, [r.id]: { ...draft, confirmPassword: e.target.value } })} className={inputCls} aria-label={`Confirm new password for ${r.name}`} /></Field>
                       <div className="flex flex-wrap gap-2 sm:col-span-2">
                         <button type="button" aria-label={`Complete password reset for ${r.name}`} disabled={completeReset.isPending} onClick={() => { if (!draft.newPassword || draft.newPassword.length < 8) { setResetReqErr(t("adm.val.newPwShort")); return; } if (draft.confirmPassword !== draft.newPassword) { setResetReqErr(t("adm.val.confirmMismatch")); return; } setResetReqErr(null); completeReset.mutate({ requestId: r.id, newPassword: draft.newPassword }); }} className={primaryBtn + " px-3 py-1.5 text-xs"}>{t("adm.resetPwAction")}</button>
@@ -8906,7 +8920,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                       <button type="button" aria-label={`Set a different password for ${r.name}`} onClick={() => { setResetOpenId(r.id); setResetReqErr(null); setResetReqOk(null); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>Set different password</button>
                     </div>
                   ) : (
-                    <button type="button" aria-label={`Reset password for ${r.name}`} onClick={() => { setResetOpenId(r.id); setResetReqErr(null); setResetReqOk(null); }} className={primaryBtn + " mt-2 px-3 py-1.5 text-xs"}>{t("adm.resetPwAction")}</button>
+                    <button type="button" aria-label={`Reset password for ${r.name}`} onClick={() => { setResetOpenId(r.id); setResetReqErr(null); setResetReqOk(null); }} className={primaryBtn + " mt-2 px-3 py-1.5 text-xs"}>🔑 {t("adm.resetPwAction")}</button>
                   ))}
                   {resetDeleteId === r.id ? (
                     <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -8915,7 +8929,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                       <button type="button" aria-label={`Cancel delete reset request for ${r.name}`} onClick={() => setResetDeleteId(null)} className="text-xs font-semibold text-[var(--dim)]">{t("adm.cancel")}</button>
                     </div>
                   ) : (
-                    <button type="button" aria-label={`Delete reset request record for ${r.name}`} onClick={() => { setResetDeleteId(r.id); setResetReqErr(null); setResetReqOk(null); }} className="mt-2 block text-xs font-bold text-rose-600">{t("adm.deleteReset")}</button>
+                    <button type="button" aria-label={`Delete reset request record for ${r.name}`} onClick={() => { setResetDeleteId(r.id); setResetReqErr(null); setResetReqOk(null); }} className="mt-2 block text-xs font-bold text-rose-600">🗑 {t("adm.deleteReset")}</button>
                   )}
                 </div>
               );
@@ -9115,7 +9129,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     return (
       <div key={o.id} onClick={() => { if (isNewOrder) markSeen.mutate({ kind: "order", refId: o.id }); }} className={pend ? "rounded-xl ring-2 ring-[var(--alert)]" : isNewOrder ? "rounded-xl ring-2 ring-[var(--gold)]" : ""}>
         {o.paymentStatus === "pending" ? (
-          <p className="rounded-t-xl bg-[var(--gold)] px-3 py-1.5 text-xs font-bold text-[var(--gold-ink)]">{t("paygate.title")} — {t("paygate.under")}</p>
+          <p className="rounded-t-xl bg-[var(--gold)] px-3 py-1.5 text-xs font-bold text-[var(--gold-ink)]">💳 {t("paygate.title")} — {t("paygate.under")}</p>
         ) : pend && <p className="rounded-t-xl bg-[var(--alert)] px-3 py-1.5 text-xs font-bold text-[var(--alert-ink)]">● {t("sd.pendingShipment")} — {t("notif.pendingAlert")}</p>}
         {isNewOrder && <p className="flex items-center gap-2 px-1 pt-1.5"><NewBadge /><span className="text-xs font-bold text-[var(--text)]">{t("act.title")}</span></p>}
         <OrderCard order={o} codActor={{ role: "admin", id: user.id }} />
@@ -9129,7 +9143,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         )}
         {o.status === "Shipped" && (
           <div className="mt-2 flex flex-wrap items-center gap-2 px-1 pb-1">
-            <span className="rounded-full bg-[var(--amber-bg)] px-2 py-1 text-[11px] font-bold text-[var(--text)]">{t("sord.waitingApproval")}</span>
+            <span className="rounded-full bg-[var(--amber-bg)] px-2 py-1 text-[11px] font-bold text-[var(--text)]">⏳ {t("sord.waitingApproval")}</span>
             <button type="button" aria-label={`Approve shipment and complete order ${o.id}`} disabled={reviewShip.isPending} onClick={(e) => { e.stopPropagation(); reviewShip.mutate({ orderId: o.id, decision: "approve" }); }} className={goldBtn + " px-3 py-1.5 text-xs"}>✅ {t("sord.approveBtn")}</button>
             <button type="button" aria-label={`Return order ${o.id} to pending`} disabled={reviewShip.isPending} onClick={(e) => { e.stopPropagation(); reviewShip.mutate({ orderId: o.id, decision: "return" }); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>↩ {t("sord.returnPending")}</button>
           </div>
@@ -9450,7 +9464,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               ) : (
                 <div className="mt-3 flex max-h-[26rem] flex-col gap-2 overflow-y-auto pr-1">
                   {(activity.data?.events ?? []).map((ev) => {
-                    const icon = ev.kind === "order" ? "" : ev.kind === "chat" ? "" : ev.kind === "wallet" ? "" : ev.kind === "ticket" ? "" : "";
+                    const icon = ev.kind === "order" ? "🛒" : ev.kind === "chat" ? "💬" : ev.kind === "wallet" ? "👛" : ev.kind === "ticket" ? "🎫" : "🔑";
                     const what = ev.kind === "order" ? t("act.placedOrder") : ev.kind === "chat" ? t("act.sentChat") : ev.kind === "wallet" ? t("act.walletReq") : ev.kind === "ticket" ? t("act.openedTicket") : t("act.askedReset");
                     const hkey = `${ev.kind}:${ev.refId}`;
                     return (
@@ -9497,14 +9511,14 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               ].map((s) => (<button key={s.label} type="button" aria-label={`${s.label}: ${s.value}`} onClick={() => setSection(s.go)} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-center"><p className="font-display text-lg font-extrabold text-[var(--text)]">{s.value}</p><p className="mt-0.5 text-xs text-[var(--dim)]">{s.label} →</p></button>))}
             </div>
             <h4 className="mt-6 font-display font-bold text-[var(--text)]">{t("adm.recentActivity")}</h4>
-            {(ov.recentNotifications ?? []).length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("act.none")}</p> : <div className="mt-2 flex flex-col gap-2">{(ov.recentNotifications ?? []).map((n) => (<div key={n.id} className="flex flex-wrap gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><span aria-hidden></span><strong>{n.sellerName}</strong><span className="text-[var(--dim)]">Order #{n.orderId} · {n.productName} · {fmt(n.amount)}</span><span className="ml-auto text-xs text-[var(--dim)]">{new Date(n.createdAt).toLocaleString()}</span></div>))}</div>}
+            {(ov.recentNotifications ?? []).length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("act.none")}</p> : <div className="mt-2 flex flex-col gap-2">{(ov.recentNotifications ?? []).map((n) => (<div key={n.id} className="flex flex-wrap gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><span aria-hidden>🔔</span><strong>{n.sellerName}</strong><span className="text-[var(--dim)]">Order #{n.orderId} · {n.productName} · {fmt(n.amount)}</span><span className="ml-auto text-xs text-[var(--dim)]">{new Date(n.createdAt).toLocaleString()}</span></div>))}</div>}
           </div>)}
 
           {section === "sellers" && (<div>
             {!selectedSeller ? (<>
               <div className="flex flex-wrap items-center gap-3">
                 <h3 className="font-display text-lg font-extrabold text-[var(--text)]">{t("adm.sec.sellers")} <span className="text-[var(--dim)]">({apps.length})</span></h3>
-                {pendingSellerCount > 0 && <span className="rounded-full bg-[var(--amber-bg)] px-2.5 py-1 text-xs font-bold text-[var(--gold)]">{pendingSellerCount} {t("adm.pendingCount")}</span>}
+                {pendingSellerCount > 0 && <span className="rounded-full bg-[var(--amber-bg)] px-2.5 py-1 text-xs font-bold text-[var(--gold)]">⏳ {pendingSellerCount} {t("adm.pendingCount")}</span>}
                 <span className="relative ml-auto w-full sm:w-72">
                   <input value={sellerSearch} onChange={(e) => setSellerSearch(e.target.value)} placeholder={t("aord.searchShopsPh")} className={inputCls + " w-full rounded-full! px-4!"} aria-label="Search sellers by shop name, seller name, email or phone" />
                   {sellerSearch.trim() !== "" && sellerApps.length > 0 && (
@@ -9524,7 +9538,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               </div>
               {sellerSearch.trim() !== "" && sellerApps.length === 0 && apps.length > 0 && <p className="mt-2 text-sm text-[var(--dim)]">{t("aord.noShopMatch")}</p>}
               {apps.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noApplications")}</p> : <div className="mt-3 flex flex-col gap-3">{sellerApps.map((a) => (<div key={a.id} className={`rounded-xl border bg-[var(--surface)] p-4 ${a.verificationStatus === "pending" ? "border-2 border-[var(--gold)] shadow-[0_0_0_3px_var(--amber-bg)]" : "border-[var(--border)]"}`}>
-                <div className="flex flex-wrap items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><div className="min-w-0"><strong className="text-[var(--text)]">{a.storeName ?? a.name}</strong><p className="text-xs text-[var(--dim)]">{a.name} · {a.email ?? ""}{a.phone ? ` · ${fmtPhone(a.phone, a.country)}` : ""} · {a.city ?? ""}{a.state ? `, ${a.state}` : ""}</p></div>{a.verificationStatus === "approved" ? <VerifiedBadge /> : <StatusBadge status={a.verificationStatus} />}{awaitingChat.has(a.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">{t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{t("adm.joined")}: {new Date(a.createdAt).toLocaleDateString()}</span></div>
+                <div className="flex flex-wrap items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><div className="min-w-0"><strong className="text-[var(--text)]">{a.storeName ?? a.name}</strong><p className="text-xs text-[var(--dim)]">{a.name} · {a.email ?? ""}{a.phone ? ` · ${fmtPhone(a.phone, a.country)}` : ""} · {a.city ?? ""}{a.state ? `, ${a.state}` : ""}</p></div>{a.verificationStatus === "approved" ? <VerifiedBadge /> : <StatusBadge status={a.verificationStatus} />}{awaitingChat.has(a.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">💬 {t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{t("adm.joined")}: {new Date(a.createdAt).toLocaleDateString()}</span></div>
                 <div className="mt-3 grid grid-cols-2 gap-2 min-[520px]:grid-cols-5">
                   {[
                     { label: t("w.balance"), value: fmt(a.walletBalance), strong: true },
@@ -9542,7 +9556,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" aria-label={`View seller ${a.name}`} onClick={() => { setSelectedSellerId(a.id); setSellerTab("personal"); setCreditOk(null); setCreditErr(null); setQuickQty({}); setQuickErr(null); setQuickOk(null); setNoticeResult(null); setNoticeOpenOrderId(null); setNoticeGeneral(""); setVerifyMsg(null); setRejectReason(""); }} className={primaryBtn + " px-3 py-2 text-xs"}>{t("adm.viewSeller")}</button>
                   {a.verificationStatus === "pending" && <><button type="button" aria-label={`Approve seller ${a.name}`} disabled={review.isPending} onClick={() => { if (window.confirm(t("adm.confirmApprove"))) review.mutate({ sellerId: a.id, decision: "approved" }); }} className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">✓ {t("adm.approve")}</button><button type="button" aria-label={`Reject seller ${a.name}`} disabled={review.isPending} onClick={() => { if (window.confirm(t("adm.confirmReject"))) review.mutate({ sellerId: a.id, decision: "rejected" }); }} className="rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></>}
-                  <button type="button" aria-label={`Delete seller account ${a.name}`} onClick={() => setDeleteTarget({ id: a.id, role: "seller", title: a.name, detail: `${a.storeName ?? ""} · ${a.email ?? ""} · ${a.phone ? `${fmtPhone(a.phone, a.country)}` : ""}` })} className="rounded-lg border border-rose-300 px-3 py-2 text-xs font-bold text-rose-600">{t("del.sellerBtn")}</button>
+                  <button type="button" aria-label={`Delete seller account ${a.name}`} onClick={() => setDeleteTarget({ id: a.id, role: "seller", title: a.name, detail: `${a.storeName ?? ""} · ${a.email ?? ""} · ${a.phone ? `${fmtPhone(a.phone, a.country)}` : ""}` })} className="rounded-lg border border-rose-300 px-3 py-2 text-xs font-bold text-rose-600">🗑 {t("del.sellerBtn")}</button>
                 </div>
               </div>))}</div>}
             </>) : (<>
@@ -9638,7 +9652,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 {ratingMsg && ratingMsg.sellerId === selectedSeller.id && <p role="status" className={`mt-2 text-sm font-semibold ${ratingMsg.ok ? "text-[var(--success-text-soft)]" : "text-rose-600"}`}>{ratingMsg.text}</p>}
               </div>
               <div className={`mt-5 rounded-xl border-2 p-4 ${selectedSeller.verificationStatus === "pending" ? "border-[var(--gold)] bg-[var(--amber-bg)]" : selectedSeller.verificationStatus === "approved" ? "border-emerald-500 bg-[var(--success-bg)]" : "border-rose-400 bg-[var(--danger-bg)]"}`}>
-                <h4 className="font-display font-bold text-[var(--text)]">{t("adm.verifyTitle")}</h4>
+                <h4 className="font-display font-bold text-[var(--text)]">🛡 {t("adm.verifyTitle")}</h4>
                 {selectedSeller.verificationStatus === "approved" ? (
                   <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-[var(--text)]">{t("adm.nowVerified")} <VerifiedBadge /></p>
                 ) : selectedSeller.verificationStatus === "rejected" ? (
@@ -9660,7 +9674,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               </div>
                             {renderSetUserPassword({ id: selectedSeller.id, name: selectedSeller.name })}
               <div className="mt-5 rounded-xl border border-rose-300 bg-[var(--danger-bg)] p-4">
-                <button type="button" aria-label={`Delete seller account ${selectedSeller.name}`} onClick={() => setDeleteTarget({ id: selectedSeller.id, role: "seller", title: selectedSeller.name, detail: `${selectedSeller.storeName ?? ""} · ${selectedSeller.email ?? ""} · ${selectedSeller.phone ? `${fmtPhone(selectedSeller.phone, selectedSeller.country)}` : ""}` })} className="rounded-lg bg-rose-600 px-4 py-2 font-display text-sm font-bold text-white">{t("del.sellerBtn")}</button>
+                <button type="button" aria-label={`Delete seller account ${selectedSeller.name}`} onClick={() => setDeleteTarget({ id: selectedSeller.id, role: "seller", title: selectedSeller.name, detail: `${selectedSeller.storeName ?? ""} · ${selectedSeller.email ?? ""} · ${selectedSeller.phone ? `${fmtPhone(selectedSeller.phone, selectedSeller.country)}` : ""}` })} className="rounded-lg bg-rose-600 px-4 py-2 font-display text-sm font-bold text-white">🗑 {t("del.sellerBtn")}</button>
               </div>
               </div>)}
               {sellerTab === "orders" && (<div role="tabpanel">
@@ -9692,7 +9706,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               {renderWalletStatement()}
               {sellerFinance.data ? <FinanceOrdersLedger finance={sellerFinance.data} /> : <p className="mt-2 text-sm text-[var(--dim)]">{t("common.loading")}</p>}
               <form className="mt-5 rounded-xl border-2 border-[var(--accent)]/25 bg-[var(--surface)] p-4" onSubmit={(e) => { e.preventDefault(); setCreditOk(null); const amt = parseFloat(creditAmount) || 0; if (!(amt > 0)) { setCreditErr("Amount must be more than zero — please enter a valid amount."); return; } setCreditErr(null); credit.mutate(); }}>
-                <h4 className="font-display font-bold text-[var(--text)]">{t("adm.addAmount")}</h4>
+                <h4 className="font-display font-bold text-[var(--text)]">💰 {t("adm.addAmount")}</h4>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <Field label={`${t("w.amount")} (${currency === "INR" ? "₹" : currency === "USD" ? "$" : "₮"})`}><input type="number" min={0} step="any" value={creditAmount} onChange={(e) => setCreditAmount(e.target.value)} className={inputCls} aria-label="Amount to add to seller wallet" /></Field>
                   <Field label={t("adm.addAmountNote")}><input value={creditNote} onChange={(e) => setCreditNote(e.target.value)} className={inputCls} aria-label="Reason for adding amount" /></Field>
@@ -9702,7 +9716,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <button type="submit" disabled={credit.isPending} className={primaryBtn + " mt-3"}>{t("adm.addAmountBtn")}</button>
               </form>
               <form className="mt-4 rounded-xl border-2 border-rose-400/40 bg-[var(--surface)] p-4" onSubmit={(e) => { e.preventDefault(); setAwOk(null); const amt = toInr(parseFloat(awAmount) || 0, currency); if (!(amt > 0)) { setAwErr("Amount must be more than zero — please enter the amount to withdraw."); setAwReview(false); return; } if (!awNote.trim()) { setAwErr("Please write a short note / reason for this withdrawal — the customer sees it in the notice."); setAwReview(false); return; } const bal = sellerFinance.data?.availableBalance ?? selectedSeller.walletBalance; if (amt > bal) { setAwErr(`Not enough wallet balance for this withdrawal: it needs ${fmt(amt)} but the available balance is ${fmt(bal)}.`); setAwReview(false); return; } setAwErr(null); setAwReview(true); }}>
-                <h4 className="font-display font-bold text-[var(--text)]">{t("wp.adminWithdraw")}</h4>
+                <h4 className="font-display font-bold text-[var(--text)]">🏦 {t("wp.adminWithdraw")}</h4>
                 <p className="mt-1 text-xs leading-snug text-[var(--dim)]">{t("wp.adminWithdrawSub")}</p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <Field label={`${t("w.amount")} (${currency === "INR" ? "₹" : currency === "USD" ? "$" : "₮"})`}><input type="number" min={0} step="any" value={awAmount} onChange={(e) => { setAwAmount(e.target.value); setAwReview(false); }} className={inputCls} aria-label="Amount to withdraw from seller wallet" /></Field>
@@ -9737,19 +9751,19 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                     {(walletRequests.data?.requests ?? []).filter((r) => r.sellerId === selectedSeller.id).map((r) => (
                       <div key={r.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
                         <div className="flex flex-wrap items-center gap-2 text-sm">
-                          <span aria-hidden>{r.type === "deposit" ? "" : r.type === "admin_credit" ? "" : ""}</span>
+                          <span aria-hidden>{r.type === "deposit" ? "⬇️" : r.type === "admin_credit" ? "💰" : "⬆️"}</span>
                           <strong className="text-[var(--text)]">{r.type === "deposit" ? t("w.typeDeposit") : r.type === "admin_credit" ? t("w.typeAdminCredit") : r.type === "admin_withdraw" ? t("wp.typeAdminWithdrawRow") : t("w.typeWithdraw")} · {fmt(r.amount)}</strong>
                           <StatusBadge status={r.status} />
                           <span className="ml-auto text-xs text-[var(--dim)]">{new Date(r.createdAt).toLocaleString()}</span>
                         </div>
-                        <p className="mt-1 text-sm text-[var(--dim)]">{r.method}{r.reference ? ` · ${r.reference}` : ""}{r.details ? ` · ${r.details}` : ""}{r.note ? ` · ${r.note}` : ""}{r.hasScreenshot ? ` · ${t("dep.shotAttached")}` : ""}</p>
+                        <p className="mt-1 text-sm text-[var(--dim)]">{r.method}{r.reference ? ` · ${r.reference}` : ""}{r.details ? ` · ${r.details}` : ""}{r.note ? ` · ${r.note}` : ""}{r.hasScreenshot ? ` · 📷 ${t("dep.shotAttached")}` : ""}</p>
                         {r.hasScreenshot && <div className="mt-1.5"><DepositScreenshotView txId={r.id} adminId={user.id} /></div>}
                         {r.status === "paid" && (
                           <p className="mt-1 text-sm font-semibold text-[var(--success-text-soft)]">✓ {t("status.paid")}{r.paidAt ? ` · ${t("wp.paidOn")}: ${new Date(r.paidAt).toLocaleString()}` : ""}{r.paymentReference ? ` · ${t("wp.paymentRefWord")}: ${r.paymentReference}` : ""}</p>
                         )}
                         {r.status === "pending" && r.type === "withdraw" && (
                           <div className="mt-2 flex flex-wrap gap-2">
-                            <button type="button" aria-label={`Pay and withdraw wallet request ${r.id}`} disabled={payWithdraw.isPending} onClick={() => { setPayTargetId(payTargetId === r.id ? null : r.id); setPayErr(null); setPayOk(null); setPayRef(""); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">{t("wp.payBtn")}</button>
+                            <button type="button" aria-label={`Pay and withdraw wallet request ${r.id}`} disabled={payWithdraw.isPending} onClick={() => { setPayTargetId(payTargetId === r.id ? null : r.id); setPayErr(null); setPayOk(null); setPayRef(""); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">💸 {t("wp.payBtn")}</button>
                             <button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={() => reviewWallet.mutate({ txId: r.id, decision: "reject" })} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button>
                           </div>
                         )}
@@ -9828,7 +9842,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 </div>
                 {renderSetUserPassword({ id: selectedBuyer.id, name: selectedBuyer.name })}
                 <div className="mt-5 rounded-xl border border-rose-300 bg-[var(--danger-bg)] p-4">
-                  <button type="button" aria-label={`Delete buyer account ${selectedBuyer.name}`} onClick={() => setDeleteTarget({ id: selectedBuyer.id, role: "buyer", title: selectedBuyer.name, detail: `${selectedBuyer.email ?? ""} · ${selectedBuyer.phone ? `${fmtPhone(selectedBuyer.phone, selectedBuyer.country)}` : ""}` })} className="rounded-lg bg-rose-600 px-4 py-2 font-display text-sm font-bold text-white">{t("del.buyerBtn")}</button>
+                  <button type="button" aria-label={`Delete buyer account ${selectedBuyer.name}`} onClick={() => setDeleteTarget({ id: selectedBuyer.id, role: "buyer", title: selectedBuyer.name, detail: `${selectedBuyer.email ?? ""} · ${selectedBuyer.phone ? `${fmtPhone(selectedBuyer.phone, selectedBuyer.country)}` : ""}` })} className="rounded-lg bg-rose-600 px-4 py-2 font-display text-sm font-bold text-white">🗑 {t("del.buyerBtn")}</button>
                 </div>
               </div>)}
               {buyerTab === "orders" && (<div role="tabpanel">
@@ -9864,16 +9878,16 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             </div>
             {userSearch.trim() !== "" && userList.length === 0 && ov.users.length > 0 && <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noUserMatch")}</p>}
             <div className="mt-3 flex flex-col gap-2">{userList.map((u) => { const st = buyerStatById.get(u.id); return (<div key={u.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 text-sm">
-              <div className="flex flex-wrap items-center gap-2"><strong className="text-[var(--text)]">{u.name}</strong><span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-xs font-semibold capitalize">{u.role}</span>{u.role === "seller" && <StatusBadge status={u.verificationStatus} />}{awaitingChat.has(u.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">{t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{u.email ?? ""}{u.phone ? ` · ${fmtPhone(u.phone, u.country)}` : ""}</span></div>
+              <div className="flex flex-wrap items-center gap-2"><strong className="text-[var(--text)]">{u.name}</strong><span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-xs font-semibold capitalize">{u.role}</span>{u.role === "seller" && <StatusBadge status={u.verificationStatus} />}{awaitingChat.has(u.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">💬 {t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{u.email ?? ""}{u.phone ? ` · ${fmtPhone(u.phone, u.country)}` : ""}</span></div>
               {u.storeName && <p className="mt-1 text-xs text-[var(--dim)]">{t("acc.storeWord")}: {u.storeName}</p>}
               {u.role === "buyer" && <p className="mt-1 text-xs text-[var(--dim)]">{t("adm.buyerOrders")}: {st?.orderCount ?? 0} · {t("adm.buyerSpent")}: {fmt(st?.totalSpent ?? 0)}</p>}
               <div className="mt-2 flex flex-wrap gap-2">
                 {u.role === "buyer" && <button type="button" aria-label={`View buyer ${u.name}`} onClick={() => { setSelectedBuyerId(u.id); setBuyerTab("personal"); }} className={primaryBtn + " px-3 py-1.5 text-xs"}>{t("adm.viewBuyer")}</button>}
-                {u.role === "buyer" && <button type="button" aria-label={`Open chat with ${u.name}`} onClick={() => { setSelectedBuyerId(u.id); setBuyerTab("chat"); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>{t("chat.openBtn")}{awaitingChat.has(u.id) ? " ●" : ""}</button>}
-                {u.role === "seller" && <button type="button" aria-label={`Open chat with ${u.name}`} onClick={() => { setSection("sellers"); setSelectedSellerId(u.id); setSellerTab("chat"); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>{t("chat.openBtn")}{awaitingChat.has(u.id) ? " ●" : ""}</button>}
+                {u.role === "buyer" && <button type="button" aria-label={`Open chat with ${u.name}`} onClick={() => { setSelectedBuyerId(u.id); setBuyerTab("chat"); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>💬 {t("chat.openBtn")}{awaitingChat.has(u.id) ? " ●" : ""}</button>}
+                {u.role === "seller" && <button type="button" aria-label={`Open chat with ${u.name}`} onClick={() => { setSection("sellers"); setSelectedSellerId(u.id); setSellerTab("chat"); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>💬 {t("chat.openBtn")}{awaitingChat.has(u.id) ? " ●" : ""}</button>}
                 {u.role === "seller" && <button type="button" aria-label={`Open seller ${u.name}`} onClick={() => { setSection("sellers"); setSelectedSellerId(u.id); setSellerTab("personal"); setQuickQty({}); setQuickErr(null); setQuickOk(null); setNoticeResult(null); setNoticeOpenOrderId(null); }} className={primaryBtn + " px-3 py-1.5 text-xs"}>{t("adm.viewSeller")}</button>}
-                {u.role === "buyer" && <button type="button" aria-label={`Delete buyer account ${u.name}`} onClick={() => setDeleteTarget({ id: u.id, role: "buyer", title: u.name, detail: `${u.email ?? ""} · ${u.phone ? `${fmtPhone(u.phone, u.country)}` : ""}` })} className="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-bold text-rose-600">{t("del.buyerBtn")}</button>}
-                {u.role === "seller" && <button type="button" aria-label={`Delete seller account ${u.name}`} onClick={() => { const a = apps.find((x) => x.id === u.id); setDeleteTarget({ id: u.id, role: "seller", title: u.name, detail: `${a?.storeName ?? u.storeName ?? ""} · ${u.email ?? ""} · ${u.phone ? `${fmtPhone(u.phone, u.country)}` : ""}` }); }} className="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-bold text-rose-600">{t("del.sellerBtn")}</button>}
+                {u.role === "buyer" && <button type="button" aria-label={`Delete buyer account ${u.name}`} onClick={() => setDeleteTarget({ id: u.id, role: "buyer", title: u.name, detail: `${u.email ?? ""} · ${u.phone ? `${fmtPhone(u.phone, u.country)}` : ""}` })} className="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-bold text-rose-600">🗑 {t("del.buyerBtn")}</button>}
+                {u.role === "seller" && <button type="button" aria-label={`Delete seller account ${u.name}`} onClick={() => { const a = apps.find((x) => x.id === u.id); setDeleteTarget({ id: u.id, role: "seller", title: u.name, detail: `${a?.storeName ?? u.storeName ?? ""} · ${u.email ?? ""} · ${u.phone ? `${fmtPhone(u.phone, u.country)}` : ""}` }); }} className="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-bold text-rose-600">🗑 {t("del.sellerBtn")}</button>}
               </div>
             </div>); })}</div>
             </>)}
@@ -9883,7 +9897,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             <div className="flex flex-wrap items-center gap-3">
               <h3 className="font-display text-lg font-extrabold text-[var(--text)]">{t("adm.products")} <span className="text-[var(--dim)]">({products.data?.products.length ?? 0})</span></h3>
               <div className="flex gap-1.5" role="group" aria-label={t("adm.products")}>
-                {([{ id: "list" as const, label: t("adm.products") }, { id: "tools" as const, label: `${t("adm.tools")}` }]).map((tb) => (
+                {([{ id: "list" as const, label: t("adm.products") }, { id: "tools" as const, label: `🧰 ${t("adm.tools")}` }]).map((tb) => (
                   <button key={tb.id} type="button" aria-pressed={prodTab === tb.id} onClick={() => setProdTab(tb.id)} className={`rounded-full px-4 py-2 text-sm font-bold transition ${prodTab === tb.id ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow" : "text-[var(--dim)] hover:text-[var(--text)]"}`}>{tb.label}</button>
                 ))}
               </div>
@@ -9991,7 +10005,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <div className="mt-3">
                 <button type="button" aria-label={t("aord.backToShops")} onClick={() => setOrdersCardFilter(null)} className={ghostBtn + " px-3 py-2 text-xs"}>{t("aord.backToShops")}</button>
                 <h4 className="mt-3 font-display font-bold text-[var(--text)]">
-                  {ordersCardFilter === "pending" ? `${t("sord.secPending")}` : ordersCardFilter === "shipment" ? `${t("sord.secShipment")}` : `✅ ${t("sord.secCompleted")}`} ({ordersByCard[ordersCardFilter].length})
+                  {ordersCardFilter === "pending" ? `📦 ${t("sord.secPending")}` : ordersCardFilter === "shipment" ? `🚚 ${t("sord.secShipment")}` : `✅ ${t("sord.secCompleted")}`} ({ordersByCard[ordersCardFilter].length})
                 </h4>
                 {ordersByCard[ordersCardFilter].length === 0 ? (
                   <p className="mt-2 text-sm text-[var(--dim)]">{t("sord.sectionEmpty")}</p>
@@ -10023,8 +10037,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   </div>
                   <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={selectedShopGroup.shopName}>
                     <span className="rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-bold text-[var(--text)]">{t("adm.totalOrders")}: {selectedShopGroup.total}</span>
-                    <span className="rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-bold text-[var(--text)]">{t("sord.secPending")}: {selectedShopGroup.pending}</span>
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${selectedShopGroup.shipment > 0 ? "bg-[var(--amber-bg)] text-[var(--text)] ring-1 ring-[var(--gold)]" : "bg-[var(--surface-alt)] text-[var(--text)]"}`}>{t("sord.secShipment")}: {selectedShopGroup.shipment}</span>
+                    <span className="rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-bold text-[var(--text)]">📦 {t("sord.secPending")}: {selectedShopGroup.pending}</span>
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${selectedShopGroup.shipment > 0 ? "bg-[var(--amber-bg)] text-[var(--text)] ring-1 ring-[var(--gold)]" : "bg-[var(--surface-alt)] text-[var(--text)]"}`}>🚚 {t("sord.secShipment")}: {selectedShopGroup.shipment}</span>
                     <span className="rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-bold text-[var(--text)]">✅ {t("sord.secCompleted")}: {selectedShopGroup.completed}</span>
                     {selectedShopGroup.cancelled > 0 && <span className="rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-bold text-[var(--dim)]">✕ {trStatus(lang, "Cancelled")}: {selectedShopGroup.cancelled}</span>}
                   </div>
@@ -10035,13 +10049,13 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 {selectedShopGroup.total === 0 ? (
                   <p className="mt-4 text-sm text-[var(--dim)]">{t("aord.noOrdersYet")}</p>
                 ) : ([
-                  { id: "pending", icon: "", label: t("sord.secPending"), list: selectedShopGroup.orders.filter((o) => o.status === "Pending" || o.status === "Confirmed") },
-                  { id: "shipment", icon: "", label: t("sord.secShipment"), list: selectedShopGroup.orders.filter((o) => o.status === "Shipped") },
+                  { id: "pending", icon: "📦", label: t("sord.secPending"), list: selectedShopGroup.orders.filter((o) => o.status === "Pending" || o.status === "Confirmed") },
+                  { id: "shipment", icon: "🚚", label: t("sord.secShipment"), list: selectedShopGroup.orders.filter((o) => o.status === "Shipped") },
                   { id: "completed", icon: "✅", label: t("sord.secCompleted"), list: selectedShopGroup.orders.filter((o) => o.status === "Delivered") },
                   ...(selectedShopGroup.cancelled > 0 ? [{ id: "cancelled", icon: "✕", label: trStatus(lang, "Cancelled"), list: selectedShopGroup.orders.filter((o) => o.status === "Cancelled") }] : []),
                 ] as Array<{ id: string; icon: string; label: string; list: Order[] }>).map((sec) => (
                   <div key={sec.id} className="mt-5">
-                    <h4 className="font-display font-bold text-[var(--text)]">{sec.icon} {sec.label} ({sec.list.length}){sec.id === "shipment" && sec.list.length > 0 && <span className="ml-2 rounded-full bg-[var(--amber-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--text)]">{t("sord.waitingApproval")}</span>}</h4>
+                    <h4 className="font-display font-bold text-[var(--text)]">{sec.icon} {sec.label} ({sec.list.length}){sec.id === "shipment" && sec.list.length > 0 && <span className="ml-2 rounded-full bg-[var(--amber-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--text)]">⏳ {t("sord.waitingApproval")}</span>}</h4>
                     {sec.list.length === 0 ? (
                       <p className="mt-2 text-sm text-[var(--dim)]">{t("sord.sectionEmpty")}</p>
                     ) : (
@@ -10079,7 +10093,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                               <strong className="font-display text-base text-[var(--text)]">{g.shopName}</strong>
                               {g.newCount > 0 && <span className="inline-flex items-center gap-1"><NewBadge /><span className="rounded-full bg-[var(--gold)] px-2 py-0.5 text-[11px] font-extrabold text-[var(--gold-ink)]">{g.newCount} {t("act.newCount")}</span></span>}
                               {g.isDeleted && <span className="rounded-full bg-[var(--danger-bg-strong)] px-2 py-0.5 text-[11px] font-bold text-[var(--danger-text-800)]">{t("aord.deletedCustomer")}</span>}
-                              {g.shipment > 0 && <span className="rounded-full bg-[var(--amber-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--text)]">{g.shipment} {t("sord.waitingApproval")}</span>}
+                              {g.shipment > 0 && <span className="rounded-full bg-[var(--amber-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--text)]">⏳ {g.shipment} {t("sord.waitingApproval")}</span>}
                               {g.total === 0 && <span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold text-[var(--dim)]">{t("aord.noOrdersYet")}</span>}
                             </span>
                             {g.isUnassigned ? (
@@ -10093,8 +10107,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                             {g.total > 0 && (
                               <span className="mt-1.5 flex flex-wrap gap-1.5">
                                 <span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold text-[var(--text)]">{t("adm.totalOrders")}: {g.total}</span>
-                                <span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold text-[var(--text)]">{t("sord.secPending")}: {g.pending}</span>
-                                <span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold text-[var(--text)]">{t("sord.secShipment")}: {g.shipment}</span>
+                                <span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold text-[var(--text)]">📦 {t("sord.secPending")}: {g.pending}</span>
+                                <span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold text-[var(--text)]">🚚 {t("sord.secShipment")}: {g.shipment}</span>
                                 <span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold text-[var(--text)]">✅ {t("sord.secCompleted")}: {g.completed}</span>
                               </span>
                             )}
@@ -10116,8 +10130,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <h3 className="font-display text-lg font-extrabold text-[var(--text)]">{t("adm.sec.wallet")}</h3>
               <div className="flex gap-1.5" role="group" aria-label={t("adm.sec.wallet")}>
                 {([
-                  { id: "wallets" as const, label: `${t("adm.sec.sellers")}`, badge: 0 },
-                  { id: "requests" as const, label: `${t("adm.walletRequests")}`, badge: (walletRequests.data?.requests ?? []).filter((r) => r.status === "pending").length },
+                  { id: "wallets" as const, label: `👛 ${t("adm.sec.sellers")}`, badge: 0 },
+                  { id: "requests" as const, label: `🧾 ${t("adm.walletRequests")}`, badge: (walletRequests.data?.requests ?? []).filter((r) => r.status === "pending").length },
                 ]).map((tb) => (
                   <button key={tb.id} type="button" aria-pressed={walletTab === tb.id} onClick={() => setWalletTab(tb.id)} className={`relative rounded-full px-4 py-2 text-sm font-bold transition ${walletTab === tb.id ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow" : "text-[var(--dim)] hover:text-[var(--text)]"}`}>
                     {tb.label}
@@ -10125,7 +10139,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   </button>
                 ))}
               </div>
-              <button type="button" onClick={() => setSection("settings")} aria-label="Open Deposit Settings in Settings" className={ghostBtn + " ml-auto px-3 py-2 text-[13px]"}>{t("dep.openSettings")}</button>
+              <button type="button" onClick={() => setSection("settings")} aria-label="Open Deposit Settings in Settings" className={ghostBtn + " ml-auto px-3 py-2 text-[13px]"}>💠 {t("dep.openSettings")}</button>
             </div>
             {walletTab === "wallets" && (<>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -10144,7 +10158,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             </>)}
             {walletTab === "requests" && (<div className="mt-3">
             {payOk && <p role="status" className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900">✓ {payOk}</p>}
-            {(walletRequests.data?.requests ?? []).length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noWalletRequests")}</p> : <div className="mt-3 flex flex-col gap-2">{[...(walletRequests.data?.requests ?? [])].sort((a, b) => { const an = newWalletIdSet.has(a.id) ? 1 : 0; const bn = newWalletIdSet.has(b.id) ? 1 : 0; if (an !== bn) return bn - an; return (b.createdAt ?? "").localeCompare(a.createdAt ?? ""); }).map((r) => (<div key={r.id} onClick={() => { if (newWalletIdSet.has(r.id)) markSeen.mutate({ kind: "wallet", refId: r.id }); }} className={`rounded-xl border bg-[var(--surface)] p-3 ${newWalletIdSet.has(r.id) ? "border-[var(--gold)] ring-2 ring-[var(--gold)]/60" : "border-[var(--border)]"}`}><div className="flex flex-wrap items-center gap-2"><span aria-hidden>{r.type === "deposit" ? "" : r.type === "admin_credit" ? "" : r.type === "admin_withdraw" ? "" : ""}</span><strong>{r.type === "deposit" ? t("w.typeDeposit") : r.type === "admin_credit" ? t("w.typeAdminCredit") : r.type === "admin_withdraw" ? t("wp.typeAdminWithdrawRow") : t("w.typeWithdraw")} · {fmt(r.amount)}</strong><StatusBadge status={r.status} />{newWalletIdSet.has(r.id) && <NewBadge />}<span className="ml-auto text-xs text-[var(--dim)]">{new Date(r.createdAt).toLocaleString()}</span></div><p className="mt-1 text-sm text-[var(--dim)]">{r.sellerName}{r.storeName ? ` · ${r.storeName}` : ""} · {r.method}{r.reference ? ` · ${r.reference}` : ""}{r.details ? ` · ${r.details}` : ""}{r.note ? ` · ${r.note}` : ""}{r.hasScreenshot ? ` · ${t("dep.shotAttached")}` : ""}</p>{r.hasScreenshot && <div className="mt-1.5"><DepositScreenshotView txId={r.id} adminId={user.id} /></div>}{r.status === "paid" && <p className="mt-1 text-sm font-semibold text-[var(--success-text-soft)]">✓ {t("status.paid")}{r.paidAt ? ` · ${t("wp.paidOn")}: ${new Date(r.paidAt).toLocaleString()}` : ""}{r.paymentReference ? ` · ${t("wp.paymentRefWord")}: ${r.paymentReference}` : ""}</p>}{r.status === "pending" && r.type === "withdraw" && <div className="mt-2 flex flex-wrap gap-2"><button type="button" aria-label={`Pay and withdraw wallet request ${r.id}`} disabled={payWithdraw.isPending} onClick={(e) => { e.stopPropagation(); setPayTargetId(payTargetId === r.id ? null : r.id); setPayErr(null); setPayOk(null); setPayRef(""); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">{t("wp.payBtn")}</button><button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); reviewWallet.mutate({ txId: r.id, decision: "reject" }); }} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></div>}{r.status === "pending" && r.type !== "withdraw" && <div className="mt-2 flex gap-2"><button type="button" aria-label={`Approve wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); reviewWallet.mutate({ txId: r.id, decision: "approve" }); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✓ {t("adm.approve")}</button><button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); reviewWallet.mutate({ txId: r.id, decision: "reject" }); }} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></div>}{payTargetId === r.id && r.status === "pending" && r.type === "withdraw" && <div onClick={(e) => e.stopPropagation()}><PayWithdrawPanel request={r} paymentRef={payRef} onPaymentRefChange={setPayRef} busy={payWithdraw.isPending} error={payErr} onConfirm={() => payWithdraw.mutate({ txId: r.id, paymentReference: payRef })} onCancel={() => { setPayTargetId(null); setPayErr(null); }} /></div>}</div>))}</div>}
+            {(walletRequests.data?.requests ?? []).length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noWalletRequests")}</p> : <div className="mt-3 flex flex-col gap-2">{[...(walletRequests.data?.requests ?? [])].sort((a, b) => { const an = newWalletIdSet.has(a.id) ? 1 : 0; const bn = newWalletIdSet.has(b.id) ? 1 : 0; if (an !== bn) return bn - an; return (b.createdAt ?? "").localeCompare(a.createdAt ?? ""); }).map((r) => (<div key={r.id} onClick={() => { if (newWalletIdSet.has(r.id)) markSeen.mutate({ kind: "wallet", refId: r.id }); }} className={`rounded-xl border bg-[var(--surface)] p-3 ${newWalletIdSet.has(r.id) ? "border-[var(--gold)] ring-2 ring-[var(--gold)]/60" : "border-[var(--border)]"}`}><div className="flex flex-wrap items-center gap-2"><span aria-hidden>{r.type === "deposit" ? "⬇️" : r.type === "admin_credit" ? "💰" : r.type === "admin_withdraw" ? "🏦" : "⬆️"}</span><strong>{r.type === "deposit" ? t("w.typeDeposit") : r.type === "admin_credit" ? t("w.typeAdminCredit") : r.type === "admin_withdraw" ? t("wp.typeAdminWithdrawRow") : t("w.typeWithdraw")} · {fmt(r.amount)}</strong><StatusBadge status={r.status} />{newWalletIdSet.has(r.id) && <NewBadge />}<span className="ml-auto text-xs text-[var(--dim)]">{new Date(r.createdAt).toLocaleString()}</span></div><p className="mt-1 text-sm text-[var(--dim)]">{r.sellerName}{r.storeName ? ` · ${r.storeName}` : ""} · {r.method}{r.reference ? ` · ${r.reference}` : ""}{r.details ? ` · ${r.details}` : ""}{r.note ? ` · ${r.note}` : ""}{r.hasScreenshot ? ` · 📷 ${t("dep.shotAttached")}` : ""}</p>{r.hasScreenshot && <div className="mt-1.5"><DepositScreenshotView txId={r.id} adminId={user.id} /></div>}{r.status === "paid" && <p className="mt-1 text-sm font-semibold text-[var(--success-text-soft)]">✓ {t("status.paid")}{r.paidAt ? ` · ${t("wp.paidOn")}: ${new Date(r.paidAt).toLocaleString()}` : ""}{r.paymentReference ? ` · ${t("wp.paymentRefWord")}: ${r.paymentReference}` : ""}</p>}{r.status === "pending" && r.type === "withdraw" && <div className="mt-2 flex flex-wrap gap-2"><button type="button" aria-label={`Pay and withdraw wallet request ${r.id}`} disabled={payWithdraw.isPending} onClick={(e) => { e.stopPropagation(); setPayTargetId(payTargetId === r.id ? null : r.id); setPayErr(null); setPayOk(null); setPayRef(""); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">💸 {t("wp.payBtn")}</button><button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); reviewWallet.mutate({ txId: r.id, decision: "reject" }); }} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></div>}{r.status === "pending" && r.type !== "withdraw" && <div className="mt-2 flex gap-2"><button type="button" aria-label={`Approve wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); reviewWallet.mutate({ txId: r.id, decision: "approve" }); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✓ {t("adm.approve")}</button><button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); reviewWallet.mutate({ txId: r.id, decision: "reject" }); }} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></div>}{payTargetId === r.id && r.status === "pending" && r.type === "withdraw" && <div onClick={(e) => e.stopPropagation()}><PayWithdrawPanel request={r} paymentRef={payRef} onPaymentRefChange={setPayRef} busy={payWithdraw.isPending} error={payErr} onConfirm={() => payWithdraw.mutate({ txId: r.id, paymentReference: payRef })} onCancel={() => { setPayTargetId(null); setPayErr(null); }} /></div>}</div>))}</div>}
             </div>)}
           </div>)}
 
@@ -10152,13 +10166,13 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             {/* Support Center sections — Live Chats / Tickets /
                 Password Resets. Click a section, only that shows. */}
             <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 shadow-sm sm:p-4">
-              <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0b7a5e] text-xl text-white shadow-md"></span>
+              <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#0b7a5e] text-xl text-white shadow-md">🎧</span>
               <h3 className="font-display text-lg font-extrabold text-[var(--text)]">{t("adm.supportCenter")}</h3>
               <div className="flex flex-wrap gap-1.5 sm:ml-auto" role="group" aria-label={t("adm.supportCenter")}>
                 {([
-                  { id: "live" as const, label: `${t("adm.liveChats")}`, badge: (chatThreads.data?.threads ?? []).filter((x) => x.awaitingReply).length },
-                  { id: "tickets" as const, label: `${t("adm.tickets")}`, badge: ov.tickets.filter((tk) => tk.status === "Open").length },
-                  { id: "resets" as const, label: `${t("adm.resetRequests")}`, badge: (resetRequests.data?.requests ?? []).filter((r) => r.status === "pending").length },
+                  { id: "live" as const, label: `💬 ${t("adm.liveChats")}`, badge: (chatThreads.data?.threads ?? []).filter((x) => x.awaitingReply).length },
+                  { id: "tickets" as const, label: `🎫 ${t("adm.tickets")}`, badge: ov.tickets.filter((tk) => tk.status === "Open").length },
+                  { id: "resets" as const, label: `🔑 ${t("adm.resetRequests")}`, badge: (resetRequests.data?.requests ?? []).filter((r) => r.status === "pending").length },
                 ]).map((tb) => (
                   <button
                     key={tb.id}
@@ -10233,7 +10247,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   <div ref={threadPanelRef} className="flex min-w-0 scroll-mt-[calc(var(--header-h,3.5rem)+1rem)] flex-col">
                     {!openThread ? (
                       <div className="flex flex-1 flex-col items-center justify-center px-4 py-14 text-center">
-                        <span aria-hidden className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[#0b7a5e]/10 text-3xl"></span>
+                        <span aria-hidden className="flex h-16 w-16 items-center justify-center rounded-3xl bg-[#0b7a5e]/10 text-3xl">🎧</span>
                         <p className="mt-4 font-display text-base font-extrabold text-[var(--text)]">{t("adm.selectChat")}</p>
                         <p className="mt-1 max-w-xs text-sm leading-relaxed text-[var(--dim)]">{t("adm.selectChatSub")}</p>
                       </div>
@@ -10251,7 +10265,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                             </p>
                             <p className="truncate text-xs text-[var(--dim)]">{openThread.customerEmail} · {openThread.messageCount}</p>
                           </div>
-                          <button type="button" aria-label={`Delete chat conversation with ${openThread.customerName}`} onClick={() => setSupportChatDeleteUser(supportChatDeleteUser === openThread.userId ? null : openThread.userId)} className="shrink-0 rounded-full px-2.5 py-1.5 text-xs font-bold text-rose-600 transition hover:bg-[var(--danger-bg)]">{t("chat.deleteBtn")}</button>
+                          <button type="button" aria-label={`Delete chat conversation with ${openThread.customerName}`} onClick={() => setSupportChatDeleteUser(supportChatDeleteUser === openThread.userId ? null : openThread.userId)} className="shrink-0 rounded-full px-2.5 py-1.5 text-xs font-bold text-rose-600 transition hover:bg-[var(--danger-bg)]">🗑 {t("chat.deleteBtn")}</button>
                         </div>
                         {supportChatDeleteUser === openThread.userId && (
                           <div className="mx-4 mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-rose-300 bg-[var(--danger-bg)] px-3 py-2">
@@ -10303,7 +10317,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <button type="button" aria-label={`Cancel delete ticket ${tk.id}`} onClick={() => setTicketDeleteId(null)} className="text-xs font-semibold text-[var(--dim)]">{t("adm.cancel")}</button>
               </div>
             ) : (
-              <button type="button" aria-label={`Delete ticket ${tk.id}`} onClick={() => { setTicketDeleteId(tk.id); setTicketDeleteMsg(null); }} className="mt-2 text-xs font-bold text-rose-600">{t("adm.deleteTicket")}</button>
+              <button type="button" aria-label={`Delete ticket ${tk.id}`} onClick={() => { setTicketDeleteId(tk.id); setTicketDeleteMsg(null); }} className="mt-2 text-xs font-bold text-rose-600">🗑 {t("adm.deleteTicket")}</button>
             )}
             </div>))}</div>}
             </div>)}
@@ -10356,7 +10370,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
              page reads; the preview below renders the same card sellers
              see, from the values currently in the form. */}
             <div className="mt-6 rounded-2xl border-2 border-[var(--gold)]/60 bg-[var(--surface)] p-4">
-              <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">{t("dep.adminTitle")}</h3>
+              <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">💠 {t("dep.adminTitle")}</h3>
               <p className="mt-1 text-sm text-[var(--dim)]">{t("dep.adminSub")}</p>
               <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2.5">
                 <span className="text-sm font-bold text-[var(--text)]">{t("dep.account")}:</span>
@@ -10399,7 +10413,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <DepositAddressCard address={depForm.usdtDepositAddress} network={depForm.depositNetwork} />
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
                   <p className="text-sm font-medium text-[var(--text)]">{depForm.localDepositNote.trim() ? depForm.localDepositNote : t("dep.local")}</p>
-                  <span className={ghostBtn + " mt-2 inline-block px-3 py-2 text-[13px]"}>{t("dep.contact")}</span>
+                  <span className={ghostBtn + " mt-2 inline-block px-3 py-2 text-[13px]"}>💬 {t("dep.contact")}</span>
                 </div>
               </div>
             </div>
@@ -10410,7 +10424,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
              INR or the first currency still ON). English is always ON,
              and the last currency still ON cannot be switched off. */}
             <div className="mt-6 rounded-2xl border-2 border-[var(--gold)]/60 bg-[var(--surface)] p-4">
-              <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">{t("lp.title")}</h3>
+              <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">🌐 {t("lp.title")}</h3>
               <p className="mt-1 text-sm text-[var(--dim)]">{t("lp.sub")}</p>
               <h4 className="mt-4 font-display font-bold text-[var(--text)]">{t("lp.languages")}</h4>
               <div className="mt-2 flex flex-col gap-2">
@@ -10441,7 +10455,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
              server-side); USDT OFF also hides the Deposit Address
              card/QR. Existing requests and balances are untouched. */}
             <div className="mt-6 rounded-2xl border-2 border-[var(--gold)]/60 bg-[var(--surface)] p-4">
-              <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">{t("pm.title")}</h3>
+              <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">💳 {t("pm.title")}</h3>
               <p className="mt-1 text-sm text-[var(--dim)]">{t("pm.sub")}</p>
               <div className="mt-3 flex flex-col gap-2">
                 <SwitchRow label={t("pm.upi")} checked={pmForm.upiEnabled} onToggle={() => { setPmForm({ ...pmForm, upiEnabled: !pmForm.upiEnabled }); setPmOk(null); }} switchLabel="UPI payment method ON or OFF" />
@@ -10458,16 +10472,16 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
              duplicate anything. After a restore, sign in again with the
              original admin account — sessions are not in the backup. */}
             <div className="mt-6 rounded-2xl border-2 border-[var(--gold)]/60 bg-[var(--surface)] p-4">
-              <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">{t("bk.title")}</h3>
+              <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">💾 {t("bk.title")}</h3>
               <p className="mt-1 text-sm text-[var(--dim)]">{t("bk.sub")}</p>
               <p className="mt-1 text-sm font-semibold text-[var(--text)]">{t("bk.note")}</p>
               <div className="mt-3">
-                <button type="button" disabled={exportBackup.isPending} onClick={() => { setBkErr(null); setBkMsg(null); exportBackup.mutate(); }} className={primaryBtn}>{exportBackup.isPending ? t("bk.downloading") : `${t("bk.download")}`}</button>
+                <button type="button" disabled={exportBackup.isPending} onClick={() => { setBkErr(null); setBkMsg(null); exportBackup.mutate(); }} className={primaryBtn}>{exportBackup.isPending ? t("bk.downloading") : `⬇️ ${t("bk.download")}`}</button>
               </div>
               <div className="mt-4 flex flex-col gap-2">
                 <label className="text-sm font-bold text-[var(--text)]" htmlFor="bk-file">{t("bk.chooseFile")}</label>
                 <input id="bk-file" type="file" accept=".json,application/json" onChange={(e) => { setBkFile(e.target.files?.[0] ?? null); setBkErr(null); setBkMsg(null); }} className={inputCls} aria-label={t("bk.chooseFile")} />
-                <div><button type="button" disabled={importBackup.isPending} onClick={() => { void runRestore(); }} className={primaryBtn}>{importBackup.isPending ? t("bk.restoring") : `${t("bk.restore")}`}</button></div>
+                <div><button type="button" disabled={importBackup.isPending} onClick={() => { void runRestore(); }} className={primaryBtn}>{importBackup.isPending ? t("bk.restoring") : `⬆️ ${t("bk.restore")}`}</button></div>
               </div>
               {bkMsg && <p role="status" className="mt-3 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {bkMsg}</p>}
               {bkErr && <p role="alert" className="mt-3 text-sm font-semibold text-rose-600">⚠ {bkErr}</p>}
@@ -10500,8 +10514,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                         <p className="mt-0.5 text-xs text-[var(--dim)]">{a.email ?? ""}{a.createdByEmail ? ` · ${t("adm.createdBy")}: ${a.createdByEmail}` : ""}</p>
                         {canManage && (
                           <div className="mt-2 flex flex-wrap gap-2">
-                            <button type="button" aria-label={`Reset password for admin ${a.email ?? a.name}`} onClick={() => { setResetTargetId(resetTargetId === a.id ? null : a.id); setResetForm({ newPassword: "", confirmPassword: "", actorPassword: "" }); setResetTouched(false); setResetServerErr(null); setResetOk(null); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>{t("adm.resetPwFor")}</button>
-                            <button type="button" aria-label={`Remove admin ${a.email ?? a.name}`} onClick={() => { setRemoveTarget({ id: a.id, name: a.name, email: a.email ?? "" }); setRemovePassword(""); setRemoveTouched(false); setRemoveServerErr(null); setRemoveOk(null); }} className="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-bold text-rose-600">{t("adm.removeAdminBtn")}</button>
+                            <button type="button" aria-label={`Reset password for admin ${a.email ?? a.name}`} onClick={() => { setResetTargetId(resetTargetId === a.id ? null : a.id); setResetForm({ newPassword: "", confirmPassword: "", actorPassword: "" }); setResetTouched(false); setResetServerErr(null); setResetOk(null); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>🔑 {t("adm.resetPwFor")}</button>
+                            <button type="button" aria-label={`Remove admin ${a.email ?? a.name}`} onClick={() => { setRemoveTarget({ id: a.id, name: a.name, email: a.email ?? "" }); setRemovePassword(""); setRemoveTouched(false); setRemoveServerErr(null); setRemoveOk(null); }} className="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-bold text-rose-600">🗑 {t("adm.removeAdminBtn")}</button>
                           </div>
                         )}
                         {canManage && resetTargetId === a.id && (
@@ -10534,7 +10548,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 </form>
 
                 <form className="flex flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4" noValidate onSubmit={(e) => { e.preventDefault(); setPwTouched(true); setPwServerErr(null); if (pwErrors().length > 0) return; changePw.mutate(); }}>
-                  <div><h4 className="font-display font-bold text-[var(--text)]">{t("adm.changePassword")}</h4><p className="mt-0.5 text-xs text-[var(--dim)]">{t("adm.changePasswordSub")}</p></div>
+                  <div><h4 className="font-display font-bold text-[var(--text)]">🔑 {t("adm.changePassword")}</h4><p className="mt-0.5 text-xs text-[var(--dim)]">{t("adm.changePasswordSub")}</p></div>
                   {pwTouched && pwErrors().length > 0 && <ValidationSummary sectionLabel={t("adm.changePassword")} items={pwErrors().map((e) => ({ label: e.label, msg: e.msg }))} />}
                   <Field label={t("adm.currentPassword")}><input type="password" value={pwForm.currentPassword} onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })} className={errInputCls(!!(pwTouched && pwErrors().find((x) => x.key === "currentPassword")))} aria-label="Your current password" /><FieldError msg={pwTouched ? pwErrors().find((x) => x.key === "currentPassword")?.msg : undefined} /></Field>
                   <Field label={t("adm.newPassword")}><input type="password" value={pwForm.newPassword} onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })} className={errInputCls(!!(pwTouched && pwErrors().find((x) => x.key === "newPassword")))} aria-label="Your new password" /><FieldError msg={pwTouched ? pwErrors().find((x) => x.key === "newPassword")?.msg : undefined} /></Field>
@@ -10737,7 +10751,7 @@ async function readDepositScreenshot(
   return { ok: true, att: { fileName: file.name, contentType: enc.mimeType || file.type, dataBase64: enc.dataBase64 } };
 }
 
-// The picker + pending-file chip shown next to a chat message input.
+// The 📎 picker + pending-file chip shown next to a chat message input.
 function ChatAttachPicker({
   pending,
   onPick,
@@ -10769,10 +10783,11 @@ function ChatAttachPicker({
         title={t("sup.attach")}
         className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-lg shadow-sm transition hover:shadow"
       >
-              </label>
+        📎
+      </label>
       {pending && (
         <span className="flex min-w-0 max-w-44 items-center gap-1 rounded-lg bg-[var(--surface-alt)] px-2 py-1 text-xs font-semibold text-[var(--text)]">
-          <span className="truncate">{pending.fileName}</span>
+          <span className="truncate">📎 {pending.fileName}</span>
           <button type="button" aria-label={t("sup.removeAttachment")} onClick={onClear} className="shrink-0 px-1 font-bold text-rose-600">
             ✕
           </button>
@@ -10810,7 +10825,7 @@ function ChatAttachmentView({ m, requesterId }: { m: ChatMessage; requesterId: n
         </button>
       ) : (
         <div className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2 text-[var(--text)]">
-          <span className="text-base">{isPdf ? "" : ""}</span>
+          <span className="text-base">{isPdf ? "📄" : "📎"}</span>
           <span className="min-w-0 max-w-48 truncate text-xs font-bold">{name}</span>
           {size ? <span className="text-[10px] text-[var(--dim)]">{formatBytes(size)}</span> : null}
           {url && (
@@ -10825,7 +10840,7 @@ function ChatAttachmentView({ m, requesterId }: { m: ChatMessage; requesterId: n
           )}
         </div>
       )}
-      {isImage && url && <p className="mt-0.5 text-[10px] opacity-70">{name}</p>}
+      {isImage && url && <p className="mt-0.5 text-[10px] opacity-70">📎 {name}</p>}
       {viewing && url && (
         <div className="fixed inset-0 z-[70] flex items-start justify-center overflow-y-auto bg-black/70 p-3" role="dialog" aria-modal="true" aria-label={name}>
           <div className="my-6 w-full max-w-3xl rounded-2xl bg-[var(--surface)] p-4 shadow-2xl">
@@ -11130,7 +11145,7 @@ function LiveChat({
       </div>
       {!user || user.role === "admin" ? (
         <div className="flex flex-1 flex-col items-center justify-center bg-[var(--bg)] px-4 py-10 text-center" style={chatBgStyle}>
-          <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0b7a5e] text-2xl text-white shadow-md"></span>
+          <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0b7a5e] text-2xl text-white shadow-md">🎧</span>
           <h4 className="mt-4 font-display text-lg font-extrabold text-[var(--text)]">{t("sup.welcomeT")}</h4>
           <p className="mt-1 max-w-sm text-sm leading-relaxed text-[var(--dim)]">{user ? t("sup.adminNote") : t("sup.liveSignIn")}</p>
           {!user && (
@@ -11158,7 +11173,7 @@ function LiveChat({
                 <p className="py-4 text-center text-sm text-[var(--dim)]">{t("common.loading")}</p>
               ) : messages.length === 0 ? (
                 <div className="flex flex-1 flex-col items-center justify-center px-4 py-6 text-center">
-                  <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0b7a5e] text-2xl text-white shadow-md"></span>
+                  <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0b7a5e] text-2xl text-white shadow-md">🎧</span>
                   <h4 className="mt-3.5 font-display text-lg font-extrabold text-[var(--text)]">{t("sup.welcomeT")}</h4>
                   <p className="mt-1 max-w-sm text-sm leading-relaxed text-[var(--dim)]">{t("sup.welcomeSub")}</p>
                   <div className="mt-4 flex flex-wrap justify-center gap-2">
@@ -11327,8 +11342,8 @@ function SupportView({
           pills for the channels the Admin has switched on. */}
       <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-sm" role="tablist" aria-label={t("sup.title")}>
         {([
-          { id: "live" as const, label: `${t("sup.tabLive")}`, badge: chatUnread },
-          { id: "tickets" as const, label: `${t("sup.tabTickets")}`, badge: 0 },
+          { id: "live" as const, label: `💬 ${t("sup.tabLive")}`, badge: chatUnread },
+          { id: "tickets" as const, label: `🎫 ${t("sup.tabTickets")}`, badge: 0 },
           { id: "faq" as const, label: `❓ ${t("sup.tabFaq")}`, badge: 0 },
         ]).map((tb) => (
           <button
@@ -11922,7 +11937,7 @@ export function App() {
   // is kept off the Admin Panel itself, so its appearance never changes.
   const liveTheme = settings.data?.storefrontTheme ?? "premium";
   const effectiveTheme = themePreview ?? liveTheme;
-  const storefrontThemeClass = view === "admin" ? " admin-old" : effectiveTheme === "fresh" ? " theme-fresh" : " theme-premium";
+  const storefrontThemeClass = effectiveTheme === "fresh" && view !== "admin" ? " theme-fresh" : "";
   // Admin-chosen store design (settings): colour scheme recolours the
   // whole store for everyone; layout design rearranges the chrome.
   const colorScheme = settings.data?.colorScheme ?? "navy";
@@ -12141,7 +12156,7 @@ export function App() {
   const iconChat = (<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={navIconCls}><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.6 0-3.1-.4-4.4-1.2L3 20l1.2-5.1A8.5 8.5 0 1 1 21 11.5Z" /><path d="M8 11.5h8" /><path d="M8 8.5h5" /></svg>);
   const iconUser = (<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={navIconCls}><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6" /></svg>);
   const iconGear = (<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={navIconCls}><circle cx="12" cy="12" r="3.5" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19" /></svg>);
-  // New footer Cart icon: a shopping bag (replaces the old emoji).
+  // New footer Cart icon: a shopping bag (replaces the old 🛒 emoji).
   const iconBag = (<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={navIconCls}><path d="M5.5 8h13l-1.1 12.2a2 2 0 0 1-2 1.8H8.6a2 2 0 0 1-2-1.8L5.5 8Z" /><path d="M8.5 10.5V6.8a3.5 3.5 0 0 1 7 0v3.7" /></svg>);
   // Footer Filter icon: a funnel — original line art in the same style.
   const iconFilter = (<svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={navIconCls}><path d="M4 6h16" /><path d="M7 12h10" /><path d="M10 18h4" /></svg>);
@@ -12426,7 +12441,7 @@ const NAV: NavItem[] =
             <p className="text-sm text-[var(--dim)]">{ui.t("auth.googleSigningInSub")}</p>
           </div>
         )}
-        <header ref={headerRef} className="site-header sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--surface)]/95 shadow-[0_1px_12px_rgba(18,38,63,0.06)] backdrop-blur pt-safe">
+        <header ref={headerRef} className="site-header sticky top-0 z-40 border-b-2 border-[var(--gold)] bg-[var(--bg)] shadow-[0_1px_16px_rgba(15,23,42,0.10)] pt-safe">
           <div className={`hdr-row mx-auto flex ${containerW} flex-nowrap items-center gap-x-1 sm:gap-x-1.5 px-2 sm:px-4 py-2.5`}>
             <button
               type="button"
@@ -12454,16 +12469,9 @@ const NAV: NavItem[] =
                 {ui.t("acc.sellerDash")}
               </span>
             )}
-            <span className="hdr-tagline ml-2 hidden shrink-0 text-xs font-medium text-[var(--dim)]">
+            <span className="hdr-tagline ml-2 hidden shrink-0 text-xs font-medium text-[var(--dim)] lg:block">
               {ui.t("header.tagline")}
             </span>
-            {view === "shop" && (
-              <label className="mx-6 hidden min-w-0 max-w-xl flex-1 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 focus-within:border-[var(--gold)] focus-within:ring-2 focus-within:ring-[var(--gold)]/20 lg:flex">
-                <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-4 w-4 shrink-0 text-[var(--dim)]"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-                <input value={shopSearch} onChange={(e) => setShopSearch(e.target.value)} placeholder={ui.t("shop.searchPlaceholder")} aria-label={ui.t("shop.searchPlaceholder")} className="min-w-0 flex-1 bg-transparent text-sm text-[var(--text)] outline-none placeholder:text-[var(--dim)]" />
-                <span className="shrink-0 rounded-md bg-[var(--gold)] px-3 py-1 text-xs font-bold text-white">Search</span>
-              </label>
-            )}
             <div className="hdr-actions ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
               
               {user?.role === "seller" && (
@@ -12475,7 +12483,8 @@ const NAV: NavItem[] =
                     aria-expanded={notifOpen}
                     className="hdr-bell relative rounded-full bg-[var(--surface-alt)] px-2 sm:px-2.5 leading-none min-h-11 py-0.5 text-lg"
                   >
-                                        {sellerUnread > 0 && (
+                    🔔
+                    {sellerUnread > 0 && (
                       <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 animate-pulse items-center justify-center rounded-full bg-[var(--alert)] px-1 font-display text-[11px] font-bold text-[var(--alert-ink)]">
                         {sellerUnread > 99 ? "99+" : sellerUnread}
                       </span>
@@ -12484,7 +12493,7 @@ const NAV: NavItem[] =
                   {notifOpen && (
                     <div className="fixed inset-x-3 top-[calc(var(--header-h,3.5rem)+8px)] z-50 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+8px)] sm:w-96 sm:max-w-[calc(100vw-2rem)] sm:rtl:left-0 sm:rtl:right-auto" role="dialog" aria-label={ui.t("notif.title")}>
                       <div className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--accent)] px-3 py-2 text-[var(--accent-ink)]">
-                        <span aria-hidden></span>
+                        <span aria-hidden>🔔</span>
                         <strong className="flex-1 font-display text-sm">{ui.t("notif.title")}{sellerUnread > 0 ? ` (${sellerUnread})` : ""}</strong>
                         <button type="button" aria-label={ui.t("menu.close")} onClick={() => setNotifOpen(false)} className="rounded px-1.5 py-0.5 text-[var(--accent-ink)]">✕</button>
                       </div>
@@ -12500,7 +12509,7 @@ const NAV: NavItem[] =
                               aria-label={`Open order ${n.orderId}`}
                               className={`mb-1 flex w-full gap-2 rounded-lg px-3 py-2 text-left ${!n.isRead ? "border border-[var(--alert)] bg-[var(--alert-bg)]" : "hover:bg-[var(--surface-alt)]"}`}
                             >
-                              <span aria-hidden className="text-lg"></span>
+                              <span aria-hidden className="text-lg">📦</span>
                               <span className="min-w-0 flex-1">
                                 <span className="block text-sm font-bold text-[var(--text)]">{ui.t("notif.newOrder")} — {ui.t("notif.orderWord")} #{n.orderId}</span>
                                 <span className="block truncate text-xs text-[var(--dim)]">{n.productName} · {ui.fmt(n.amount)}</span>
@@ -12525,16 +12534,6 @@ const NAV: NavItem[] =
               )}
               {/* Header Cart removed: buyers reach the cart from the
                   footer Cart tab (new bag icon) instead. */}
-              <select value={lang} onChange={(e) => changeLang(e.target.value as Lang)} aria-label="Language" className="hidden bg-transparent text-sm font-semibold text-[var(--text)] outline-none lg:block">
-                <option value="en">English</option><option value="hi">Hindi</option><option value="ar">Arabic</option>
-              </select>
-              <select value={currency} onChange={(e) => changeCurrency(e.target.value as Currency)} aria-label="Currency" className="hidden bg-transparent text-sm font-semibold text-[var(--text)] outline-none lg:block">
-                <option value="USD">USD ($)</option><option value="INR">INR (₹)</option><option value="USDT">USDT</option>
-              </select>
-              <button type="button" onClick={() => setView("cart")} aria-label="Cart" className="relative hidden items-center gap-1 text-sm font-semibold text-[var(--text)] lg:flex">
-                {dBag} Cart
-                {cartCount > 0 && <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--gold)] px-1 text-[10px] font-bold text-white">{cartCount}</span>}
-              </button>
               <button
                 type="button"
                 onClick={() => changeTheme(theme === "dark" ? "light" : "dark")}
@@ -12605,7 +12604,7 @@ const NAV: NavItem[] =
                 type="button"
                 onClick={() => setView("shop")}
                 aria-current={view === "shop" && !collectionsInView ? "page" : undefined}
-                className={`flex items-center gap-1.5 px-3 py-2 text-[15px] font-semibold focus-visible:outline-none ${view === "shop" && !collectionsInView ? "text-[var(--gold)]" : "text-[var(--text)] hover:text-[var(--gold)]"}`}
+                className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-bold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${view === "shop" && !collectionsInView ? "bg-[var(--accent)] text-[var(--accent-ink)] ring-2 ring-[var(--gold)]" : "bg-[var(--surface)] text-[var(--accent)] hover:shadow-md"}`}
               >
                 {dBag} {ui.t("nav.shop")}
               </button>
@@ -12613,7 +12612,7 @@ const NAV: NavItem[] =
                 type="button"
                 onClick={goCollectionsTop}
                 aria-current={view === "shop" && collectionsInView ? "true" : undefined}
-                className={`flex items-center gap-1.5 px-3 py-2 text-[15px] font-semibold focus-visible:outline-none ${view === "shop" && collectionsInView ? "text-[var(--gold)]" : "text-[var(--text)] hover:text-[var(--gold)]"}`}
+                className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-bold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${view === "shop" && collectionsInView ? "bg-[var(--accent)] text-[var(--accent-ink)] ring-2 ring-[var(--gold)]" : "bg-[var(--surface)] text-[var(--accent)] hover:shadow-md"}`}
               >
                 {aGrid} {ui.t("menu.categories")}
               </button>
@@ -12622,15 +12621,14 @@ const NAV: NavItem[] =
                 type="button"
                 onClick={() => (user?.role === "seller" ? goSellerTab("home") : goBecomeSeller())}
                 aria-current={user?.role === "seller" && view === "seller" ? "page" : undefined}
-                className={`flex items-center gap-1.5 px-3 py-2 text-[15px] font-semibold focus-visible:outline-none ${user?.role === "seller" && view === "seller" ? "text-[var(--gold)]" : "text-[var(--text)] hover:text-[var(--gold)]"}`}
+                className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-[15px] font-bold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${user?.role === "seller" && view === "seller" ? "bg-[var(--accent)] text-[var(--accent-ink)] ring-2 ring-[var(--gold)]" : "bg-[var(--surface)] text-[var(--accent)] hover:shadow-md"}`}
               >
                 {aStore} {user?.role === "seller" ? ui.t("acc.sellerDash") : ui.t("menu.becomeSeller")}
               </button>
               )}
-              <button type="button" onClick={goSupport} className="flex items-center gap-1.5 px-3 py-2 text-[15px] font-semibold text-[var(--text)] hover:text-[var(--gold)]">Help <span aria-hidden>⌄</span></button>
               <span className="flex-1" />
               {view === "shop" && (
-              <label className="flex min-w-0 max-w-xs flex-1 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 focus-within:ring-2 focus-within:ring-[var(--gold)] lg:hidden">
+              <label className="flex min-w-0 max-w-xs flex-1 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-[var(--gold)]">
                 <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className="h-4 w-4 shrink-0 text-[var(--dim)]">
                   <circle cx="11" cy="11" r="7" />
                   <path d="m20 20-3.5-3.5" />
@@ -12724,7 +12722,7 @@ const NAV: NavItem[] =
                 </button>
                 {installPrompt && !isInstalled && (
                   <button type="button" onClick={async () => { const p = installPrompt; setInstallPrompt(null); setDrawerOpen(false); try { await p.prompt(); } catch {} }} className={drawerRowCls + " border border-[var(--gold)] bg-[var(--accent-soft)]"}>
-                    <span aria-hidden className="flex leading-none"></span>
+                    <span aria-hidden className="flex leading-none">📲</span>
                     <span className="min-w-0 flex-1 text-left"><span className="block text-sm font-bold">{ui.t("menu.installApp")}</span><span className="block text-xs font-medium text-[var(--dim)]">{ui.t("menu.installAppSub")}</span></span>
                   </button>
                 )}
@@ -12882,7 +12880,7 @@ const NAV: NavItem[] =
         <main className={`mx-auto ${containerW} px-3 pt-3 min-[400px]:px-4 ${(layoutDesign === "menu" || layoutDesign === "minimal") ? "pb-10" : "pb-28 sm:pb-24"}`}>
           {user && user.mustChangePassword && user.role !== "admin" && (
             <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border-2 border-amber-400 bg-[var(--amber-bg)] px-4 py-3">
-              <p className="min-w-0 flex-1 text-sm font-bold text-[var(--text)]">{ui.t("cp.tempNotice")}</p>
+              <p className="min-w-0 flex-1 text-sm font-bold text-[var(--text)]">🔑 {ui.t("cp.tempNotice")}</p>
               <button type="button" onClick={() => (user.role === "seller" ? goSellerTab("my") : setView("account"))} className={primaryBtn + " px-3 py-2 text-[13px]"}>{ui.t("cp.tempBtn")}</button>
             </div>
           )}
@@ -13122,7 +13120,7 @@ const NAV: NavItem[] =
         {view !== "seller" && view !== "admin" && user?.role !== "seller" && layoutDesign !== "menu" && layoutDesign !== "minimal" && (
         <nav
           aria-label="Desktop navigation"
-          className={`scrollbar-none fixed bottom-5 left-1/2 z-40 hidden max-w-[calc(100vw-1.5rem)] -translate-x-1/2 gap-1 overflow-x-auto rounded-full border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.12)] transition-all duration-300 ${navHidden ? "translate-y-[160%] opacity-0 pointer-events-none" : ""}`}
+          className={`scrollbar-none fixed bottom-5 left-1/2 z-40 hidden max-w-[calc(100vw-1.5rem)] -translate-x-1/2 gap-1 overflow-x-auto rounded-full border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-[0_8px_28px_rgba(15,23,42,0.12)] transition-all duration-300 sm:flex ${navHidden ? "translate-y-[160%] opacity-0 pointer-events-none" : ""}`}
         >
           {NAV.map((n) => (
             <button

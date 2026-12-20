@@ -65,9 +65,9 @@ export const STR = {
 
   // Shop
   "hero.title": {
-    en: "Everyday essentials, thoughtfully selected",
+    en: "Every category, honest prices — delivered to your door.",
     hi: "हर कैटेगरी, सही दाम — सीधे आपके घर तक।", ar: "كل الفئات، أسعار صادقة — تصلك حتى باب منزلك."},
-  "hero.sub": { en: "A curated marketplace for the things you use, wear, and love every day.", hi: "डिलीवरी पर या पहले भुगतान करें। विक्रेता तय मुनाफ़ा कमाएँ — स्टॉक नहीं खरीदना।" , ar: "ادفع عند الاستلام أو أولاً. البائعون يربحون الربح المحدد — دون شراء مخزون."},
+  "hero.sub": { en: "Pay on delivery or pay first. Sellers earn marked profit — no stock to buy.", hi: "डिलीवरी पर या पहले भुगतान करें। विक्रेता तय मुनाफ़ा कमाएँ — स्टॉक नहीं खरीदना।" , ar: "ادفع عند الاستلام أو أولاً. البائعون يربحون الربح المحدد — دون شراء مخزون."},
   "hero.sellerCta": {
     en: "Open My Store / Earnings →",
     hi: "मेरी दुकान / कमाई देखें →", ar: "افتح متجري / الأرباح ←"},
@@ -75,7 +75,7 @@ export const STR = {
   "coll.sub": { en: "Browse the store by category.", hi: "कैटेगरी के हिसाब से स्टोर देखें।" , ar: "تصفحوا المتجر حسب الفئة."},
   "feat.title": { en: "Featured products", hi: "चुनिंदा प्रोडक्ट" , ar: "منتجات مميزة"},
   "feat.sub": { en: "The biggest savings in the store right now.", hi: "स्टोर में इस वक्त सबसे बड़ी बचत।" , ar: "أكبر التوفيرات في المتجر الآن."},
-  "explore.btn": { en: "Shop collection", hi: "कलेक्शन देखें" , ar: "استكشف المجموعة"},
+  "explore.btn": { en: "Explore Collection", hi: "कलेक्शन देखें" , ar: "استكشف المجموعة"},
   "seller.sub": { en: "Add products from the main store to your own store and earn profit on every sale — no stock to buy or store.", hi: "मुख्य स्टोर से प्रोडक्ट अपनी दुकान में जोड़ें और हर बिक्री पर मुनाफ़ा कमाएँ — स्टॉक खरीदने की झंझट नहीं।" , ar: "أضيفوا المنتجات من المتجر الرئيسي إلى متجركم واربحوا على كل عملية بيع — دون شراء أو تخزين مخزون."},
   "shop.searchPlaceholder": {
     en: "Search products… (e.g. watch, kurta, lipstick)",
@@ -1544,10 +1544,10 @@ export const STR = {
   "theme.brandLogoNote": { en: "Logo only needs a logo: until one is uploaded, the store name shows instead.", hi: "सिर्फ लोगो के लिए लोगो ज़रूरी है: जब तक लोगो अपलोड नहीं होता, स्टोर का नाम दिखेगा।", ar: "وضع الشعار فقط يحتاج إلى شعار: حتى يتم رفع شعار، سيظهر اسم المتجر بدلاً منه." },
   "theme.storeTitle": { en: "Storefront theme", hi: "स्टोरफ्रंट थीम", ar: "سمة واجهة المتجر" },
   "theme.storeSub": { en: "Choose how the store looks for every visitor. Switching themes never touches products, orders, or wallet data.", hi: "चुनें कि स्टोर हर विज़िटर को कैसा दिखे। थीम बदलने से प्रोडक्ट, ऑर्डर या वॉलेट डेटा पर कोई असर नहीं पड़ता।", ar: "اختر شكل المتجر لكل الزوار. تغيير السمة لا يمس المنتجات أو الطلبات أو بيانات المحفظة." },
-  "theme.premiumName": { en: "New Premium Design", hi: "Premium", ar: "Premium" },
-  "theme.premiumDesc": { en: "New cream, navy and gold design for the whole store.", hi: "मौजूदा गर्म क्रीम और ब्रास वाली थीम, serif हेडलाइन्स के साथ।", ar: "السمة الحالية الدافئة باللون الكريمي والنحاسي مع عناوين بخط سيريف." },
-  "theme.freshName": { en: "Previous Design", hi: "Fresh Market", ar: "Fresh Market" },
-  "theme.freshDesc": { en: "One click back to the previous store design. Admin Panel always keeps its old look.", hi: "डीप टील, हल्का आसमानी, सफेद और कोरल एक्सेंट, साफ sans-serif टाइप के साथ।", ar: "ألوان تركوازية داكنة وسماوية فاتحة وأبيض ولمسات مرجانية بخط sans-serif نظيف." },
+  "theme.premiumName": { en: "Premium", hi: "Premium", ar: "Premium" },
+  "theme.premiumDesc": { en: "The current warm cream and brass theme with serif headlines.", hi: "मौजूदा गर्म क्रीम और ब्रास वाली थीम, serif हेडलाइन्स के साथ।", ar: "السمة الحالية الدافئة باللون الكريمي والنحاسي مع عناوين بخط سيريف." },
+  "theme.freshName": { en: "Fresh Market", hi: "Fresh Market", ar: "Fresh Market" },
+  "theme.freshDesc": { en: "Deep teal, soft sky blue, white and coral accents with clean sans-serif type.", hi: "डीप टील, हल्का आसमानी, सफेद और कोरल एक्सेंट, साफ sans-serif टाइप के साथ।", ar: "ألوان تركوازية داكنة وسماوية فاتحة وأبيض ولمسات مرجانية بخط sans-serif نظيف." },
   "theme.active": { en: "Active", hi: "सक्रिय", ar: "نشطة" },
   "theme.previewing": { en: "Previewing", hi: "प्रीव्यू में", ar: "معاينة" },
   "theme.previewBtn": { en: "Preview", hi: "प्रीव्यू देखें", ar: "معاينة" },
