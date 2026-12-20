@@ -262,6 +262,23 @@ type View =
   | "info";
 
 const SESSION_KEY = "dropship-session-user";
+// Browser-saved catalog: last loaded products stay in localStorage so a
+// returning visitor sees products instantly while fresh data loads behind.
+const PRODUCTS_CACHE_KEY = "sheinmart-products-cache-v1";
+function readProductsCache(): { products: Product[] } | undefined {
+  try {
+    const raw = localStorage.getItem(PRODUCTS_CACHE_KEY);
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.products) && parsed.products.length > 0) return parsed;
+  } catch { /* ignore */ }
+  return undefined;
+}
+function saveProductsCache(data: { products: Product[] } | undefined) {
+  try {
+    if (data && data.products.length > 0) localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify(data));
+  } catch { /* storage full/unavailable */ }
+}
 const LANG_KEY = "sheinstore-lang";
 const CURRENCY_KEY = "sheinstore-currency";
 const THEME_KEY = "sheinstore-theme";
@@ -1156,7 +1173,13 @@ function ShopView({
 
   const allProducts = useQuery({
     queryKey: ["products", { category: "All", search: "" }],
-    queryFn: () => api.listProducts({ category: "All", search: "" }),
+    queryFn: async () => {
+      const data = await api.listProducts({ category: "All", search: "" });
+      saveProductsCache(data);
+      return data;
+    },
+    initialData: readProductsCache,
+    initialDataUpdatedAt: 0,
     staleTime: 10 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
   });
