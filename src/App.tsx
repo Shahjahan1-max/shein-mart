@@ -11,7 +11,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, API_URL, getSessionToken, setSessionToken, clearSessionToken, type ApiResponse } from "./api";
 import { PdfViewer, fileToBase64 } from "./compat";
 import { QRCodeSVG } from "qrcode.react";
-import { AUTH_BG } from "./premiumBg";
 import {
 formatMoney,
 toInr,
@@ -4719,7 +4718,7 @@ function AccountView({
   }
 
   return (
-    <div className="relative mx-auto -mx-3 max-w-none overflow-hidden bg-[#EFE3D2] bg-cover bg-center px-4 py-8 sm:-mx-4 sm:py-12" style={{ backgroundImage: `url(${AUTH_BG})` }}>
+    <div className="relative mx-auto -mx-3 max-w-none overflow-hidden bg-[#EFE3D2] bg-cover bg-center px-4 py-8 sm:-mx-4 sm:py-12" style={authBg ? { backgroundImage: `linear-gradient(to right, rgba(246,238,225,0.25), rgba(246,238,225,0.65)), url(${authBg})` } : undefined}>
     <div className="relative mx-auto max-w-md rounded-2xl bg-[var(--surface)]/95 p-6 shadow-[0_12px_40px_rgba(18,38,63,0.18)] backdrop-blur sm:p-8 lg:mr-[8%]">
       {/* Sign-in first: guests land on the sign-in form only. The
           register page opens from the link under the form, and a
