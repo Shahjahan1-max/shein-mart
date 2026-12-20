@@ -662,10 +662,10 @@ function EmptyState({
 }
 
 const inputCls =
-  "w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-base text-[var(--text)] outline-none focus:border-[var(--accent)]";
+  "w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 text-base text-[var(--text)] outline-none focus:border-[var(--gold)] focus:ring-2 focus:ring-[var(--gold)]/20";
 
 const primaryBtn =
-  "rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-bold text-[var(--accent-ink)] shadow-sm disabled:opacity-50";
+  "rounded-lg bg-[var(--gold)] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:brightness-110 disabled:opacity-50";
 const goldBtn =
   "rounded-xl bg-[var(--gold)] px-4 py-2.5 text-sm font-bold text-[var(--gold-ink)] shadow-sm disabled:opacity-50";
 const ghostBtn =
@@ -1547,7 +1547,7 @@ function ShopView({
     <div>
       {/* Premium editorial hero: large real product photo on one side,
           serif headline + Explore button on the other; stacks on mobile. */}
-      <section aria-label={t("hero.title")} className="hero-panel grid items-center gap-4 py-4 sm:py-10 md:grid-cols-2 md:gap-10">
+      <section aria-label={t("hero.title")} className="hero-panel mt-3 grid items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-r from-[#EFE3D2] via-[#F6EEE1] to-[#E9DCC8] px-5 py-6 sm:px-8 sm:py-10 md:grid-cols-2 md:gap-10">
         <div className="order-2 md:order-1">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--gold)]">
             {t("daily.badge")}
@@ -1609,42 +1609,7 @@ function ShopView({
         )}
       </section>
 
-      {category === "All" && !search.trim() && (
-        <section aria-label={t("part.title")} className="mt-6">
-          <h2 className="font-display text-2xl font-extrabold tracking-tight text-[var(--text)]">
-            {t("part.title")}
-          </h2>
-          {/* Auto-scrolling platform tiles: same seamless-loop pattern as
-              the Featured marquee (two identical halves, -50% shift,
-              pauses on hover/focus, static under reduced motion). */}
-          <div className="feat-marquee mt-4 overflow-hidden">
-            <div className="feat-marquee-track flex w-max">
-              {[0, 1].map((half) => (
-                <div key={half} className="flex gap-3 pr-3" aria-hidden={half === 1}>
-                  {partnerTiles.map((p, i) => (
-                    <a
-                      key={`${half}-${i}`}
-                      href={p.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      tabIndex={half === 1 ? -1 : undefined}
-                      aria-label={p.name}
-                      className={`flex w-[120px] shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border border-[var(--border)] px-3 py-4 text-center shadow-sm transition-shadow hover:shadow-md ${p.tileCls}`}
-                    >
-                      <span aria-hidden className="flex h-9 items-center justify-center">{p.icon}</span>
-                      <span className="font-display text-sm font-bold text-[var(--text)]">{p.name}</span>
-                    </a>
-                  ))}
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
-      <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 shadow-sm">
-        <p className="text-[13px] font-semibold text-[var(--text)]">{t("daily.explore")}</p>
-      </div>
 
       {category === "All" && !search.trim() && collectionCards.length > 0 && (
         <section
@@ -1656,14 +1621,14 @@ function ShopView({
             {t("coll.title")}
           </h2>
           <p className="mt-1 text-sm text-[var(--dim)]">{t("coll.sub")}</p>
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+          <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-6">
             {collectionCards.map((c) => (
               <button
                 key={c.category}
                 type="button"
                 onClick={() => goCategory(c.category)}
                 aria-label={`${trCategory(lang, c.category)}`}
-                className="coll-card group overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface)] text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg"
+                className="coll-card group overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] text-center shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
               >
                 <span className="block aspect-[4/3] overflow-hidden">
                   <img
@@ -1673,7 +1638,7 @@ function ShopView({
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </span>
-                <span className="flex items-baseline justify-between gap-2 px-4 py-2.5">
+                <span className="flex items-center justify-center gap-1 px-2 py-2">
                   <span className="font-display text-base font-bold text-[var(--text)]">
                     {trCategory(lang, c.category)}
                   </span>
@@ -3124,16 +3089,13 @@ function FinanceSummary({ finance, compact, hideBalance }: { finance: { availabl
     <div className="grid grid-cols-3 gap-2">
       <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5">
         <p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("w.balance")}</p>
-        <p className="font-display text-base font-extrabold text-emerald-600">{fmt(finance.availableBalance)}</p>
-      </div>
+        <p className="font-display text-base font-extrabold text-emerald-600">{fmt(finance.availableBalance)}</p>      </div>
       <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5">
         <p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("fin.pendingCard")}</p>
-        <p className="font-display text-base font-extrabold text-amber-600">{fmt(pendingHeld)}</p>
-      </div>
+        <p className="font-display text-base font-extrabold text-amber-600">{fmt(pendingHeld)}</p>      </div>
       <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5">
         <p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("fin.total")}</p>
-        <p className="font-display text-base font-extrabold text-[var(--text)]">{fmt(totalBalance)}</p>
-      </div>
+        <p className="font-display text-base font-extrabold text-[var(--text)]">{fmt(totalBalance)}</p>      </div>
     </div>
     )}
     {/* Per-order held list — exactly what makes up Pending */}

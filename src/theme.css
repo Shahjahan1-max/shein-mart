@@ -30,16 +30,16 @@
   --dim-ink: #ffffff;
   /* Professional palette: deep navy primary, slate greys, amber accent.
      Alert red is reserved sparingly for new-order / pending-shipment. */
-  --bg: #FAF6EF;
+  --bg: #FAF5EC;
   --surface: #FFFEFB;
   --surface-alt: #F3ECDD;
-  --text: #292524;
+  --text: #12263F;
   --dim: #6B6259;
   --border: #E7DFD0;
   --accent: #1a365d;
   --accent-strong: #122847;
   --accent-soft: #EFE8D8;
-  --gold: #B08D3E;
+  --gold: #A97C2F;
   --gold-ink: #ffffff;
   --amber: #f59e0b;
   --amber-bg: #fff7e0;
@@ -128,16 +128,16 @@
   --accent-ink: #ffffff;
   --alert-ink: #ffffff;
   --dim-ink: #ffffff;
-  --bg: #FAF6EF;
+  --bg: #FAF5EC;
   --surface: #FFFEFB;
   --surface-alt: #F3ECDD;
-  --text: #292524;
+  --text: #12263F;
   --dim: #6B6259;
   --border: #E7DFD0;
   --accent: #1a365d;
   --accent-strong: #122847;
   --accent-soft: #EFE8D8;
-  --gold: #B08D3E;
+  --gold: #A97C2F;
   --gold-ink: #ffffff;
   --amber: #f59e0b;
   --amber-bg: #fff7e0;
@@ -249,7 +249,7 @@
   --accent-strong: #111111;
   --accent-soft: #EFE9D8;
   --gold: #A67C2E;
-  --bg: #FAF6EF;
+  --bg: #FAF5EC;
 }
 :root[data-theme="dark"][data-scheme="charcoal"] {
   --accent: #9ca3af;
