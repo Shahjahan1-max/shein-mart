@@ -3170,8 +3170,8 @@ function FinanceSummary({ finance, compact, hideBalance }: { finance: { availabl
         <p><span className="text-[var(--dim)]">{t("fin.pendingDeposit")}:</span> <strong>{fmt(finance.pendingDeposit)}</strong></p>
         <p><span className="text-[var(--dim)]">{t("fin.pendingWithdraw")}:</span> <strong>{fmt(finance.pendingWithdrawal)}</strong></p>
       </div>
-    )}
     </div>
+    )}
     {/* Total Withdrawn / Total Deposited — money that has ACTUALLY moved.
         Withdrawn counts only payouts (Paid ✓ requests + direct Admin
         Withdrawals); pending/rejected requests never count. Deposited
