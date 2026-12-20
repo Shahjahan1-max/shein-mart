@@ -11,7 +11,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, API_URL, getSessionToken, setSessionToken, clearSessionToken, type ApiResponse } from "./api";
 import { PdfViewer, fileToBase64 } from "./compat";
 import { QRCodeSVG } from "qrcode.react";
-import { HERO_BG, AUTH_BG } from "./premiumBg";
+import { HERO_BGS, AUTH_BG } from "./premiumBg";
 import {
 formatMoney,
 toInr,
@@ -1553,8 +1553,12 @@ function ShopView({
     <div>
       {/* Premium editorial hero: large real product photo on one side,
           serif headline + Explore button on the other; stacks on mobile. */}
-      <section aria-label={t("hero.title")} className="hero-panel -mx-3 grid items-center gap-4 overflow-hidden bg-[#EFE3D2] bg-cover bg-center px-5 py-10 sm:-mx-4 sm:px-10 sm:py-16 md:grid-cols-2 md:gap-10" style={{ backgroundImage: `url(${HERO_BG})` }}>
-        <div className="order-2 md:order-1">
+      <section aria-label={t("hero.title")} className="hero-panel relative -mx-3 grid min-h-[300px] items-center gap-4 overflow-hidden bg-[#EFE3D2] px-5 py-8 sm:-mx-4 sm:min-h-[340px] sm:px-10 sm:py-10 md:grid-cols-2 md:gap-10">
+        {HERO_BGS.map((bg, i) => (
+          <span key={i} aria-hidden className="absolute inset-0 bg-cover bg-[position:72%_center] transition-opacity duration-1000 sm:bg-center" style={{ backgroundImage: `url(${bg})`, opacity: i === heroSlot % HERO_BGS.length ? 1 : 0 }} />
+        ))}
+        <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#F6EEE1]/85 via-[#F6EEE1]/35 to-transparent sm:from-[#F6EEE1]/60 sm:via-transparent" />
+        <div className="relative z-10 order-2 max-w-[78%] sm:max-w-none md:order-1">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--gold)]">
             {t("daily.badge")}
           </p>
