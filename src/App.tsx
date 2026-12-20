@@ -276,7 +276,11 @@ function readProductsCache(): { products: Product[] } | undefined {
 }
 function saveProductsCache(data: { products: Product[] } | undefined) {
   try {
-    if (data && data.products.length > 0) localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify(data));
+    if (data && data.products.length > 0) {
+      // Never persist seller/admin margin fields in the browser cache.
+      const safe = { products: data.products.map((p: any) => { const { basePrice, profitPercent, profitAmount, imageSourceUrl, source, ...rest } = p; return rest; }) };
+      localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify(safe));
+    }
   } catch { /* storage full/unavailable */ }
 }
 const LANG_KEY = "sheinstore-lang";
