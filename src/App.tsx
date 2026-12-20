@@ -2329,7 +2329,16 @@ function CheckoutView({
   }
   return (
     <div>
-      <h2 className="font-display text-2xl font-bold text-[var(--text)]">{t("co.title")}</h2>
+      <div className="rounded-2xl bg-[var(--accent)] px-5 py-5">
+        <h2 className="font-display text-2xl font-bold text-white">{t("co.title")}</h2>
+        <ol className="mt-4 flex items-center gap-2 text-xs font-semibold text-white/85" aria-label="Checkout steps">
+          <li className="flex items-center gap-1.5"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--gold)] font-bold text-white">1</span>{t("co.address")}</li>
+          <li aria-hidden className="h-px flex-1 bg-white/30" />
+          <li className="flex items-center gap-1.5"><span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/50 font-bold">2</span>{t("co.payment")}</li>
+          <li aria-hidden className="h-px flex-1 bg-white/30" />
+          <li className="flex items-center gap-1.5"><span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/50 font-bold">3</span>{t("co.title")}</li>
+        </ol>
+      </div>
       <form
         className="mt-4 flex flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4"
         noValidate
@@ -3391,9 +3400,10 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
 
   return (
     <div ref={topRef} className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-md">
-      <div aria-hidden className="-mx-5 -mt-5 mb-4 h-1.5 bg-gradient-to-r from-[var(--accent)] via-[var(--gold)] to-[var(--accent)]" />
-      <h3 className="font-display text-xl font-bold text-[var(--text)]">{t("sa.title")}</h3>
-      <p className="mt-1 text-sm text-[var(--dim)]">{t(isConvert ? "sa.convertSub" : "sa.sub")}</p>
+      <div className="-mx-5 -mt-5 mb-5 bg-[var(--accent)] px-5 py-6 sm:px-7">
+        <h3 className="font-display text-2xl font-bold text-white sm:text-3xl">{t("sa.title")}</h3>
+        <p className="mt-1 text-sm italic text-white/80">{t(isConvert ? "sa.convertSub" : "sa.sub")}</p>
+      </div>
       <ol className="mt-4 flex gap-2" aria-label="Application steps">
         {steps.map((label, i) => (
           <li key={label} className="flex-1">
@@ -3402,15 +3412,10 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
               aria-label={`Go to step ${i + 1}: ${label}`}
               aria-current={step === i + 1 ? "step" : undefined}
               onClick={() => { setStep(i + 1); setTouched(false); setError(null); window.scrollTo(0, 0); }}
-              className={`w-full rounded-lg px-2 py-1.5 text-center text-xs font-bold ${
-                step === i + 1
-                  ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow"
-                  : step > i + 1
-                    ? "bg-[var(--surface-alt)] text-[var(--accent)]"
-                    : "bg-[var(--surface-alt)] text-[var(--dim)]"
-              }`}
+              className="flex w-full flex-col items-center gap-1 px-1 py-1 text-center"
             >
-              {step > i + 1 && stepErrors(i + 1).length === 0 ? "✓ " : `${i + 1}. `}{label}
+              <span className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-bold ${step === i + 1 ? "border-[var(--gold)] bg-[var(--gold)] text-white" : step > i + 1 ? "border-[var(--gold)] text-[var(--gold)]" : "border-[var(--border)] text-[var(--dim)]"}`}>{step > i + 1 && stepErrors(i + 1).length === 0 ? "✓" : i + 1}</span>
+              <span className={`text-xs ${step === i + 1 ? "font-bold text-[var(--gold)]" : "font-semibold text-[var(--dim)]"}`}>{label}</span>
             </button>
           </li>
         ))}

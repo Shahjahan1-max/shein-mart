@@ -773,3 +773,10 @@ button:disabled:active {
 .theme-premium table th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
 .theme-premium .product-card{box-shadow:0 1px 4px rgba(18,38,63,.06);transition:transform .15s ease,box-shadow .15s ease}
 .theme-premium .product-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(18,38,63,.12)}
+
+/* Premium round 3: every screen reference-matched */
+.theme-premium h2.font-display,.theme-premium h3.font-display{color:var(--text)}
+.theme-premium .rounded-xl.border,.theme-premium .rounded-2xl.border{box-shadow:0 1px 4px rgba(18,38,63,.05)}
+.theme-premium label{font-weight:600}
+.theme-premium [role="radiogroup"] button[aria-checked="true"]{border-color:var(--gold)!important;background:#FBF3E2!important}
+.theme-premium .bottom-nav button[aria-current="page"]{color:var(--gold)}
