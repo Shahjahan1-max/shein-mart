@@ -5204,6 +5204,12 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
     note: "",
   });
   const wdMethod = wdMethods.includes(wd.method) ? wd.method : wdMethods[0];
+  // Prefill the saved USDT withdrawal address (last one used) so the
+  // seller does not have to paste it again every time.
+  useEffect(() => {
+    const saved = (wallet.data as any)?.savedUsdtAddress as string | undefined;
+    if (saved) setWd((prev) => (prev.usdtAddress ? prev : { ...prev, usdtAddress: saved }));
+  }, [wallet.data]);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [recFilter, setRecFilter] = useState<"all" | "completed" | "pending" | "deposits" | "withdrawals">("all");
@@ -5250,7 +5256,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
       }
       setMsg(t("w.sent"));
       setErr(null);
-      setWd({ amount: "", method: "UPI", upiId: "", accountHolder: "", accountNumber: "", ifsc: "", bankName: "", usdtAddress: "", note: "" });
+      setWd((prev) => ({ amount: "", method: prev.method, upiId: "", accountHolder: "", accountNumber: "", ifsc: "", bankName: "", usdtAddress: prev.usdtAddress, note: "" }));
       queryClient.invalidateQueries({ queryKey: ["wallet"] });
     },
     onError: (e) => setErr(String(e)),
