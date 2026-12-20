@@ -1110,6 +1110,8 @@ function ShopView({
   const products = useQuery({
     queryKey: ["products", { category, search }],
     queryFn: () => api.listProducts({ category, search }),
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
   });
   // Per-visit catalog rotation (user request 2026-10-29): the main grid
   // starts at a random offset on every ShopView mount, so the products
@@ -1155,6 +1157,8 @@ function ShopView({
   const allProducts = useQuery({
     queryKey: ["products", { category: "All", search: "" }],
     queryFn: () => api.listProducts({ category: "All", search: "" }),
+    staleTime: 10 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
   });
   // Fresh Arrivals: 8 products rotated deterministically by the current
   // date, so the "New Today" selection genuinely changes every day.
