@@ -11,8 +11,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, API_URL, getSessionToken, setSessionToken, clearSessionToken, type ApiResponse } from "./api";
 import { PdfViewer, fileToBase64 } from "./compat";
 import { QRCodeSVG } from "qrcode.react";
-import {
 import { HERO_BG, AUTH_BG } from "./premiumBg";
+import {
 formatMoney,
 toInr,
 USD_RATE,
