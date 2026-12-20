@@ -3120,31 +3120,30 @@ function FinanceSummary({ finance, compact, hideBalance }: { finance: { availabl
         hideBalance is set: the Seller Wallet shows these same three
         figures in its compact balance strip at the very top instead, so
         the balance is never shown twice. */}
-    {!hideBalance && (<>
-    <div className="rounded-2xl bg-[var(--accent)] p-4 text-center text-[var(--accent-ink)]">
-      <p className="font-display text-2xl font-extrabold min-[400px]:text-3xl">{fmt(totalBalance)}</p>
-      <p className="mt-0.5 text-sm font-bold text-[var(--accent-ink)]">{t("fin.total")}</p>
-      <p className="mt-0.5 text-xs text-[var(--accent-ink)]">{t("fin.totalSub")}</p>
-    </div>
-    <div className="mt-3 grid grid-cols-2 gap-3">
-      <div className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-center">
-        <p className="font-display text-base font-extrabold leading-tight text-[var(--text)] min-[400px]:text-lg">{fmt(finance.availableBalance)}</p>
-        <p className="mt-0.5 text-xs font-semibold text-[var(--text)]">{t("w.balance")}</p>
-        <p className="mt-0.5 text-[11px] leading-snug text-[var(--dim)]">{t("fin.availableSub")}</p>
+    {!hideBalance && (
+    <div className="grid grid-cols-3 divide-x divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--surface)] py-3">
+      <div className="min-w-0 px-2 text-center">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">{t("w.balance")}</p>
+        <p className="mt-0.5 font-display text-base font-extrabold text-emerald-600 min-[400px]:text-lg">{fmt(finance.availableBalance)}</p>
+        <p className="text-[10px] leading-tight text-[var(--dim)]">{t("fin.availableSub")}</p>
       </div>
-      <div className="min-w-0 rounded-xl border border-[var(--amber)] bg-[var(--amber-bg)] p-3 text-center">
-        <p className="font-display text-base font-extrabold leading-tight text-[var(--text)] min-[400px]:text-lg">{fmt(pendingHeld)}</p>
-        <p className="mt-0.5 text-xs font-semibold text-[var(--text)]">{t("fin.pendingCard")}</p>
-        <p className="mt-0.5 text-[11px] leading-snug text-[var(--dim)]">{t("fin.pendingSub")}</p>
+      <div className="min-w-0 px-2 text-center">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">{t("fin.pendingCard")}</p>
+        <p className="mt-0.5 font-display text-base font-extrabold text-amber-600 min-[400px]:text-lg">{fmt(pendingHeld)}</p>
+        <p className="text-[10px] leading-tight text-[var(--dim)]">{t("fin.pendingSub")}</p>
+      </div>
+      <div className="min-w-0 px-2 text-center">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">{t("fin.total")}</p>
+        <p className="mt-0.5 font-display text-base font-extrabold text-[var(--text)] min-[400px]:text-lg">{fmt(totalBalance)}</p>
+        <p className="text-[10px] leading-tight text-[var(--dim)]">{t("fin.totalSub")}</p>
       </div>
     </div>
-    </>)}
+    )}
     {/* Per-order held list — exactly what makes up Pending */}
+    {heldOrders.length > 0 && (
     <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
-      <p className="text-sm font-bold text-[var(--text)]">⏳ {t("fin.heldOrders")}</p>
-      {heldOrders.length === 0 ? (
-        <p className="mt-1 text-sm text-[var(--dim)]">{t("fin.noHeld")}</p>
-      ) : (
+      <p className="text-sm font-bold text-[var(--text)]">{t("fin.heldOrders")}</p>
+      {(
         <ul className="mt-1.5 flex flex-col gap-1">
           {heldOrders.map((o) => (
             <li key={o.orderId} className="flex flex-wrap items-center gap-2 text-sm">
@@ -3156,19 +3155,22 @@ function FinanceSummary({ finance, compact, hideBalance }: { finance: { availabl
         </ul>
       )}
     </div>
-    <div className="mt-3 grid gap-2 rounded-xl bg-[var(--surface-alt)] p-3 text-sm sm:grid-cols-3">
-      <p><span className="text-[var(--dim)]">{t("fin.used")}:</span> <strong>{fmt(finance.usedAmount)}</strong></p>
-      <p><span className="text-[var(--dim)]">{t("fin.ordersTotal")}:</span> <strong>{fmt(finance.totalOrderValue)}</strong> <span className="text-[var(--dim)]">({finance.orderCount} {t("fin.ordersCount")})</span></p>
-      {finance.totalAdminCredit !== undefined && <p><span className="text-[var(--dim)]">{t("fin.adminCredit")}:</span> <strong>{fmt(finance.totalAdminCredit)}</strong></p>}
-      {finance.earningsCleared !== undefined && <p><span className="text-[var(--dim)]">{t("fin.profit")} ({t("sord.secCompleted")}):</span> <strong>{fmt(finance.earningsCleared)}</strong></p>}
+    )}
+    <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--border)] text-sm">
+      <div className="bg-[var(--surface)] p-3"><p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">{t("fin.used")}</p><p className="mt-0.5 font-display font-extrabold text-[var(--text)]">{fmt(finance.usedAmount)}</p></div>
+      <div className="bg-[var(--surface)] p-3"><p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">{t("fin.ordersTotal")} ({finance.orderCount})</p><p className="mt-0.5 font-display font-extrabold text-[var(--text)]">{fmt(finance.totalOrderValue)}</p></div>
+      {finance.earningsCleared !== undefined && <div className="bg-[var(--surface)] p-3"><p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">{t("fin.profit")} ({t("sord.secCompleted")})</p><p className="mt-0.5 font-display font-extrabold text-emerald-600">{fmt(finance.earningsCleared)}</p></div>}
+      {finance.totalAdminCredit !== undefined && <div className="bg-[var(--surface)] p-3"><p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--dim)]">{t("fin.adminCredit")}</p><p className="mt-0.5 font-display font-extrabold text-[var(--text)]">{fmt(finance.totalAdminCredit)}</p></div>}
     </div>
     {/* Requests awaiting approval — separate from Pending, no effect on it */}
+    {(finance.pendingDeposit > 0 || finance.pendingWithdrawal > 0) && (
     <div className="mt-3 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-3 text-sm">
-      <p className="font-semibold text-[var(--text)]">🕐 {t("fin.requestsAwaiting")}</p>
+      <p className="font-semibold text-[var(--text)]">{t("fin.requestsAwaiting")}</p>
       <div className="mt-1 grid gap-1 sm:grid-cols-2">
         <p><span className="text-[var(--dim)]">{t("fin.pendingDeposit")}:</span> <strong>{fmt(finance.pendingDeposit)}</strong></p>
         <p><span className="text-[var(--dim)]">{t("fin.pendingWithdraw")}:</span> <strong>{fmt(finance.pendingWithdrawal)}</strong></p>
       </div>
+    )}
     </div>
     {/* Total Withdrawn / Total Deposited — money that has ACTUALLY moved.
         Withdrawn counts only payouts (Paid ✓ requests + direct Admin
