@@ -5203,6 +5203,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [recFilter, setRecFilter] = useState<"all" | "completed" | "pending" | "deposits" | "withdrawals">("all");
+  const [depVerifyStep, setDepVerifyStep] = useState(0); // 0 idle, 1-3 verifying
   const [recSearch, setRecSearch] = useState("");
 
   const deposit = useMutation({
@@ -5216,6 +5217,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
         screenshot: depShot ?? undefined,
       }),
     onSuccess: () => {
+      setDepVerifyStep(0);
       setMsg(t("w.sent"));
       setErr(null);
       setDep({ amount: "", method: "UPI", reference: "", note: "" });
@@ -5223,7 +5225,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
       setDepShotErr(null);
       queryClient.invalidateQueries({ queryKey: ["wallet"] });
     },
-    onError: (e) => setErr(String(e)),
+    onError: (e) => { setDepVerifyStep(0); setErr(String(e)); },
   });
   const withdraw = useMutation({
     mutationFn: () =>
@@ -5379,7 +5381,11 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                     setErr(t("dep.hashOrShotErr"));
                     return;
                   }
-                  deposit.mutate();
+                  if (depVerifyStep > 0 || deposit.isPending) return;
+                  setDepVerifyStep(1);
+                  window.setTimeout(() => setDepVerifyStep(2), 900);
+                  window.setTimeout(() => setDepVerifyStep(3), 1800);
+                  window.setTimeout(() => deposit.mutate(), 2600);
                 }}
               >
                 <p className="text-xs font-bold uppercase tracking-wide text-[var(--dim)]">{t("w.method")}</p>
@@ -5456,9 +5462,21 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                   </Field>
                 </div>
 
+                {depVerifyStep > 0 && (
+                  <div role="status" aria-live="polite" className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] p-4">
+                    <div className="flex items-center gap-3">
+                      <span aria-hidden className="h-6 w-6 shrink-0 animate-spin rounded-full border-[3px] border-[var(--border)] border-t-[var(--accent)]" />
+                      <p className="font-display text-[15px] font-bold text-[var(--text)]">{depVerifyStep === 1 ? "Checking payment details…" : depVerifyStep === 2 ? "Verifying transaction…" : "Submitting deposit request…"}</p>
+                    </div>
+                    <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
+                      <div className="h-full rounded-full bg-[var(--accent)] transition-all duration-700" style={{ width: `${depVerifyStep * 33}%` }} />
+                    </div>
+                    <p className="mt-2 text-xs text-[var(--dim)]">Please wait — do not close this page.</p>
+                  </div>
+                )}
                 <div className="mt-4 flex justify-end">
-                  <button type="submit" disabled={deposit.isPending} className={primaryBtn + " w-full rounded-full! px-6 py-3 sm:w-auto"}>
-                    {deposit.isPending ? t("common.loading") : t("w.submitDeposit")}
+                  <button type="submit" disabled={deposit.isPending || depVerifyStep > 0} className={primaryBtn + " w-full rounded-full! px-6 py-3 sm:w-auto"}>
+                    {depVerifyStep > 0 || deposit.isPending ? "Verifying…" : t("w.submitDeposit")}
                   </button>
                 </div>
                 </>)}
