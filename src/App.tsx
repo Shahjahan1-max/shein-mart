@@ -6218,21 +6218,26 @@ function SellerView({
       {(notices.data?.notices ?? []).length > 0 && (
         <div className="mt-3 flex flex-col gap-2">
           {(notices.data?.notices ?? []).map((n) => (
-            <div key={n.id} role="alert" className="rounded-xl border-2 border-[var(--gold)] bg-[var(--amber-bg)] px-4 py-3 shadow-sm">
-              <p className="flex flex-wrap items-center gap-2 font-display text-sm font-bold text-[var(--text)]">
-                <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 shrink-0"><path d="M3 11v3l4 1 9 4V5l-9 4-4 1Z" /><path d="M16 9.5a4 4 0 0 1 0 5" /></svg> {t("snotice.title")}
-                {n.orderId !== null && <span className="rounded-full bg-[var(--alert)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert-ink)]">{t("snotice.orderWord")} #{n.orderId}</span>}
-                <span className="ml-auto text-[11px] font-medium text-[var(--dim)]">{new Date(n.createdAt).toLocaleString()}</span>
-              </p>
-              <p className="mt-1 whitespace-pre-wrap text-sm text-[var(--text)]">{n.message}</p>
+            <div key={n.id} role="alert" className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+              <div className="flex items-center gap-2.5 bg-[var(--accent)] px-4 py-2.5 text-[var(--accent-ink)]">
+                <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="M3 11v3l4 1 9 4V5l-9 4-4 1Z" /><path d="M16 9.5a4 4 0 0 1 0 5" /></svg>
+                </span>
+                <p className="min-w-0 flex-1 truncate font-display text-sm font-bold">{t("snotice.title")}</p>
+                {n.orderId !== null && <span className="shrink-0 rounded-full bg-[var(--gold)] px-2 py-0.5 text-[11px] font-bold text-[var(--gold-ink)]">{t("snotice.orderWord")} #{n.orderId}</span>}
+              </div>
+              <div className="px-4 py-3">
+                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--text)]">{n.message.replace(/0x[a-fA-F0-9]{20,}/g, (m) => `${m.slice(0, 8)}…${m.slice(-6)}`)}</p>
+                <p className="mt-2 text-[11px] font-medium text-[var(--dim)]">{new Date(n.createdAt).toLocaleString()}</p>
               {n.orderId !== null ? (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   <span className="text-xs font-bold text-[var(--alert)]">⚠ {t("snotice.completeIt")}</span>
                   <button type="button" aria-label={`Complete order ${n.orderId} from Orders`} onClick={() => { setOrderSection("pending"); setTab("orders"); }} className={primaryBtn + " px-3 py-1.5 text-xs"}>{t("snotice.goWallet")}</button>
                 </div>
               ) : (
-                <button type="button" aria-label="Dismiss this notice" disabled={dismissNotice.isPending} onClick={() => dismissNotice.mutate(n.id)} className="mt-2 text-xs font-bold text-[var(--accent)]">{t("snotice.dismiss")} ✕</button>
+                <button type="button" aria-label="Dismiss this notice" disabled={dismissNotice.isPending} onClick={() => dismissNotice.mutate(n.id)} className="mt-2.5 rounded-full border border-[var(--border)] px-3.5 py-1.5 text-xs font-bold text-[var(--accent)]">{t("snotice.dismiss")} ✕</button>
               )}
+              </div>
             </div>
           ))}
         </div>
