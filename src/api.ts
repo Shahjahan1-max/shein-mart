@@ -77,7 +77,7 @@ const NO_RETRY_ACTIONS = new Set([
   "placeOrder", "adminQuickSendSellerOrder",
   "requestDeposit", "requestWithdraw",
   "adminCreditSeller", "adminDirectWithdraw", "adminPayWithdrawal", "sellerPayOrderFromWallet",
-  "updateOrderStatus", "adminReviewShippedOrder", "adminReviewOrderPayment", "cancelBuyerOrder", "reviewWalletRequest",
+  "updateOrderStatus", "adminReviewShippedOrder", "adminReviewOrderPayment", "cancelBuyerOrder", "reviewWalletRequest", "adminDeletePendingDeposits",
   "register", "registerSeller", "convertBuyerToSeller", "reviewSeller",
   "adminDeleteAccount", "adminDeleteProduct", "adminDeleteChatThread", "adminDeleteTicket", "adminDeleteExternalProduct", "adminDeletePasswordResetRequest",
   "adminImportBackup",
