@@ -6014,6 +6014,7 @@ function SellerView({
   // always done on the Wallet page, never inline in a dialog.
   const [walletDepositPrefill, setWalletDepositPrefill] = useState<{ amountInr: number; note: string } | null>(null);
   const [deliverMsg, setDeliverMsg] = useState<string | null>(null);
+  const [showAllNotices, setShowAllNotices] = useState(false);
   const [deliverErr, setDeliverErr] = useState<string | null>(null);
   const deliverOrder = useMutation({
     mutationFn: (orderId: number) => api.sellerPayOrderFromWallet({ sellerId: user!.id, orderId }),
@@ -6081,10 +6082,10 @@ function SellerView({
           </h2>
           <VerificationBanner user={user} />
         </div>
-        {(notices.data?.notices ?? []).map((n) => (
+        {(notices.data?.notices ?? []).slice(0, 1).map((n) => (
           <div
             key={n.id}
-            className="rounded-2xl border-2 border-[var(--gold)] bg-[var(--amber-bg)] p-4"
+            className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm"
           >
             <p className="font-display text-sm font-bold text-[var(--text)]">
               📣 {t("snotice.title")}
@@ -6217,7 +6218,7 @@ function SellerView({
       )}
       {(notices.data?.notices ?? []).length > 0 && (
         <div className="mt-3 flex flex-col gap-2">
-          {(notices.data?.notices ?? []).map((n) => (
+          {(showAllNotices ? (notices.data?.notices ?? []) : (notices.data?.notices ?? []).slice(0, 1)).map((n) => (
             <div key={n.id} role="alert" className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
               <div className="flex items-center gap-2.5 bg-[var(--accent)] px-4 py-2.5 text-[var(--accent-ink)]">
                 <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15">
@@ -6240,6 +6241,11 @@ function SellerView({
               </div>
             </div>
           ))}
+          {(notices.data?.notices ?? []).length > 1 && (
+            <button type="button" onClick={() => setShowAllNotices(!showAllNotices)} className="self-center rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-bold text-[var(--accent)] shadow-sm">
+              {showAllNotices ? "Show less ↑" : `View all ${(notices.data?.notices ?? []).length} notifications ↓`}
+            </button>
+          )}
         </div>
       )}
 
