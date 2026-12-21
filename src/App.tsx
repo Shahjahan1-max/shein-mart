@@ -5349,11 +5349,19 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
       <div className="mt-3 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
         <div className="p-4 sm:p-5">
           {msg && (
-            <p role="status" className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-900">
-              ✓ {msg}
-            </p>
+            <div role="status" className="fixed inset-x-3 bottom-24 z-[80] mx-auto flex max-w-md items-start gap-3 rounded-2xl bg-emerald-600 px-4 py-3.5 text-white shadow-2xl sm:bottom-6">
+              <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20 text-base font-bold">✓</span>
+              <p className="min-w-0 flex-1 text-sm font-bold leading-snug">{msg}</p>
+              <button type="button" aria-label="Dismiss" onClick={() => setMsg(null)} className="shrink-0 px-1 text-lg font-bold leading-none">×</button>
+            </div>
           )}
-          {err && <p role="alert" className="mb-3 rounded-lg bg-[var(--danger-bg)] px-3 py-2 text-sm font-semibold text-[var(--danger-text-700)]">⚠ {err}</p>}
+          {err && (
+            <div role="alert" className="fixed inset-x-3 bottom-24 z-[80] mx-auto flex max-w-md items-start gap-3 rounded-2xl bg-rose-600 px-4 py-3.5 text-white shadow-2xl sm:bottom-6">
+              <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20 text-base font-bold">!</span>
+              <p className="min-w-0 flex-1 text-sm font-bold leading-snug">{err}</p>
+              <button type="button" aria-label="Dismiss" onClick={() => setErr(null)} className="shrink-0 px-1 text-lg font-bold leading-none">×</button>
+            </div>
+          )}
 
           {tab === "deposit" ? (
             settingsQ.isPending ? (
