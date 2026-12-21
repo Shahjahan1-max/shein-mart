@@ -10200,7 +10200,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             </>)}
             {walletTab === "requests" && (<div className="mt-3">
             {(walletRequests.data?.requests ?? []).some((r) => r.type === "deposit" && r.status === "pending") && (
-              <button type="button" disabled={deletePendingDeposits.isPending} onClick={() => { if (window.confirm("Remove all pending deposit requests? No notification will be sent.")) deletePendingDeposits.mutate(); }} className="mb-3 rounded-lg bg-rose-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
+              <button type="button" disabled={deletePendingDeposits.isPending} onClick={(e) => { const b = e.currentTarget; if (b.dataset.armed === "1") { deletePendingDeposits.mutate(); } else { b.dataset.armed = "1"; b.textContent = "Confirm remove all? No notification will be sent"; } }} className="mb-3 rounded-lg bg-rose-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
                 {deletePendingDeposits.isPending ? "Removing…" : "Remove all pending deposit requests"}
               </button>
             )}
