@@ -5396,6 +5396,15 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                   window.setTimeout(() => deposit.mutate(), 2600);
                 }}
               >
+                <div className="mb-4 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+                  <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-4.5 w-4.5"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-display text-sm font-bold text-emerald-900">Auto Verification System</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-emerald-800">Submit karte hi system payment details auto check karega — Checking → Verifying → Submitted. Phir Customer Service confirm karegi.</p>
+                  </div>
+                </div>
                 <p className="text-xs font-bold uppercase tracking-wide text-[var(--dim)]">{t("w.method")}</p>
                 <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label="Deposit method">
                   {depMethods.map((m) => (
