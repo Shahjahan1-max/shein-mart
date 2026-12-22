@@ -3490,7 +3490,7 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
                 <FieldError msg={errFor("password")} />
               </Field>
               <Field label={t("sa.phone")}>
-                <input inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder={phonePlaceholder(f.country)} className={errInputCls(!!errFor("phone"))} aria-label="Seller mobile number" />
+                <span className="flex gap-1.5"><span aria-hidden className="flex shrink-0 items-center rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 text-sm font-bold text-[var(--text)]">{clientPhoneSpec(f.country) ? `+${clientPhoneSpec(f.country)!.dial}` : "+—"}</span><input inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder={phonePlaceholder(f.country)} className={`${errInputCls(!!errFor("phone"))} min-w-0 flex-1`} aria-label="Seller mobile number" /></span>
                 <FieldError msg={errFor("phone")} />
               </Field>
               <Field label={t("sa.dob")}>
