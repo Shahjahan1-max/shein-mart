@@ -259,7 +259,7 @@ export const STR = {
     en: "Gmail/email is missing — enter your Gmail address, or switch to the Mobile Number tab.",
     hi: "Gmail/ईमेल खाली है — अपना Gmail पता लिखें, या मोबाइल नंबर टैब पर जाएँ।", ar: "Gmail/البريد الإلكتروني مفقود — أدخل عنوان Gmail الخاص بك، أو بدّل إلى علامة تبويب رقم الهاتف المحمول."},
   "val.oneContact": {
-    en: "Give at least one: your Gmail/email OR your 10-digit mobile number — one of them is needed for the account.",
+    en: "Give at least one: your Gmail/email OR your mobile number — one of them is needed for the account.",
     hi: "कम से कम एक दें: आपका Gmail/ईमेल या 10 अंकों का मोबाइल नंबर — खाते के लिए एक ज़रूरी है।", ar: "قدّم واحدًا على الأقل: Gmail/البريد الإلكتروني أو رقم هاتفك المحمول المكوّن من 10 أرقام — أحدهما مطلوب للحساب."},
   "val.password": {
     en: "Password is too short — please use at least 8 characters.",
@@ -305,7 +305,7 @@ export const STR = {
     en: "Store address is missing or too short — please write the full store / business address.",
     hi: "दुकान का पता खाली है या बहुत छोटा है — कृपया दुकान / व्यवसाय का पूरा पता लिखें।", ar: "عنوان المتجر مفقود أو قصير جدًا — يرجى كتابة عنوان المتجر / العمل الكامل."},
   "val.docType": {
-    en: "Please select a document type (Aadhaar Card, Ration Card, PAN Card or Voter ID).",
+    en: "Please select a document type.",
     hi: "कृपया दस्तावेज़ का प्रकार चुनें (आधार कार्ड, राशन कार्ड, पैन कार्ड या वोटर आईडी)।", ar: "يرجى اختيار نوع وثيقة (بطاقة Aadhaar أو بطاقة التموين أو بطاقة PAN أو بطاقة الناخب)."},
   "val.docNumber": {
     en: "Document number is missing — enter the number printed on your selected document.",
@@ -507,7 +507,7 @@ export const STR = {
   // Seller application form
   "sa.title": { en: "Seller Application", hi: "विक्रेता आवेदन" , ar: "طلب البائع"},
   "sa.convertSub": {
-    en: "Your account details are already on file — only the remaining store and verification details are needed. After submitting, this account becomes a seller account, pending admin verification; it cannot sell until the admin verifies it.",
+    en: "Your account details are already on file — only the remaining store and verification details are needed. After submitting, this account becomes a seller account, pending Customer Service verification; it cannot sell until Customer Service verifies it.",
     hi: "आपके खाते का विवरण पहले से दर्ज है — केवल शेष दुकान और सत्यापन विवरण चाहिए। सबमिट करने के बाद यह खाता विक्रेता खाता बन जाएगा, व्यवस्थापक सत्यापन हेतु लंबित रहेगा; सत्यापन होने तक आप बिक्री नहीं कर सकते।", ar: "تفاصيل حسابك مسجلة مسبقًا — نحتاج فقط إلى تفاصيل المتجر والتحقق المتبقية. بعد الإرسال، سيصبح هذا الحساب حساب بائع بانتظار تحقق المسؤول؛ ولا يمكنه البيع حتى يتحقق المسؤول منه."},
   "sa.convertAccount": { en: "Your account (already registered)", hi: "आपका खाता (पहले से पंजीकृत)" , ar: "حسابك (مسجل مسبقًا)"},
   "sa.sub": {
@@ -524,7 +524,7 @@ export const STR = {
   "sa.address": { en: "Home address", hi: "घर का पता" , ar: "عنوان المنزل"},
   "sa.city": { en: "City", hi: "शहर" , ar: "المدينة"},
   "sa.state": { en: "State", hi: "राज्य" , ar: "الولاية"},
-  "sa.pin": { en: "PIN / Postal code", hi: "पिन / डाक कोड" , ar: "الرمز البريدي PIN / البريدي"},
+  "sa.pin": { en: "PIN / Postal code (optional)", hi: "पिन / डाक कोड" , ar: "الرمز البريدي PIN / البريدي"},
   "sa.photo": { en: "Your profile photo (optional)", hi: "आपकी प्रोफ़ाइल फ़ोटो (वैकल्पिक)" , ar: "صورتك الشخصية (اختياري)"},
   "sa.storeName": { en: "Store name", hi: "दुकान का नाम" , ar: "اسم المتجر"},
   "sa.storeDesc": { en: "Store description", hi: "दुकान का विवरण" , ar: "وصف المتجر"},

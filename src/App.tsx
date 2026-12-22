@@ -3074,20 +3074,20 @@ function FileNameField({ label, value, onChange, required, kind, onUpload }: {
         onChange={async (e) => {
           const file = e.target.files?.[0]; if (!file) return;
           onChange(file.name); setUerr(null); setDone(false);
-          if (file.size > 3 * 1024 * 1024 && !file.type.startsWith("image/")) { setUerr(t("sa.tooLarge")); return; }
+          if (file.size > 3 * 1024 * 1024 && !file.type.startsWith("image/")) { setUerr(t("sa.tooLarge")); onChange(""); onUpload?.(null); return; }
           if (!kind || !onUpload) return;
           setBusy(true);
           try {
             const prepared = await compressImage(file);
             const asFile = prepared instanceof File ? prepared : new File([prepared], file.name.replace(/\.(png|webp)$/i, ".jpg"), { type: prepared.type || file.type });
             const enc = await fileToBase64(asFile);
-            if (enc.dataBase64.length > 5800000) { setUerr(t("sa.tooLarge")); setBusy(false); return; }
+            if (enc.dataBase64.length > 5800000) { setUerr(t("sa.tooLarge")); onChange(""); onUpload?.(null); setBusy(false); return; }
             const r = await api.uploadSellerDocument({ fileName: file.name, contentType: enc.mimeType, dataBase64: enc.dataBase64, kind });
-            if (!r.ok || !r.blobKey) { setUerr(r.error ?? t("sa.tooLarge")); setBusy(false); return; }
+            if (!r.ok || !r.blobKey) { setUerr(r.error ?? t("sa.tooLarge")); onChange(""); onUpload?.(null); setBusy(false); return; }
             const pv = enc.mimeType.startsWith("image/") ? URL.createObjectURL(asFile) : "";
             setPreview(pv || null); setDone(true);
             onUpload({ blobKey: r.blobKey, fileName: r.fileName, contentType: r.contentType, size: r.size, previewUrl: pv });
-          } catch (err) { setUerr(String(err)); }
+          } catch (err) { setUerr("Upload failed — please choose the file again."); onChange(""); onUpload?.(null); }
           setBusy(false);
         }}
         className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" />
@@ -3264,11 +3264,7 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
     storeAddress: "",
     businessType: "Individual",
     gstNumber: "",
-    docType: "National ID Card" as
-      | "Aadhaar Card"
-      | "Ration Card"
-      | "PAN Card"
-      | "Voter ID",
+    docType: "National ID Card" as "Aadhaar Card" | "Ration Card" | "PAN Card" | "Voter ID" | "Passport" | "National ID Card",
     docNumber: "",
     docFrontFileName: "",
     docBackFileName: "",
@@ -3295,7 +3291,7 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
           errs.push({ key: "contact", label: `${t("auth.withGmail")} / ${t("auth.withMobile")}`, msg: t("val.oneContact") });
         if (emailGiven && !isEmailOk(f.email))
           errs.push({ key: "email", label: t("sa.email"), msg: t("val.email") });
-        if (phoneGiven && !phoneValidForCountry(f.phone, f.country))
+        if (phoneGiven && !(f.phone.replace(/\D/g, "").length >= 7 && f.phone.replace(/\D/g, "").length <= 15))
           errs.push({ key: "phone", label: t("sa.phone"), msg: t("val.phoneCountry") });
         if (f.password.length === 0)
           errs.push({ key: "password", label: t("sa.password"), msg: t("val.passwordMissing") });
@@ -3312,6 +3308,8 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
         errs.push({ key: "state", label: t("sa.state"), msg: t("val.region") });
       if (!f.dateOfBirth)
         errs.push({ key: "dateOfBirth", label: t("sa.dob"), msg: t("val.dob") });
+      else if (f.dateOfBirth > new Date().toISOString().slice(0, 10))
+        errs.push({ key: "dateOfBirth", label: t("sa.dob"), msg: "Date of birth cannot be in the future — please select the correct date." });
     }
     if (s === 2) {
       if (f.storeName.trim().length < 2)
@@ -3496,7 +3494,7 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
                 <FieldError msg={errFor("phone")} />
               </Field>
               <Field label={t("sa.dob")}>
-                <input type="date" value={f.dateOfBirth} onChange={(e) => setF({ ...f, dateOfBirth: e.target.value })} className={errInputCls(!!errFor("dateOfBirth"))} aria-label="Date of birth" />
+                <input type="date" max={new Date().toISOString().slice(0, 10)} value={f.dateOfBirth} onChange={(e) => setF({ ...f, dateOfBirth: e.target.value })} className={errInputCls(!!errFor("dateOfBirth"))} aria-label="Date of birth" />
                 <FieldError msg={errFor("dateOfBirth")} />
               </Field>
             </div>
@@ -3531,7 +3529,7 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
                   </Field>
                 )}
                 <Field label={t("sa.dob")}>
-                  <input type="date" value={f.dateOfBirth} onChange={(e) => setF({ ...f, dateOfBirth: e.target.value })} className={errInputCls(!!errFor("dateOfBirth"))} aria-label="Date of birth" />
+                  <input type="date" max={new Date().toISOString().slice(0, 10)} value={f.dateOfBirth} onChange={(e) => setF({ ...f, dateOfBirth: e.target.value })} className={errInputCls(!!errFor("dateOfBirth"))} aria-label="Date of birth" />
                   <FieldError msg={errFor("dateOfBirth")} />
                 </Field>
               </>
