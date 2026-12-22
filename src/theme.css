@@ -742,3 +742,11 @@ button:disabled:active {
 input[type="file"]{display:block;width:100%;padding:10px 12px;border:1.5px dashed var(--gold,#A97C2F);border-radius:12px;background:var(--surface-alt,#F3ECDD);color:var(--text);font-size:14px;cursor:pointer}
 input[type="file"]::file-selector-button{margin-right:12px;padding:8px 16px;border:none;border-radius:9px;background:var(--accent,#12263F);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
 input[type="file"]:hover{border-color:var(--accent,#12263F)}
+
+/* Seller Application — professional phone-first form (scoped) */
+.seller-app-form label > span:first-child{margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--text)}
+.seller-app-form input:not([type="file"]),.seller-app-form select,.seller-app-form textarea{width:100%;min-width:0;min-height:48px;border-radius:12px;border:1px solid var(--border);background:var(--surface);padding:11px 14px;font-size:15px;color:var(--text);outline:none;transition:border-color .15s,box-shadow .15s}
+.seller-app-form textarea{min-height:0;line-height:1.45}
+.seller-app-form input:not([type="file"]):focus,.seller-app-form select:focus,.seller-app-form textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.seller-app-form input[type="file"]{background:var(--surface);border:1.5px dashed color-mix(in srgb,var(--gold) 65%,var(--border));border-radius:12px;padding:12px}
+.seller-app-form *{min-width:0}

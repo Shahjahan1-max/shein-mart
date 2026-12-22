@@ -3412,8 +3412,8 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
 
   if (submitted) {
     return (
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
-        <p className="font-display text-4xl">🕒</p>
+      <div className="seller-app-form min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center shadow-[0_8px_30px_rgba(26,54,93,0.08)]">
+        <span aria-hidden className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent)] text-xl font-bold text-[var(--accent-ink)]">✓</span>
         <h3 className="mt-2 font-display text-xl font-bold text-[var(--text)]">
           {t("sa.doneT")}
         </h3>
@@ -3428,35 +3428,21 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
   const steps = [t("sa.step1"), t("sa.step2"), t("sa.step3")];
 
   return (
-    <div ref={topRef} className="min-w-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-5">
-      <h3 className="font-display text-lg font-bold text-[var(--text)]">{t("sa.title")}</h3>
-      <p className="mt-0.5 text-[13px] text-[var(--dim)]">Complete your store details — admin will verify your account.</p>
-      <ol className="mt-4 grid grid-cols-3 gap-1.5" aria-label="Application steps">
-        {["Personal", "Store", "Documents"].map((label, i) => {
-          const done = step > i + 1 && stepErrors(i + 1).length === 0;
-          const active = step === i + 1;
-          return (
-          <li key={label} className="min-w-0">
-            <button
-              type="button"
-              aria-label={`Go to step ${i + 1}: ${steps[i]}`}
-              aria-current={active ? "step" : undefined}
-              onClick={() => { setStep(i + 1); setTouched(false); setError(null); window.scrollTo(0, 0); }}
-              className={`flex w-full min-w-0 items-center justify-center gap-1.5 rounded-full px-1.5 py-2 text-[11px] font-bold sm:text-xs ${
-                active
-                  ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow-sm"
-                  : done
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "bg-[var(--surface-alt)] text-[var(--dim)]"
-              }`}
-            >
-              <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] ${active ? "bg-white/20" : done ? "bg-emerald-600 text-white" : "bg-[var(--border)]"}`}>{done ? "✓" : i + 1}</span>
-              <span className="truncate">{label}</span>
-            </button>
-          </li>
-          );
-        })}
-      </ol>
+    <div ref={topRef} className="seller-app-form min-w-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_8px_30px_rgba(26,54,93,0.08)]">
+      <div className="h-1 bg-gradient-to-r from-[var(--accent)] via-[var(--gold)] to-[var(--accent)]" />
+      <div className="p-4 sm:p-6">
+      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--gold)]">sheinmart sellers</p>
+      <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-[var(--text)]">{t("sa.title")}</h3>
+      <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]">Complete your store details — admin will verify your account.</p>
+      <div className="mt-4">
+        <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">
+          <span>Step {step} of 3 — {["Personal", "Store", "Documents"][step - 1]}</span>
+          <span>{Math.round((step / 3) * 100)}%</span>
+        </div>
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--surface-alt)]">
+          <div className="h-full rounded-full bg-[var(--accent)] transition-all duration-300" style={{ width: `${(step / 3) * 100}%` }} />
+        </div>
+      </div>
 
       {touched && currentErrors.length > 0 && (
         <div className="mt-4">
@@ -3512,18 +3498,18 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
             )}
             {isConvert && (
               <>
-                <div className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3.5 py-3">
+                <div className="min-w-0 border-y border-[var(--border)] py-3">
                   <p className="text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">{t("sa.convertAccount")}</p>
-                  <dl className="mt-2 space-y-1.5 text-[13px] text-[var(--text)]">
-                    <div className="flex min-w-0 gap-2"><dt className="w-[4.5rem] shrink-0 text-[var(--dim)]">{t("sa.fullName")}</dt><dd className="min-w-0 break-words font-semibold">{convertUser!.name}</dd></div>
+                  <dl className="mt-2 divide-y divide-[var(--border)] text-[13px] text-[var(--text)]">
+                    <div className="flex min-w-0 gap-3 py-2 first:pt-0 last:pb-0"><dt className="w-[4.5rem] shrink-0 text-[var(--dim)]">{t("sa.fullName")}</dt><dd className="min-w-0 break-words font-semibold">{convertUser!.name}</dd></div>
                     {convertUser!.email ? (
-                      <div className="flex min-w-0 gap-2"><dt className="w-[4.5rem] shrink-0 text-[var(--dim)]">{t("sa.email")}</dt><dd className="min-w-0 break-all font-semibold">{convertUser!.email}</dd></div>
+                      <div className="flex min-w-0 gap-3 py-2 first:pt-0 last:pb-0"><dt className="w-[4.5rem] shrink-0 text-[var(--dim)]">{t("sa.email")}</dt><dd className="min-w-0 break-all font-semibold">{convertUser!.email}</dd></div>
                     ) : null}
                     {convertUser!.phone ? (
-                      <div className="flex min-w-0 gap-2"><dt className="w-[4.5rem] shrink-0 text-[var(--dim)]">{t("sa.phone")}</dt><dd className="min-w-0 break-all font-semibold">{convertUser!.phone}</dd></div>
+                      <div className="flex min-w-0 gap-3 py-2 first:pt-0 last:pb-0"><dt className="w-[4.5rem] shrink-0 text-[var(--dim)]">{t("sa.phone")}</dt><dd className="min-w-0 break-all font-semibold">{convertUser!.phone}</dd></div>
                     ) : null}
                     {accountCountry ? (
-                      <div className="flex min-w-0 gap-2"><dt className="w-[4.5rem] shrink-0 text-[var(--dim)]">{t("acc.country")}</dt><dd className="min-w-0 break-words font-semibold">{accountCountry}</dd></div>
+                      <div className="flex min-w-0 gap-3 py-2 first:pt-0 last:pb-0"><dt className="w-[4.5rem] shrink-0 text-[var(--dim)]">{t("acc.country")}</dt><dd className="min-w-0 break-words font-semibold">{accountCountry}</dd></div>
                     ) : null}
                   </dl>
                 </div>
@@ -3652,7 +3638,7 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
               value={f.docBackFileName}
               onChange={(name) => setF({ ...f, docBackFileName: name })}
             />
-            <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            <p className="border-l-2 border-[var(--gold)] px-3 py-1 text-xs leading-relaxed text-[var(--dim)]">
               {t("sa.docNote2")}
             </p>
           </>
@@ -3660,7 +3646,7 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
       </div>
 
       {error && <p role="alert" className="mt-3 rounded-lg bg-[var(--danger-bg)] px-3 py-2 text-sm font-semibold text-[var(--danger-text-700)]">{error}</p>}
-      <div className="mt-4 flex gap-2">
+      <div className="mt-5 flex gap-2.5 border-t border-[var(--border)] pt-4">
         {step > 1 && (
           <button type="button" onClick={() => { setStep(step - 1); setTouched(false); setError(null); window.scrollTo(0, 0); }} className={ghostBtn}>
             {t("sa.back")}
@@ -3669,7 +3655,7 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
         {step < 3 && (
           <button
             type="button"
-            className={primaryBtn + " flex-1"}
+            className={primaryBtn + " min-h-12 flex-1 rounded-xl! text-[15px]"}
             onClick={() => {
               setTouched(true);
               const errs = stepErrors(step);
@@ -3691,7 +3677,7 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
           <button
             type="button"
             disabled={apply.isPending}
-            className={primaryBtn + " flex-1"}
+            className={primaryBtn + " min-h-12 flex-1 rounded-xl! text-[15px]"}
             onClick={() => {
               // Check every step; jump back to the first step with problems
               // and name exactly what is missing or wrong there.
@@ -3711,6 +3697,7 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
             {apply.isPending ? t("sa.submitting") : t("sa.submit")}
           </button>
         )}
+      </div>
       </div>
     </div>
   );
