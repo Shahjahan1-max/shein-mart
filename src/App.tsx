@@ -12792,8 +12792,8 @@ const NAV: NavItem[] =
                   {drawerHomeActive && <span aria-hidden className="absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full bg-[var(--gold)]" />}
                   {dHome} <span>{ui.t("menu.home")}</span>
                 </button>
-                {installPrompt && !isInstalled && (
-                  <button type="button" onClick={async () => { const p = installPrompt; setInstallPrompt(null); setDrawerOpen(false); try { await p.prompt(); } catch {} }} className={drawerRowCls + " border border-[var(--gold)] bg-[var(--accent-soft)]"}>
+                {!isInstalled && (
+                  <button type="button" onClick={async () => { if (installPrompt) { const p = installPrompt; setInstallPrompt(null); setDrawerOpen(false); try { await p.prompt(); } catch {} } else { alert("Install karne ke liye browser ke menu (⋮) mein ja kar \"Install app\" ya \"Add to Home screen\" dabayen."); } }} className={drawerRowCls + " border border-[var(--gold)] bg-[var(--accent-soft)]"}>
                     <span aria-hidden className="flex leading-none">📲</span>
                     <span className="min-w-0 flex-1 text-left"><span className="block text-sm font-bold">{ui.t("menu.installApp")}</span><span className="block text-xs font-medium text-[var(--dim)]">{ui.t("menu.installAppSub")}</span></span>
                   </button>
