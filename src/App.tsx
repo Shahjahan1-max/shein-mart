@@ -6213,7 +6213,7 @@ function SellerView({
                 {n.orderId !== null && <span className="shrink-0 rounded-full bg-[var(--gold)] px-2 py-0.5 text-[11px] font-bold text-[var(--gold-ink)]">{t("snotice.orderWord")} #{n.orderId}</span>}
               </div>
               <div className="px-4 py-3">
-                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--text)]">{n.message.replace(/0x[a-fA-F0-9]{20,}/g, (m) => `${m.slice(0, 8)}…${m.slice(-6)}`)}</p>
+                <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--text)]">{n.message.replace(/₹([\d,]+)/g, (_, v) => `$${(Number(String(v).replace(/,/g, "")) / 83).toFixed(2)}`).replace(/0x[a-fA-F0-9]{20,}/g, (m) => `${m.slice(0, 8)}…${m.slice(-6)}`)}</p>
                 <p className="mt-2 text-[11px] font-medium text-[var(--dim)]">{new Date(n.createdAt).toLocaleString()}</p>
               {n.orderId !== null ? (
                 <div className="mt-2 flex flex-wrap items-center gap-2">
