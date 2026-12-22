@@ -5462,9 +5462,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                     )}
                     {depShotErr && <p role="alert" className="mt-1.5 text-xs font-semibold text-rose-600">⚠ {depShotErr}</p>}
                   </div>
-                  <Field label={t("w.note")}>
-                    <input value={dep.note} onChange={(e) => setDep({ ...dep, note: e.target.value })} className={inputCls} aria-label="Deposit note" />
-                  </Field>
+
                 </div>
 
                 <div className="mt-4 flex justify-end">
