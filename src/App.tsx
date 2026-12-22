@@ -5851,7 +5851,7 @@ function SellerView({
     queryKey: ["my-session", user?.id],
     queryFn: () => api.refreshMySession({}),
     enabled: isSeller && !verified,
-    refetchInterval: 60000,
+    refetchInterval: 15000,
   });
   useEffect(() => {
     const fresh = sessionRefresh.data?.user;
@@ -11939,6 +11939,28 @@ export function App() {
       setView("shop");
     }
   }, [settings.data?.sessionsEnabled, user]);
+  // Seller approval must land without logout/re-login: refresh the
+  // account status on load and every 15s while pending/rejected, and
+  // save it so a page refresh also shows the approved dashboard.
+  useEffect(() => {
+    if (!user || user.role !== "seller" || user.verificationStatus === "approved" || !getSessionToken()) return;
+    let stop = false;
+    const check = async () => {
+      try {
+        const fresh = (await api.refreshMySession({}))?.user;
+        if (!stop && fresh && fresh.verificationStatus !== user.verificationStatus) {
+          const updated = { ...user, verificationStatus: fresh.verificationStatus, mustChangePassword: fresh.mustChangePassword };
+          setUser(updated);
+          localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
+          queryClient.invalidateQueries();
+        }
+      } catch { /* retry next tick */ }
+    };
+    void check();
+    const id = window.setInterval(check, 15000);
+    return () => { stop = true; window.clearInterval(id); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, user?.verificationStatus]);
   const storeName = settings.data?.storeName ?? "sheinmart";
   // Footer Contact Us section (2026-11-04): values come from Admin →
   // Settings; empty until the Admin fills them, never invented.
