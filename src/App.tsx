@@ -5851,7 +5851,7 @@ function SellerView({
     queryKey: ["my-session", user?.id],
     queryFn: () => api.refreshMySession({}),
     enabled: isSeller && !verified,
-    refetchInterval: 15000,
+    refetchInterval: 5000,
   });
   useEffect(() => {
     const fresh = sessionRefresh.data?.user;
@@ -11962,8 +11962,10 @@ export function App() {
       } catch { /* retry next tick */ }
     };
     void check();
-    const id = window.setInterval(check, 15000);
-    return () => { stop = true; window.clearInterval(id); };
+    const id = window.setInterval(check, 5000);
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    return () => { stop = true; window.clearInterval(id); window.removeEventListener("focus", check); document.removeEventListener("visibilitychange", check); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, user?.verificationStatus]);
   const storeName = settings.data?.storeName ?? "sheinmart";
