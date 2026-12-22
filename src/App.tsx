@@ -3283,7 +3283,7 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
       if (!isConvert) {
         if (!f.country)
           errs.push({ key: "country", label: t("acc.country"), msg: t("val.country") });
-        if (f.name.trim().length < 2)
+        if (!f.name.trim())
           errs.push({ key: "name", label: t("sa.fullName"), msg: t("val.name") });
         const emailGiven = f.email.trim() !== "";
         const phoneGiven = f.phone.trim() !== "";
@@ -3300,11 +3300,11 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
       } else if (needsCountry && !f.country) {
         errs.push({ key: "country", label: t("acc.country"), msg: t("val.country") });
       }
-      if (f.address.trim().length < 5)
+      if (!f.address.trim())
         errs.push({ key: "address", label: t("sa.address"), msg: t("val.address") });
-      if (f.city.trim().length < 2)
+      if (!f.city.trim())
         errs.push({ key: "city", label: t("sa.city"), msg: t("val.city") });
-      if (f.state.trim().length < 2)
+      if (!f.state.trim())
         errs.push({ key: "state", label: t("sa.state"), msg: t("val.region") });
       if (!f.dateOfBirth)
         errs.push({ key: "dateOfBirth", label: t("sa.dob"), msg: t("val.dob") });
@@ -3312,17 +3312,17 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
         errs.push({ key: "dateOfBirth", label: t("sa.dob"), msg: "Date of birth cannot be in the future — please select the correct date." });
     }
     if (s === 2) {
-      if (f.storeName.trim().length < 2)
+      if (!f.storeName.trim())
         errs.push({ key: "storeName", label: t("sa.storeName"), msg: t("val.storeName") });
-      if (f.storeDescription.trim().length < 10)
+      if (!f.storeDescription.trim())
         errs.push({ key: "storeDescription", label: t("sa.storeDesc"), msg: t("val.storeDesc") });
-      if (f.storeAddress.trim().length < 5)
+      if (!f.storeAddress.trim())
         errs.push({ key: "storeAddress", label: t("sa.storeAddress"), msg: t("val.storeAddress") });
     }
     if (s === 3) {
       if (!f.docType)
         errs.push({ key: "docType", label: t("sa.docType"), msg: t("val.docType") });
-      if (f.docNumber.trim().length < 4)
+      if (!f.docNumber.trim())
         errs.push({ key: "docNumber", label: t("sa.docNumber"), msg: t("val.docNumber") });
       if (!f.docFrontFileName)
         errs.push({ key: "docFrontFileName", label: t("sa.docFront"), msg: t("val.docFront") });

@@ -250,7 +250,7 @@ export const STR = {
     hi: "कृपया ये जानकारियाँ ठीक करें:", ar: "يرجى إصلاح هذه التفاصيل:"},
   "val.left": { en: "things left", hi: "चीज़ें बाकी हैं" , ar: "أشياء متبقية"},
   "val.name": {
-    en: "Full name is missing — please enter your full name (at least 2 letters).",
+    en: "Full name is missing — please enter your full name.",
     hi: "पूरा नाम खाली है — कृपया अपना पूरा नाम लिखें (कम से कम 2 अक्षर)।", ar: "الاسم الكامل مفقود — يرجى إدخال اسمك الكامل (حرفان على الأقل)."},
   "val.email": {
     en: "Email looks wrong — enter a valid Gmail/email like name@gmail.com, or leave it empty and use your mobile number.",
@@ -271,7 +271,7 @@ export const STR = {
     en: "Mobile number is missing — enter your 10-digit mobile number, or switch to the Gmail tab.",
     hi: "मोबाइल नंबर खाली है — अपना 10 अंकों का नंबर लिखें, या Gmail टैब पर जाएँ।", ar: "رقم الهاتف المحمول مفقود — أدخل رقم هاتفك المكوّن من 10 أرقام، أو بدّل إلى علامة تبويب Gmail."},
   "val.address": {
-    en: "Address is missing or too short — please write your full address.",
+    en: "Address is missing — please write your address.",
     hi: "पता खाली है या बहुत छोटा है — कृपया पूरा पता लिखें।", ar: "العنوان مفقود أو قصير جدًا — يرجى كتابة عنوانك الكامل."},
   "val.city": {
     en: "City is missing — please enter your city name.",
@@ -296,13 +296,13 @@ export const STR = {
     en: "Country is missing — please select your country.",
     hi: "देश नहीं चुना गया — कृपया अपना देश चुनें।", ar: "الدولة مفقودة — يرجى اختيار دولتك."},
   "val.storeName": {
-    en: "Store name is missing — please give your store a name (at least 2 letters).",
+    en: "Store name is missing — please give your store a name.",
     hi: "दुकान का नाम खाली है — कृपया अपनी दुकान का नाम दें (कम से कम 2 अक्षर)।", ar: "اسم المتجر مفقود — يرجى إعطاء متجرك اسمًا (حرفان على الأقل)."},
   "val.storeDesc": {
-    en: "Store description is too short — write at least 10 characters about what your store will sell.",
+    en: "Store description is missing — write what your store will sell.",
     hi: "दुकान का विवरण बहुत छोटा है — अपनी दुकान क्या बेचेगी, कम से कम 10 अक्षरों में लिखें।", ar: "وصف المتجر قصير جدًا — اكتب 10 أحرف على الأقل عما سيبيعه متجرك."},
   "val.storeAddress": {
-    en: "Store address is missing or too short — please write the full store / business address.",
+    en: "Store address is missing — please write the store / business address.",
     hi: "दुकान का पता खाली है या बहुत छोटा है — कृपया दुकान / व्यवसाय का पूरा पता लिखें।", ar: "عنوان المتجر مفقود أو قصير جدًا — يرجى كتابة عنوان المتجر / العمل الكامل."},
   "val.docType": {
     en: "Please select a document type.",
