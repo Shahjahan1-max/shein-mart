@@ -5389,22 +5389,9 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                     setErr(t("dep.hashOrShotErr"));
                     return;
                   }
-                  if (depVerifyStep > 0 || deposit.isPending) return;
-                  setDepVerifyStep(1);
-                  window.setTimeout(() => setDepVerifyStep(2), 900);
-                  window.setTimeout(() => setDepVerifyStep(3), 1800);
-                  window.setTimeout(() => deposit.mutate(), 2600);
+                  deposit.mutate();
                 }}
               >
-                <div className="mb-4 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
-                  <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-4.5 w-4.5"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg>
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-display text-sm font-bold text-emerald-900">Auto Verification System</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-emerald-800">Submit karte hi system payment details auto check karega — Checking → Verifying → Submitted. Phir Customer Service confirm karegi.</p>
-                  </div>
-                </div>
                 <p className="text-xs font-bold uppercase tracking-wide text-[var(--dim)]">{t("w.method")}</p>
                 <div className="mt-1.5 flex flex-wrap gap-2" role="group" aria-label="Deposit method">
                   {depMethods.map((m) => (
@@ -5479,21 +5466,9 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                   </Field>
                 </div>
 
-                {depVerifyStep > 0 && (
-                  <div role="status" aria-live="polite" className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] p-4">
-                    <div className="flex items-center gap-3">
-                      <span aria-hidden className="h-6 w-6 shrink-0 animate-spin rounded-full border-[3px] border-[var(--border)] border-t-[var(--accent)]" />
-                      <p className="font-display text-[15px] font-bold text-[var(--text)]">{depVerifyStep === 1 ? "Checking payment details…" : depVerifyStep === 2 ? "Verifying transaction…" : "Submitting deposit request…"}</p>
-                    </div>
-                    <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
-                      <div className="h-full rounded-full bg-[var(--accent)] transition-all duration-700" style={{ width: `${depVerifyStep * 33}%` }} />
-                    </div>
-                    <p className="mt-2 text-xs text-[var(--dim)]">Please wait — do not close this page.</p>
-                  </div>
-                )}
                 <div className="mt-4 flex justify-end">
-                  <button type="submit" disabled={deposit.isPending || depVerifyStep > 0} className={primaryBtn + " w-full rounded-full! px-6 py-3 sm:w-auto"}>
-                    {depVerifyStep > 0 || deposit.isPending ? "Verifying…" : t("w.submitDeposit")}
+                  <button type="submit" disabled={deposit.isPending} className={primaryBtn + " w-full rounded-full! px-6 py-3 sm:w-auto"}>
+                    {deposit.isPending ? t("common.loading") : t("w.submitDeposit")}
                   </button>
                 </div>
                 </>)}
