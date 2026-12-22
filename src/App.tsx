@@ -11869,6 +11869,7 @@ export function App() {
     }
   }, [view, sellerTab]);
   const [sellerKey, setSellerKey] = useState(0);
+  const [approvedToast, setApprovedToast] = useState(false);
   const [user, setUser] = useState<User>(() => loadSession());
   const [lang, setLang] = useState<Lang>(() => {
     if (typeof localStorage === "undefined") return "en";
@@ -11953,6 +11954,10 @@ export function App() {
           setUser(updated);
           localStorage.setItem(SESSION_KEY, JSON.stringify(updated));
           queryClient.invalidateQueries();
+          if (fresh.verificationStatus === "approved") {
+            setApprovedToast(true);
+            window.setTimeout(() => setApprovedToast(false), 8000);
+          }
         }
       } catch { /* retry next tick */ }
     };
@@ -12486,6 +12491,16 @@ const NAV: NavItem[] =
             <button type="button" onClick={() => setView("admin")} className="rounded-full bg-[var(--surface)] px-3 py-1 text-xs font-bold text-[var(--text)]">
               {ui.t("theme.storeBtn")}
             </button>
+          </div>
+        )}
+        {approvedToast && (
+          <div role="status" className="fixed inset-x-3 top-3 z-[90] mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-emerald-600 px-4 py-3.5 text-white shadow-2xl">
+            <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20 text-lg font-bold">✓</span>
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-sm font-bold">Congratulations! Your seller account is approved</p>
+              <p className="text-xs text-white/85">Your store is now open — welcome to sheinmart.</p>
+            </div>
+            <button type="button" aria-label="Dismiss" onClick={() => setApprovedToast(false)} className="shrink-0 rounded-full px-2 py-1 text-lg leading-none text-white/90">×</button>
           </div>
         )}
         {googleSigningIn && (
