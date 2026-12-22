@@ -5203,7 +5203,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [recFilter, setRecFilter] = useState<"all" | "completed" | "pending" | "deposits" | "withdrawals">("all");
-  const [depVerifyStep, setDepVerifyStep] = useState(0); // 0 idle, 1-3 verifying
+  const [depJustSubmitted, setDepJustSubmitted] = useState(false);
   const [recSearch, setRecSearch] = useState("");
 
   const deposit = useMutation({
@@ -5217,7 +5217,8 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
         screenshot: depShot ?? undefined,
       }),
     onSuccess: () => {
-      setDepVerifyStep(0);
+      setDepJustSubmitted(true);
+      window.setTimeout(() => setDepJustSubmitted(false), 4000);
       setMsg(t("w.sent"));
       setErr(null);
       setDep({ amount: "", method: "UPI", reference: "", note: "" });
@@ -5225,7 +5226,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
       setDepShotErr(null);
       queryClient.invalidateQueries({ queryKey: ["wallet"] });
     },
-    onError: (e) => { setDepVerifyStep(0); setErr(String(e)); },
+    onError: (e) => setErr(String(e)),
   });
   const withdraw = useMutation({
     mutationFn: () =>
@@ -5467,8 +5468,10 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                 </div>
 
                 <div className="mt-4 flex justify-end">
-                  <button type="submit" disabled={deposit.isPending} className={primaryBtn + " w-full rounded-full! px-6 py-3 sm:w-auto"}>
-                    {deposit.isPending ? t("common.loading") : t("w.submitDeposit")}
+                  <button type="submit" disabled={deposit.isPending || depJustSubmitted} className={(depJustSubmitted ? "rounded-full bg-emerald-600 px-6 py-3 font-display font-bold text-white shadow transition-all duration-300" : primaryBtn + " rounded-full! px-6 py-3 transition-all duration-300") + " w-full sm:w-auto"}>
+                    {deposit.isPending ? (
+                      <span className="inline-flex items-center gap-2"><span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" /> Submitting…</span>
+                    ) : depJustSubmitted ? "✓ Submitted" : t("w.submitDeposit")}
                   </button>
                 </div>
                 </>)}
