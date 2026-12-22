@@ -3429,11 +3429,21 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
 
   return (
     <div ref={topRef} className="seller-app-form min-w-0 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_8px_30px_rgba(26,54,93,0.08)]">
-      <div className="h-1 bg-gradient-to-r from-[var(--accent)] via-[var(--gold)] to-[var(--accent)]" />
+      <div className="relative overflow-hidden bg-[#12263F]">
+        <div aria-hidden className="absolute inset-0 grid grid-cols-4">
+          {Object.values(IMAGE_MAP).filter((u) => /\.(webp|jpg|jpeg|png)$/i.test(u)).slice(0, 4).map((u, i) => (
+            <img key={i} src={u} alt="" loading="lazy" className="h-full w-full object-cover opacity-70" />
+          ))}
+        </div>
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#12263F]/95 via-[#12263F]/82 to-[#12263F]/45" />
+        <div className="relative px-4 py-5 sm:px-6 sm:py-6">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E3C878]">sheinmart sellers</p>
+          <h3 className="mt-1 font-display text-[22px] font-bold leading-tight tracking-tight text-white">{t("sa.title")}</h3>
+          <p className="mt-1 max-w-[17rem] text-[13px] leading-relaxed text-white/85">Complete your store details — admin will verify your account.</p>
+        </div>
+        <div aria-hidden className="relative h-[3px] bg-gradient-to-r from-[var(--gold)] via-[#E3C878] to-[var(--gold)]" />
+      </div>
       <div className="p-4 sm:p-6">
-      <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--gold)]">sheinmart sellers</p>
-      <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-[var(--text)]">{t("sa.title")}</h3>
-      <p className="mt-1 text-[13px] leading-relaxed text-[var(--dim)]">Complete your store details — admin will verify your account.</p>
       <div className="mt-4">
         <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">
           <span>Step {step} of 3 — {["Personal", "Store", "Documents"][step - 1]}</span>
