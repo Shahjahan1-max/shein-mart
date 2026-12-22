@@ -3439,7 +3439,7 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
         <div className="relative px-4 py-5 sm:px-6 sm:py-6">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E3C878]">sheinmart sellers</p>
           <h3 className="mt-1 font-display text-[22px] font-bold leading-tight tracking-tight text-white">{t("sa.title")}</h3>
-          <p className="mt-1 max-w-[17rem] text-[13px] leading-relaxed text-white/85">Complete your store details — admin will verify your account.</p>
+          <p className="mt-1 max-w-[17rem] text-[13px] leading-relaxed text-white/85">Complete your store details — Customer Service will verify your account.</p>
         </div>
         <div aria-hidden className="relative h-[3px] bg-gradient-to-r from-[var(--gold)] via-[#E3C878] to-[var(--gold)]" />
       </div>
@@ -3585,17 +3585,11 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
               <textarea rows={3} value={f.storeDescription} onChange={(e) => setF({ ...f, storeDescription: e.target.value })} placeholder={t("sa.storeDescPh")} className={errInputCls(!!errFor("storeDescription"))} aria-label="Store description" />
               <FieldError msg={errFor("storeDescription")} />
             </Field>
-            <FileNameField kind="logo" onUpload={(info) => setUploads((u) => ({ ...u, logo: info }))}
-              label={t("sa.storeLogo")}
-              value={f.storeLogoFileName}
-              onChange={(name) => setF({ ...f, storeLogoFileName: name })}
-            />
             <Field label={t("sa.storeAddress")}>
               <textarea rows={2} value={f.storeAddress} onChange={(e) => setF({ ...f, storeAddress: e.target.value })} className={errInputCls(!!errFor("storeAddress"))} aria-label="Store address" />
               <FieldError msg={errFor("storeAddress")} />
             </Field>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label={t("sa.businessType")}>
+            <Field label={t("sa.businessType")}>
                 <select value={f.businessType} onChange={(e) => setF({ ...f, businessType: e.target.value })} className={inputCls} aria-label="Business type">
                   <option>Individual</option>
                   <option>Proprietorship</option>
@@ -3604,10 +3598,6 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
                   <option>Other</option>
                 </select>
               </Field>
-              <Field label={t("sa.gst")}>
-                <input value={f.gstNumber} onChange={(e) => setF({ ...f, gstNumber: e.target.value })} placeholder="22AAAAA0000A1Z5" className={inputCls} aria-label="GST number" />
-              </Field>
-            </div>
           </>
         )}
 
