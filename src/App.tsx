@@ -2300,8 +2300,6 @@ function CheckoutView({
       errs.push({ key: "city", label: t("co.city"), msg: t("val.city") });
     if (form.state.trim().length < 2)
       errs.push({ key: "state", label: regionLabel, msg: t("val.region") });
-    if (!postalValidForCountry(country, form.pinCode))
-      errs.push({ key: "pinCode", label: postalLabel, msg: t("val.postal") });
     if (payWhen === "first" && prepaidMethods.length === 0)
       errs.push({ key: "payProof", label: t("co.payment"), msg: t("val.payNoMethod") });
     if (payWhen === "first" && prepaidMethods.length > 0 && !payRef.trim() && !payShot)
@@ -3312,8 +3310,6 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
         errs.push({ key: "city", label: t("sa.city"), msg: t("val.city") });
       if (f.state.trim().length < 2)
         errs.push({ key: "state", label: t("sa.state"), msg: t("val.region") });
-      if (!postalValidForCountry(f.country, f.pinCode))
-        errs.push({ key: "pinCode", label: t("sa.pin"), msg: t("val.postal") });
       if (!f.dateOfBirth)
         errs.push({ key: "dateOfBirth", label: t("sa.dob"), msg: t("val.dob") });
     }
@@ -3563,7 +3559,7 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
                 <FieldError msg={errFor("state")} />
               </Field>
               <Field label={t("sa.pin")}>
-                <input inputMode="numeric" maxLength={postalLengthFor(f.country) ?? 10} value={f.pinCode} onChange={(e) => setF({ ...f, pinCode: e.target.value })} className={errInputCls(!!errFor("pinCode"))} aria-label="Seller PIN code" />
+                <input inputMode="numeric" maxLength={20} value={f.pinCode} onChange={(e) => setF({ ...f, pinCode: e.target.value })} className={errInputCls(!!errFor("pinCode"))} aria-label="Seller PIN code" />
                 <FieldError msg={errFor("pinCode")} />
               </Field>
             </div>
