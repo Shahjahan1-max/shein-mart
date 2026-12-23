@@ -8401,15 +8401,14 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         aria-pressed={o.status === target}
         disabled={setStatus.isPending || o.status === target}
         onClick={() => setStatus.mutate({ orderId: o.id, status: target })}
-        className={`rounded-lg px-3 py-1.5 text-xs font-bold disabled:opacity-50 ${o.status === target ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"}`}
+        className={`rounded-full px-2.5 py-1 text-[11px] font-bold disabled:opacity-50 ${o.status === target ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"}`}
       >
         {o.status === target ? "● " : ""}{label}
       </button>
     );
     return (
-      <section aria-label={t("sord.title")} className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3">
-        <h4 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-[var(--text)]">🧾 {t("sord.title")} ({orders.length})</h4>
-        <p className="mt-1 text-sm text-[var(--dim)]">{t("sord.sub")}</p>
+      <section aria-label={t("sord.title")} className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2.5">
+        <h4 className="flex flex-wrap items-center gap-2 font-display text-sm font-bold text-[var(--text)]">{t("sord.title")} ({orders.length})</h4>
         {sellerOrdersAdmin.isPending ? (
           <p className="mt-2 text-sm text-[var(--dim)]">{t("common.loading")}</p>
         ) : orders.length === 0 ? (
@@ -8422,48 +8421,45 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               const res = noticeResult?.key === nkey ? noticeResult : null;
               const draft = noticeDraft[o.id] ?? "";
               return (
-                <div key={o.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
+                <div key={o.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5">
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     <strong className="text-[var(--text)]">Order #{o.id}</strong>
                     <StatusBadge status={o.status} />
                     {o.paidFromWallet && <span className="rounded-full bg-[var(--success-bg-strong)] px-2 py-0.5 text-[11px] font-bold text-[var(--success-text)]">{t("sord.paidFromWallet")}</span>}
-                    <span className="ml-auto text-xs text-[var(--dim)]">{new Date(o.createdAt).toLocaleString()}</span>
+                    <span className="ml-auto text-[11px] text-[var(--dim)]">{new Date(o.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })} · {new Date(o.createdAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}</span>
                   </div>
-                  <ul className="mt-2 flex flex-col gap-1 text-sm text-[var(--text)]">
+                  <ul className="mt-1.5 flex flex-col gap-0.5 text-sm text-[var(--text)]">
                     {o.items.map((it) => (
                       <li key={it.productId} className="flex justify-between gap-2"><span>{it.productName} × {it.qty}</span><span className="font-medium">{fmt(it.buyerPrice * it.qty)}</span></li>
                     ))}
                   </ul>
-                  <p className="mt-2 border-t border-[var(--border)] pt-2 text-xs text-[var(--dim)]">
-                    {o.customerName} · {o.city}{o.state ? `, ${o.state}` : ""}{o.pinCode ? ` — ${o.pinCode}` : ""} · {o.paymentMethod} · {t("so.total")}: <strong className="text-[var(--text)]">{fmt(o.total)}</strong>
+                  <p className="mt-1.5 text-[11px] text-[var(--dim)]">{o.customerName} · {o.city} · {o.paymentMethod}</p>
+                  <p className="mt-0.5 text-xs text-[var(--dim)]">
+                    {t("so.total")}: <strong className="text-[var(--text)]">{fmt(o.total)}</strong> · {t("fin.profit")}: <strong className="text-emerald-600">{fmtExact(o.sellerProfit)}</strong> · {t("sord.payable")}: <strong className="text-[var(--text)]">{fmtExact(o.payableCost)}</strong>
                   </p>
-                  <p className="mt-1 text-xs text-[var(--dim)]">
-                    {t("sord.sellerShare")}: <strong className="text-[var(--text)]">{fmt(o.sellerAmount)}</strong> · {t("fin.profit")}: <strong className="text-[var(--accent)]">{fmt(o.sellerProfit)}</strong> · {t("sord.payable")}: <strong className="text-[var(--text)]">{fmt(o.payableCost)}</strong>
-                  </p>
-                  <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label={`Order ${o.id} status`}>
-                    <span className="text-xs font-semibold text-[var(--dim)]">{t("adm.statusWord")}:</span>
-                    {statusBtn(o, "Pending", `📦 ${t("sord.markPending")}`)}
-                    {statusBtn(o, "Shipped", `🚚 ${t("sord.markShipped")}`)}
-                    {statusBtn(o, "Delivered", `✅ ${t("sord.markCompleted")}`)}
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label={`Order ${o.id} status`}>
+                    {statusBtn(o, "Pending", t("sord.markPending"))}
+                    {statusBtn(o, "Shipped", t("sord.markShipped"))}
+                    {statusBtn(o, "Delivered", t("sord.markCompleted"))}
                     {o.status !== "Cancelled" && (
-                      <button type="button" aria-label={`Cancel order ${o.id}`} disabled={setStatus.isPending} onClick={() => setStatus.mutate({ orderId: o.id, status: "Cancelled" })} className="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-bold text-rose-600 disabled:opacity-50">✕ {trStatus(lang, "Cancelled")}</button>
+                      <button type="button" aria-label={`Cancel order ${o.id}`} disabled={setStatus.isPending} onClick={() => setStatus.mutate({ orderId: o.id, status: "Cancelled" })} className="rounded-full border border-rose-300 px-2.5 py-1 text-[11px] font-bold text-rose-600 disabled:opacity-50">{trStatus(lang, "Cancelled")}</button>
                     )}
                   </div>
                   {o.status === "Shipped" && (
-                    <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl bg-[var(--amber-bg)] px-3 py-2.5">
-                      <span className="text-xs font-bold text-[var(--text)]">⏳ {t("sord.waitingApproval")}</span>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-[var(--border)] px-2.5 py-2">
+                      <span className="text-[11px] font-bold text-[var(--text)]">{t("sord.waitingApproval")}</span>
                       <button type="button" aria-label={`Approve shipment and complete order ${o.id}`} disabled={reviewShip.isPending} onClick={() => reviewShip.mutate({ orderId: o.id, decision: "approve" })} className={goldBtn + " px-3 py-1.5 text-xs"}>✅ {t("sord.approveBtn")}</button>
                       <button type="button" aria-label={`Return order ${o.id} to pending`} disabled={reviewShip.isPending} onClick={() => reviewShip.mutate({ orderId: o.id, decision: "return" })} className={ghostBtn + " px-3 py-1.5 text-xs"}>↩ {t("sord.returnPending")}</button>
                       {reviewErr && <p role="alert" className="w-full text-xs font-semibold text-rose-600">⚠ {reviewErr}</p>}
                     </div>
                   )}
                   {pending && (
-                    <div className="mt-3 rounded-xl bg-[var(--amber-bg)] px-3 py-2.5">
+                    <div className={noticeOpenOrderId === o.id ? "mt-2 rounded-lg border border-[var(--border)] px-2.5 py-2" : "mt-1.5"}>
                       {noticeOpenOrderId !== o.id ? (
-                        <button type="button" aria-label={`Send reminder notice for order ${o.id}`} onClick={() => { setNoticeOpenOrderId(o.id); setNoticeResult(null); }} className="text-sm font-bold text-[var(--accent)]">📣 {t("notice.title")} →</button>
+                        <button type="button" aria-label={`Send reminder notice for order ${o.id}`} onClick={() => { setNoticeOpenOrderId(o.id); setNoticeResult(null); }} className="text-xs font-bold text-[var(--accent)]">{t("notice.title")} →</button>
                       ) : (
                         <div>
-                          <p className="text-sm font-bold text-[var(--text)]">📣 {t("notice.title")} — Order #{o.id}</p>
+                          <p className="text-sm font-bold text-[var(--text)]">{t("notice.title")} — Order #{o.id}</p>
                           <p className="mt-0.5 text-xs text-[var(--dim)]">{t("notice.sub")}</p>
                           <p className="mt-2 rounded-lg bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]">{t("notice.defaultOrder")} <strong>(Order #{o.id})</strong></p>
                           <textarea value={draft} onChange={(e) => setNoticeDraft({ ...noticeDraft, [o.id]: e.target.value })} rows={2} placeholder={t("notice.customPh")} className={inputCls + " mt-2"} aria-label={`Custom note for the order ${o.id} reminder`} />
@@ -8491,8 +8487,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
           </button>
         )}
         {/* General notice to this seller (not tied to one order) */}
-        <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-3">
-          <p className="font-display text-sm font-bold text-[var(--text)]">📣 {t("notice.generalTitle")}</p>
+        <div className="mt-3 rounded-xl border border-[var(--border)] p-2.5">
+          <p className="font-display text-sm font-bold text-[var(--text)]">{t("notice.generalTitle")}</p>
           <textarea value={noticeGeneral} onChange={(e) => setNoticeGeneral(e.target.value)} rows={2} placeholder={t("notice.generalPh")} className={inputCls + " mt-2"} aria-label="General notice message for this seller" />
           {noticeResult?.key === "general" && (noticeResult.ok
             ? <p role="status" className="mt-2 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {noticeResult.text}</p>
