@@ -4852,32 +4852,18 @@ function AccountView({
       {/* Sign-in first: guests land on the sign-in form only. The
           register page opens from the link under the form, and a
           completed registration returns here with a notice. */}
-      {/* Branded auth banner: the store's own product photos under a
-          navy overlay with a gold line — same treatment as the seller
-          application banner, kept compact and professional. */}
-      <div className="relative overflow-hidden rounded-2xl bg-[#12263F] shadow-[0_8px_30px_rgba(26,54,93,0.14)]">
-        <div aria-hidden className="absolute inset-0 grid grid-cols-4">
-          {Object.values(IMAGE_MAP).filter((u) => /\.(webp|jpg|jpeg|png)$/i.test(u)).slice(4, 8).map((u, i) => (
-            <img key={i} src={u} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover opacity-70" />
-          ))}
-        </div>
-        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#12263F]/95 via-[#12263F]/82 to-[#12263F]/45 rtl:bg-gradient-to-l" />
-        <div className="relative flex items-center gap-3 px-4 py-5 sm:px-5">
-          {headerLogoUrl ? (
-            <img src={headerLogoUrl} alt="" className="h-12 w-12 shrink-0 rounded-xl bg-white/95 object-contain p-1 shadow-md" />
-          ) : (
-            <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/95 font-display text-2xl font-extrabold text-[#12263F] shadow-md">
-              S<span className="text-[var(--gold)]">.</span>
-            </span>
-          )}
-          <div className="min-w-0">
-            <p className="truncate font-display text-[22px] font-extrabold leading-tight tracking-tight text-white">
-              {storeName}<span className="text-[#E3C878]">.</span>
-            </p>
-            <p className="truncate text-[13px] font-medium text-white/85">{t("header.tagline")}</p>
-          </div>
-        </div>
-        <div aria-hidden className="relative h-[3px] bg-gradient-to-r from-[var(--gold)] via-[#E3C878] to-[var(--gold)]" />
+      <div className="flex flex-col items-center text-center">
+        {headerLogoUrl ? (
+          <img src={headerLogoUrl} alt="" className="h-16 w-16 rounded-2xl object-contain shadow-md" />
+        ) : (
+          <span aria-hidden className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#111827] font-display text-3xl font-extrabold text-white shadow-md">
+            S<span className="text-[var(--gold)]">.</span>
+          </span>
+        )}
+        <p className="mt-3 font-display text-[26px] font-extrabold leading-tight tracking-tight text-[var(--text)]">
+          {storeName}<span className="text-[var(--gold)]">.</span>
+        </p>
+        <p className="mt-1 text-sm font-medium text-[var(--dim)]">{t("header.tagline")}</p>
       </div>
       {externalError && (
         <p role="alert" className="mt-4 rounded-xl bg-[var(--danger-bg)] px-4 py-3 text-sm font-semibold text-[var(--danger-text-700)]">
