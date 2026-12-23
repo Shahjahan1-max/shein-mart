@@ -1424,7 +1424,6 @@ export const STR = {
   "sord.depNoteOrder": { en: "Deposit to deliver Order #{id}", hi: "ऑर्डर #{id} डिलीवर करने के लिए जमा", ar: "إيداع لتوصيل الطلب #{id}" },
   "plan.depSentLine": { en: "Deposit request sent. Once Customer Service approves it, your Available Balance will update and you can buy the plan.", hi: "जमा अनुरोध भेज दिया गया। ग्राहक सेवा के मंज़ूर करते ही आपका उपलब्ध बैलेंस अपडेट हो जाएगा और आप प्लान खरीद सकेंगे।", ar: "تم إرسال طلب الإيداع. بمجرد موافقة خدمة العملاء سيُحدَّث رصيدك المتاح ويمكنك شراء الخطة." },
   "plan.depNote": { en: "Deposit to buy a seller plan", hi: "विक्रेता प्लान खरीदने के लिए जमा", ar: "إيداع لشراء خطة بائع" },
-  "sord.holdLine": { en: "This amount moves from Available to Pending (held) — it is not lost", hi: "यह राशि उपलब्ध से लंबित (रुकी हुई) में जाती है — यह खोती नहीं है", ar: "ينتقل هذا المبلغ من المتاح إلى المعلّق (المحتجَز) — لا يضيع" },
   "sord.afterShipAvailable": { en: "Available after shipping", hi: "भेजने के बाद उपलब्ध", ar: "المتاح بعد الشحن" },
   "sord.afterShipPending": { en: "Pending after shipping (held for this order)", hi: "भेजने के बाद लंबित (इस ऑर्डर के लिए रुका)", ar: "المعلّق بعد الشحن (محتجَز لهذا الطلب)" },
   "sord.afterShipTotal": { en: "Total Balance after shipping (unchanged)", hi: "भेजने के बाद कुल बैलेंस (कोई बदलाव नहीं)", ar: "الرصيد الإجمالي بعد الشحن (بدون تغيير)" },
