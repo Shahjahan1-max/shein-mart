@@ -205,6 +205,7 @@ export const STR = {
   "menu.close": { en: "Close menu", hi: "मेनू बंद करें" , ar: "أغلق القائمة"},
   "menu.installApp": { en: "Install App", hi: "ऐप इंस्टॉल करें" , ar: "تثبيت التطبيق"},
   "menu.installAppSub": { en: "Add sheinmart to your home screen", hi: "sheinmart को होम स्क्रीन पर जोड़ें" , ar: "أضف sheinmart إلى شاشتك الرئيسية"},
+  "menu.installAppHelp": { en: "To install, open your browser menu (⋮) and tap \"Install app\" or \"Add to Home screen\".", hi: "इंस्टॉल करने के लिए ब्राउज़र मेनू (⋮) खोलकर \"ऐप इंस्टॉल करें\" या \"होम स्क्रीन पर जोड़ें\" दबाएं।", ar: "للتثبيت، افتح قائمة المتصفح (⋮) واضغط \"تثبيت التطبيق\" أو \"إضافة إلى الشاشة الرئيسية\"."},
   "menu.title": { en: "Menu", hi: "मेनू" , ar: "القائمة"},
   "menu.home": { en: "Home", hi: "होम" , ar: "الرئيسية"},
   "menu.allProducts": { en: "All Products", hi: "सभी प्रोडक्ट" , ar: "كل المنتجات"},
