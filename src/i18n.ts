@@ -123,7 +123,7 @@ export const STR = {
   "reviews.yourRating": { en: "Your rating", hi: "आपकी रेटिंग", ar: "تقييمك" },
   "reviews.yourComment": { en: "Your review (optional)", hi: "आपकी समीक्षा (वैकल्पिक)", ar: "مراجعتك (اختياري)" },
   "reviews.submit": { en: "Submit review", hi: "समीक्षा जमा करें", ar: "إرسال المراجعة" },
-  "reviews.submitted": { en: "Review submitted ✓ It will appear after admin verification. Thank you!", hi: "समीक्षा जमा हो गई ✓ Admin के सत्यापन के बाद दिखेगी। धन्यवाद!", ar: "تم إرسال المراجعة ✓ ستظهر بعد تحقق المسؤول. شكرًا لك!" },
+  "reviews.submitted": { en: "Review submitted ✓ It will appear after Customer Service verification. Thank you!", hi: "समीक्षा जमा हो गई ✓ ग्राहक सेवा के सत्यापन के बाद दिखेगी। धन्यवाद!", ar: "تم إرسال المراجعة ✓ ستظهر بعد تحقق خدمة العملاء. شكرًا لك!" },
   "reviews.pickRating": { en: "Please pick a star rating first.", hi: "पहले स्टार रेटिंग चुनें।", ar: "يرجى اختيار تقييم بالنجوم أولاً." },
   "rev.title": { en: "What Our Customers Say", hi: "हमारे ग्राहक क्या कहते हैं", ar: "ماذا يقول عملاؤنا" },
   "rev.sub": { en: "Real reviews from verified buyers after delivery.", hi: "डिलीवरी के बाद सत्यापित खरीदारों की असली समीक्षाएँ।", ar: "مراجعات حقيقية من مشترين موثّقين بعد التوصيل." },
@@ -173,7 +173,7 @@ export const STR = {
   "trust.live.d": {
     en: "Chat directly with Customer Service inside the Support section and get a reply there. WhatsApp and email are also available.",
     hi: "सहायता सेक्शन में सीधे ग्राहक सेवा से चैट करें और वहीं जवाब पाएँ। WhatsApp और ईमेल भी उपलब्ध हैं।", ar: "تحدث مباشرة مع خدمة العملاء داخل قسم الدعم واحصل على الرد هناك. يتوفر أيضًا WhatsApp والبريد الإلكتروني."},
-  "trust.prices.t": { en: "Clear prices in ₹ and $", hi: "₹ और $ में साफ़ दाम" , ar: "أسعار واضحة"},
+  "trust.prices.t": { en: "Clear prices, no hidden charges", hi: "साफ़ दाम, कोई छिपा शुल्क नहीं" , ar: "أسعار واضحة، بلا رسوم خفية"},
   "trust.prices.d": {
     en: "Switch between INR and USD any time from the top bar. Seller profit is shown openly on every product.",
     hi: "ऊपर की बार से कभी भी INR और USD बदलें। हर प्रोडक्ट पर विक्रेता का मुनाफ़ा खुलकर दिखता है।", ar: "بدّل بين العملات المتاحة في أي وقت من الشريط العلوي. يظهر ربح البائع بوضوح على كل منتج."},
@@ -642,7 +642,6 @@ export const STR = {
   "sd.onlySellers": {
     en: "This section is only for seller accounts. If you want to sell, please apply for a separate seller account.",
     hi: "यह सेक्शन केवल विक्रेता खातों के लिए है। बिक्री करनी है तो अलग विक्रेता खाते के लिए आवेदन करें।", ar: "هذا القسم لحسابات البائعين فقط. إذا أردت البيع، يرجى التقديم للحصول على حساب بائع منفصل."},
-  "sd.myProfile": { en: "My Profile", hi: "मेरी प्रोफ़ाइल" , ar: "ملفي الشخصي"},
   "sd.photoFile": { en: "Profile photo", hi: "प्रोफ़ाइल फ़ोटो" , ar: "الصورة الشخصية"},
   "sd.logoFile": { en: "Store logo", hi: "दुकान लोगो" , ar: "شعار المتجر"},
   "sd.verification": { en: "Verification status", hi: "सत्यापन स्थिति" , ar: "حالة التحقق"},
@@ -1202,7 +1201,6 @@ export const STR = {
   "cp.val.newShort": { en: "New Password is too short — please use at least 8 characters.", hi: "नया पासवर्ड बहुत छोटा है — कृपया कम से कम 8 अक्षर रखें।" },
   "cp.val.mismatch": { en: "Confirm Password does not match — please type the same new password again.", hi: "पुष्टि पासवर्ड मेल नहीं खाता — कृपया वही नया पासवर्ड फिर लिखें।" },
   "adm.resetRequests": { en: "Password Reset Requests", hi: "पासवर्ड रीसेट अनुरोध" , ar: "طلبات إعادة تعيين كلمة المرور"},
-  "adm.resetRequestsSub": { en: "Clients who forgot their password. Verify the client first (live chat / registered mobile / documents on record), then set a new password here and tell them the new password through live chat / WhatsApp outside this panel. Passwords are never shown anywhere.", hi: "वे ग्राहक जो पासवर्ड भूल गए। पहले ग्राहक की पुष्टि करें (लाइव चैट / पंजीकृत मोबाइल / दर्ज दस्तावेज़), फिर यहाँ नया पासवर्ड रखें और नया पासवर्ड उन्हें लाइव चैट / WhatsApp से इस पैनल के बाहर बताएँ। पासवर्ड कहीं भी दिखाए नहीं जाते।" , ar: "العملاء الذين نسوا كلمة المرور. تحقّق من هوية العميل أولًا (عبر الدردشة المباشرة / رقم الجوال المسجّل / المستندات الموجودة في السجل)، ثم عيّن كلمة مرور جديدة هنا وأخبرهم بها عبر الدردشة المباشرة / واتساب خارج هذه اللوحة. لا تُعرض كلمات المرور في أي مكان أبدًا."},
   "adm.noResetRequests": { en: "No password reset requests.", hi: "कोई पासवर्ड रीसेट अनुरोध नहीं।" , ar: "لا توجد طلبات إعادة تعيين كلمة مرور."},
   "adm.resetPwAction": { en: "Reset Password", hi: "पासवर्ड रीसेट करें" , ar: "إعادة تعيين كلمة المرور"},
   "adm.resetDoneOk": { en: "Password reset completed for", hi: "पासवर्ड रीसेट पूरा हुआ:" , ar: "اكتملت إعادة تعيين كلمة المرور لـ"},
