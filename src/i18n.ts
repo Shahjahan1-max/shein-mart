@@ -1365,7 +1365,7 @@ export const STR = {
 
   // Admin seller detail: Send Order (this seller's products), seller orders + status, notices
   "qs.title": { en: "Send Order to This Seller", hi: "इस विक्रेता को ऑर्डर भेजें" , ar: "إرسال طلب إلى هذا البائع"},
-  "qs.sub": { en: "One click is enough: set the quantity and tap Send Order on a product — a new order appears at this seller's store for them to complete. No customer details are needed.", hi: "बस एक क्लिक काफी है: मात्रा तय करें और किसी प्रोडक्ट पर ऑर्डर भेजें दबाएँ — इस विक्रेता के स्टोर पर पूरा करने के लिए नया ऑर्डर आ जाएगा। ग्राहक की जानकारी की ज़रूरत नहीं है।" , ar: "نقرة واحدة تكفي: حدّد الكمية واضغط «إرسال طلب» على منتج — فيظهر طلب جديد في متجر هذا البائع ليُنجزه. لا حاجة لبيانات العميل."},
+  "qs.sub": { en: "Set quantity and profit, then tap Send Order.", hi: "मात्रा और लाभ तय करके ऑर्डर भेजें दबाएँ।", ar: "حدّد الكمية والربح ثم اضغط إرسال طلب."},
   "qs.noProducts": { en: "This seller has not added any products to their store yet, so there is nothing to send an order with.", hi: "इस विक्रेता ने अभी अपने स्टोर में कोई प्रोडक्ट नहीं जोड़ा है, इसलिए ऑर्डर भेजने के लिए कुछ नहीं है।" , ar: "لم يُضف هذا البائع أي منتجات إلى متجره بعد، لذا لا يوجد ما يمكن إرسال طلب به."},
   "qs.sendBtn": { en: "Send Order", hi: "ऑर्डर भेजें" , ar: "إرسال الطلب"},
   "qs.sending": { en: "Sending…", hi: "भेजा जा रहा है…" , ar: "جارٍ الإرسال…"},

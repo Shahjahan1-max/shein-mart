@@ -7564,6 +7564,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const [noticeOpenOrderId, setNoticeOpenOrderId] = useState<number | null>(null);
   const [noticeDraft, setNoticeDraft] = useState<Record<number, string>>({});
   const [noticeGeneral, setNoticeGeneral] = useState("");
+  const [showAllSellerOrders, setShowAllSellerOrders] = useState(false);
   const [noticeResult, setNoticeResult] = useState<{ key: string; ok: boolean; text: string } | null>(null);
   const [verifyMsg, setVerifyMsg] = useState<{ sellerId: number; ok: boolean; text: string } | null>(null);
   const [rejectReason, setRejectReason] = useState("");
@@ -8305,7 +8306,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   function renderSellerQuickSend(seller: SellerApplication) {
     const myPicks = (sellerProductsList.data?.rows ?? []).filter((r) => r.sellerId === seller.id);
     return (
-      <section aria-label={t("qs.title")} className="mt-5 rounded-2xl border-2 border-[var(--gold)]/60 bg-[var(--surface)] p-4">
+      <section aria-label={t("qs.title")} className="mt-3 rounded-2xl border border-[var(--gold)]/60 bg-[var(--surface)] p-3">
         <h4 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-[var(--text)]">
           📨 {t("qs.title")}
         </h4>
@@ -8386,7 +8387,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
       </button>
     );
     return (
-      <section aria-label={t("sord.title")} className="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+      <section aria-label={t("sord.title")} className="mt-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3">
         <h4 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-[var(--text)]">🧾 {t("sord.title")} ({orders.length})</h4>
         <p className="mt-1 text-sm text-[var(--dim)]">{t("sord.sub")}</p>
         {sellerOrdersAdmin.isPending ? (
@@ -8394,8 +8395,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         ) : orders.length === 0 ? (
           <p className="mt-2 text-sm text-[var(--dim)]">{t("sord.none")}</p>
         ) : (
-          <div className="mt-3 flex flex-col gap-3">
-            {orders.map((o) => {
+          <div className="mt-2 flex flex-col gap-2">
+            {(showAllSellerOrders ? orders : orders.slice(0, 4)).map((o) => {
               const pending = o.status === "Pending" || o.status === "Confirmed";
               const nkey = `order-${o.id}`;
               const res = noticeResult?.key === nkey ? noticeResult : null;
@@ -8463,6 +8464,11 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               );
             })}
           </div>
+        )}
+        {orders.length > 4 && (
+          <button type="button" onClick={() => setShowAllSellerOrders(!showAllSellerOrders)} className="mt-2 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-sm font-bold text-[var(--accent)]">
+            {showAllSellerOrders ? "Show Less ↑" : `View More Orders (${orders.length - 4} more) ↓`}
+          </button>
         )}
         {/* General notice to this seller (not tied to one order) */}
         <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-3">
@@ -9692,8 +9698,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               </div>
               </div>)}
               {sellerTab === "orders" && (<div role="tabpanel">
-              {renderSellerQuickSend(selectedSeller)}
               {renderSellerOrdersAdmin(selectedSeller)}
+              {renderSellerQuickSend(selectedSeller)}
               </div>)}
               {sellerTab === "products" && (<div role="tabpanel">
                 <h4 className="mt-4 font-display font-bold text-[var(--text)]">{t("tab.products")} — {selectedSeller.storeName ?? selectedSeller.name} ({selectedSellerPicks.length})</h4>
