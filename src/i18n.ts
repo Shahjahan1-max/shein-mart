@@ -1439,7 +1439,7 @@ export const STR = {
   "aord.latestOrder": { en: "Latest order", hi: "ताज़ा ऑर्डर" , ar: "أحدث طلب"},
   "aord.deletedCustomer": { en: "Deleted account", hi: "हटाया गया खाता" , ar: "حساب محذوف"},
   "aord.shopsTitle": { en: "Shops — Registered Sellers", hi: "दुकानें — रजिस्टर्ड विक्रेता" , ar: "المتاجر — البائعون المسجلون"},
-  "aord.shopsSub": { en: "Orders are grouped by shop (the seller's store) so nothing gets mixed up when there are many shops. The shop name comes first — tap a shop to see only that shop's orders. A gold NEW highlight marks a shop with new orders until you open it.", hi: "ऑर्डर दुकान (विक्रेता के स्टोर) के हिसाब से अलग-अलग रखे गए हैं ताकि ज़्यादा दुकानों पर कुछ गड़बड़ न हो। पहले दुकान का नाम दिखता है — किसी दुकान पर दबाएँ, सिर्फ़ उसी दुकान के ऑर्डर दिखेंगे। नए ऑर्डर वाली दुकान पर सुनहरा NEW निशान रहता है, जब तक आप उसे खोल न लें।" , ar: "الطلبات مجمّعة حسب المتجر (متجر البائع) حتى لا تختلط مع كثرة المتاجر. يظهر اسم المتجر أولًا — اضغط على متجر لترى طلبات ذلك المتجر فقط. علامة NEW الذهبية تظهر على المتجر الذي لديه طلبات جديدة حتى تفتحه."},
+  "aord.shopsSub": { en: "Tap a shop to see only its orders. NEW marks shops with new orders.", hi: "किसी दुकान पर दबाएँ, सिर्फ़ उसी के ऑर्डर दिखेंगे। NEW नए ऑर्डर वाली दुकान पर रहता है।", ar: "اضغط على متجر لترى طلباته فقط. علامة NEW للمتاجر ذات الطلبات الجديدة."},
   "aord.searchShopsLabel": { en: "Search shops", hi: "दुकान खोजें" , ar: "بحث المتاجر"},
   "aord.searchShopsPh": { en: "Search shop or seller…", hi: "दुकान या विक्रेता खोजें…" , ar: "ابحث عن متجر أو بائع…"},
   "aord.noShopMatch": { en: "No shop matches this search.", hi: "कोई दुकान इस खोज से मेल नहीं खाती।" , ar: "لا يوجد متجر مطابق لهذا البحث."},

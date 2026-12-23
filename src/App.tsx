@@ -7867,7 +7867,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
       profitPercent: args.profitPercent,
     }),
     onSuccess: (r) => {
-      if (!r.ok) { setQuickErr(r.error ?? "Failed."); setQuickOk(null); return; }
+      setQuickConfirm(null); if (!r.ok) { setQuickErr(r.error ?? "Failed."); setQuickOk(null); return; }
       setQuickErr(null);
       setQuickOk(`${t("qs.sentOk")}${r.orderId} · ${fmt(r.total)}`);
       queryClient.invalidateQueries({ queryKey: ["admin-overview"] });
@@ -7878,7 +7878,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
       queryClient.invalidateQueries({ queryKey: ["seller-finance"] });
       queryClient.invalidateQueries({ queryKey: ["admin-activity"] });
     },
-    onError: (e) => setQuickErr(String(e)),
+    onError: (e) => { setQuickConfirm(null); setQuickErr(String(e)); },
   });
   const sendNotice = useMutation({
     mutationFn: (args: { sellerId: number; orderId: number | null; message: string; key: string }) => api.adminSendSellerNotice({ adminId: user!.id, sellerId: args.sellerId, orderId: args.orderId, message: args.message }),
@@ -8318,7 +8318,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     return (
       <section aria-label={t("qs.title")} className="mt-3 rounded-2xl border border-[var(--gold)]/60 bg-[var(--surface)] p-3">
         <h4 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-[var(--text)]">
-          📨 {t("qs.title")}
+          {t("qs.title")}
         </h4>
         <p className="mt-1 text-sm text-[var(--dim)]">{t("qs.sub")}</p>
         {quickErr && <p role="alert" className="mt-3 text-sm font-semibold text-rose-600">⚠ {quickErr}</p>}
@@ -8329,7 +8329,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             <p className="font-display text-base font-extrabold text-[var(--text)]">Confirm this order?</p>
             <p className="mt-1 text-sm text-[var(--dim)]">{quickConfirm.productName} · Qty {quickConfirm.qty} · Profit {quickConfirm.profitPercent}% · Seller: {quickConfirm.sellerName}</p>
             <div className="mt-2.5 flex flex-wrap gap-2">
-              <button type="button" disabled={quickSend.isPending} onClick={() => { const c = quickConfirm; setQuickConfirm(null); quickSend.mutate({ productId: c.productId, qty: c.qty, profitPercent: c.profitPercent }); }} className={goldBtn + " px-4 py-2 text-sm disabled:opacity-50"}>{quickSend.isPending ? t("qs.sending") : "Confirm Send"}</button>
+              <button type="button" disabled={quickSend.isPending} onClick={() => { const c = quickConfirm; quickSend.mutate({ productId: c.productId, qty: c.qty, profitPercent: c.profitPercent }); }} className={goldBtn + " px-4 py-2 text-sm disabled:opacity-50"}>{quickSend.isPending ? t("qs.sending") : "Confirm Send"}</button>
               <button type="button" disabled={quickSend.isPending} onClick={() => setQuickConfirm(null)} className={ghostBtn + " px-4 py-2 text-sm"}>{t("adm.cancel")}</button>
             </div>
           </div>
@@ -8380,7 +8380,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                     onClick={() => { setQuickErr(null); setQuickOk(null); setQuickConfirm({ productId: r.productId, productName: r.productName, qty: qtyN, profitPercent: profitN, sellerName: seller.storeName ?? seller.name }); }}
                     className={goldBtn + " px-3 py-2 text-xs"}
                   >
-                    {sending ? t("qs.sending") : `📨 ${t("qs.sendBtn")}`}
+                    {sending ? t("qs.sending") : t("qs.sendBtn")}
                   </button>
                   {!qtyValid && qtyRaw.trim() !== "" && <p className="w-full text-xs font-semibold text-rose-600">⚠ {t("so.val.qty")}</p>}
                 </div>
@@ -11488,13 +11488,13 @@ const INFO_PAGES: Record<InfoPageId, { title: string; sections: { heading: strin
       {
         heading: "Ordering and payment",
         body: [
-          "Buyers can pay Cash on Delivery, or pay first using UPI, bank transfer or USDT where enabled. Prepaid orders are checked by the store admin before they are handed to the seller, so sellers only see verified orders.",
+          "Buyers can pay Cash on Delivery, or pay first using UPI, bank transfer or USDT where enabled. Prepaid orders are checked by Customer Service before they are handed to the seller, so sellers only see verified orders.",
         ],
       },
       {
         heading: "Verified sellers",
         body: [
-          "A new seller account stays Pending Verification until the store admin checks the application. Only verified sellers can add products and sell.",
+          "A new seller account stays Pending Verification until Customer Service checks the application. Only verified sellers can add products and sell.",
           "sheinmart is not affiliated with Amazon or SHEIN.",
         ],
       },
@@ -11516,13 +11516,13 @@ const INFO_PAGES: Record<InfoPageId, { title: string; sections: { heading: strin
         heading: "How it is used",
         body: [
           "To run your account, process and deliver orders, show your orders and wallet, and answer your support messages.",
-          "Seller documents are used only to verify the seller account and are visible only to the store admin.",
+          "Seller documents are used only to verify the seller account and are visible only to Customer Service.",
         ],
       },
       {
         heading: "Passwords",
         body: [
-          "Passwords are stored in hashed form and are never shown to anyone, including the store admin. If you forget your password, use the Forgot Password flow, which contacts Customer Service through Live Chat.",
+          "Passwords are stored in hashed form and are never shown to anyone, including Customer Service. If you forget your password, use the Forgot Password flow, which contacts Customer Service through Live Chat.",
         ],
       },
       {
@@ -11547,20 +11547,20 @@ const INFO_PAGES: Record<InfoPageId, { title: string; sections: { heading: strin
         heading: "Buyers",
         body: [
           "Please give accurate delivery details. Cash on Delivery orders are paid when the order arrives.",
-          "Prepaid orders stay under verification until the store admin confirms the payment. Only then is the order handed to the seller.",
+          "Prepaid orders stay under verification until Customer Service confirms the payment. Only then is the order handed to the seller.",
         ],
       },
       {
         heading: "Sellers",
         body: [
-          "Seller accounts must be verified by the store admin before selling. Sellers must ship the orders they accept.",
-          "Wallet earnings follow the store's wallet rules: the order cost is held while an order is shipped, and the full order value is credited to the seller's available balance when the admin completes the order.",
+          "Seller accounts must be verified by Customer Service before selling. Sellers must ship the orders they accept.",
+          "Wallet earnings follow the store's wallet rules: the order cost is held while an order is shipped, and the full order value is credited to the seller's available balance when Customer Service completes the order.",
         ],
       },
       {
         heading: "Accounts and listings",
         body: [
-          "You are responsible for keeping your login details safe. The store admin may remove accounts that misuse the platform or submit false information.",
+          "You are responsible for keeping your login details safe. Customer Service may remove accounts that misuse the platform or submit false information.",
           "Some product photos are representative photos from the same category.",
         ],
       },
