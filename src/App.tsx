@@ -5151,7 +5151,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
   const pmUsdt = settingsQ.data?.paymentUsdtEnabled ?? true;
   // USDT first (opens by default), then Bank, then UPI.
   const depMethods = [pmUsdt ? "USDT (Crypto)" : null, pmBank ? "Bank Transfer" : null, pmUpi ? "UPI" : null].filter(Boolean) as Array<"UPI" | "Bank Transfer" | "USDT (Crypto)">;
-  const wdMethods = [pmUpi ? "UPI" : null, pmBank ? "Bank Account" : null, pmUsdt ? "USDT (Crypto)" : null].filter(Boolean) as Array<"UPI" | "Bank Account" | "USDT (Crypto)">;
+  const wdMethods = [pmUsdt ? "USDT (Crypto)" : null, pmBank ? "Bank Account" : null, pmUpi ? "UPI" : null].filter(Boolean) as Array<"UPI" | "Bank Account" | "USDT (Crypto)">;
   const [tab, setTab] = useState<"deposit" | "withdraw" | "records">("deposit");
   // Arriving from a short-balance Deposit button (deliver order / buy
   // plan): the deposit amount is prefilled with the exact shortfall,
@@ -5181,7 +5181,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
   }
   const [wd, setWd] = useState({
     amount: "",
-    method: "UPI" as "UPI" | "Bank Account" | "USDT (Crypto)",
+    method: "USDT (Crypto)" as "UPI" | "Bank Account" | "USDT (Crypto)",
     upiId: "",
     accountHolder: "",
     accountNumber: "",
