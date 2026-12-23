@@ -393,6 +393,7 @@ function ProductImage({
         alt={product.name}
         className={className ?? "h-full w-full object-cover"}
         loading="lazy"
+        decoding="async"
         onError={() => setFailed(true)}
       />
     );
@@ -404,6 +405,7 @@ function ProductImage({
         alt={product.name}
         className={className ?? "h-full w-full object-cover"}
         loading="lazy"
+        decoding="async"
         onError={() => setFallbackFailed(true)}
       />
     );
@@ -1815,7 +1817,14 @@ function ShopView({
       )}
 
       {products.isPending && (
-        <p className="py-10 text-center text-[var(--dim)]">{t("shop.loading")}</p>
+        <div className={gridCls} aria-label={t("shop.loading")} role="status">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="animate-pulse overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+              <div className="aspect-square bg-[var(--surface-alt)]" />
+              <div className="space-y-2 p-3"><div className="h-3 rounded bg-[var(--surface-alt)]" /><div className="h-3 w-2/3 rounded bg-[var(--surface-alt)]" /><div className="h-8 rounded-lg bg-[var(--surface-alt)]" /></div>
+            </div>
+          ))}
+        </div>
       )}
       {products.error && (
         <p className="py-10 text-center text-rose-600">{t("shop.loadError")}</p>
@@ -2181,7 +2190,7 @@ function CartView({
                 <button
                   type="button"
                   aria-label={`Decrease quantity of ${product.name}`}
-                  className="h-10 w-10 shrink-0 rounded-md border border-[var(--border)] font-bold"
+                  disabled={setQty.isPending} className="h-10 w-10 shrink-0 rounded-md border border-[var(--border)] font-bold disabled:opacity-50"
                   onClick={() => setQty.mutate({ productId: product.id, qty: qty - 1 })}
                 >
                   −
@@ -2192,7 +2201,7 @@ function CartView({
                 <button
                   type="button"
                   aria-label={`Increase quantity of ${product.name}`}
-                  className="h-10 w-10 shrink-0 rounded-md border border-[var(--border)] font-bold"
+                  disabled={setQty.isPending} className="h-10 w-10 shrink-0 rounded-md border border-[var(--border)] font-bold disabled:opacity-50"
                   onClick={() => setQty.mutate({ productId: product.id, qty: qty + 1 })}
                 >
                   +
@@ -2200,7 +2209,7 @@ function CartView({
                 <button
                   type="button"
                   aria-label={`Remove ${product.name} from cart`}
-                  className="ml-auto -my-1 px-2 py-2 text-sm font-medium text-rose-600"
+                  disabled={setQty.isPending} className="ml-auto -my-1 px-2 py-2 text-sm font-medium text-rose-600 disabled:opacity-50"
                   onClick={() => setQty.mutate({ productId: product.id, qty: 0 })}
                 >
                   {t("cart.remove")}
