@@ -501,12 +501,12 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="block">
+    <div className="block">
       <span className="mb-1 block text-sm font-medium text-[var(--text)]">
         {label}
       </span>
       {children}
-    </label>
+    </div>
   );
 }
 
