@@ -11901,17 +11901,20 @@ export function App() {
   const settings = useQuery({
     queryKey: ["settings"],
     queryFn: () => api.getSettings({}),
+    staleTime: 5 * 60 * 1000,
+    gcTime: 30 * 60 * 1000,
+    initialDataUpdatedAt: 0,
+    initialData: () => { try { const raw = localStorage.getItem("sheinmart-settings-cache-v1"); return raw ? JSON.parse(raw) : undefined; } catch { return undefined; } },
   });
+  useEffect(() => {
+    if (settings.data) { try { localStorage.setItem("sheinmart-settings-cache-v1", JSON.stringify(settings.data)); } catch {} }
+  }, [settings.data]);
   // Admin-controlled settings (language/currency switches, deposit
   // address + ON/OFF, theme & design, store contacts) must reach the
   // visitor side without a hard refresh: re-read them every time the
   // app returns to a visitor-facing view (leaving the Admin Panel,
   // opening the shop / seller / support / account), so a change the
   // Admin just saved is what the visitor side renders.
-  const refetchSettings = settings.refetch;
-  useEffect(() => {
-    if (view !== "admin") void refetchSettings();
-  }, [view, refetchSettings]);
   // Login-session transition: once the backend reports sessionsEnabled,
   // a stored account WITHOUT a token is a pre-session login (or a login
   // from an older backend) — it can no longer call protected actions,
