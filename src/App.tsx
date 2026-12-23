@@ -9234,10 +9234,10 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   // row under the top bar shows only the current group's pages.
   const ADMIN_GROUPS: Array<{ id: string; label: string; sections: AdminSection[] }> = [
     { id: "dashboard", label: t("adm.sec.overview"), sections: ["overview"] },
+    { id: "orders", label: t("adm.sec.orders"), sections: ["orders"] },
     { id: "sellers", label: t("adm.sec.sellers"), sections: ["sellers"] },
     { id: "customers", label: t("adm.sec.users"), sections: ["users"] },
     { id: "products", label: t("adm.sec.products"), sections: ["products", "sellerProducts"] },
-    { id: "orders", label: t("adm.sec.orders"), sections: ["orders"] },
     { id: "finance", label: "Finance", sections: ["wallet", "profit", "plans"] },
     { id: "support", label: "Support", sections: ["support", "reviews"] },
     { id: "settings", label: t("adm.sec.settings"), sections: ["theme", "settings"] },
@@ -9560,7 +9560,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   {sellerSearch.trim() !== "" && sellerApps.length > 0 && (
                     <span className="absolute inset-x-0 top-full z-30 mt-1.5 block overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xl">
                       {sellerApps.slice(0, 6).map((a) => (
-                        <button key={a.id} type="button" aria-label={`Open seller ${a.name}`} onClick={() => { setSelectedSellerId(a.id); setSellerTab("personal"); setSellerSearch(""); }} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left hover:bg-[var(--surface-alt)]">
+                        <button key={a.id} type="button" aria-label={`Open seller ${a.name}`} onClick={() => { setSelectedSellerId(a.id); setSellerTab(a.verificationStatus === "Approved" ? "orders" : "personal"); setSellerSearch(""); }} className="flex w-full items-center gap-2.5 px-3 py-2.5 text-left hover:bg-[var(--surface-alt)]">
                           <AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-bold text-[var(--text)]">{a.storeName ?? a.name}</span>
@@ -9590,7 +9590,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   ))}
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <button type="button" aria-label={`View seller ${a.name}`} onClick={() => { setSelectedSellerId(a.id); setSellerTab("personal"); setCreditOk(null); setCreditErr(null); setQuickQty({}); setQuickErr(null); setQuickOk(null); setNoticeResult(null); setNoticeOpenOrderId(null); setNoticeGeneral(""); setVerifyMsg(null); setRejectReason(""); }} className={primaryBtn + " px-3 py-2 text-xs"}>{t("adm.viewSeller")}</button>
+                  <button type="button" aria-label={`View seller ${a.name}`} onClick={() => { setSelectedSellerId(a.id); setSellerTab(a.verificationStatus === "Approved" ? "orders" : "personal"); setCreditOk(null); setCreditErr(null); setQuickQty({}); setQuickErr(null); setQuickOk(null); setNoticeResult(null); setNoticeOpenOrderId(null); setNoticeGeneral(""); setVerifyMsg(null); setRejectReason(""); }} className={primaryBtn + " px-3 py-2 text-xs"}>{t("adm.viewSeller")}</button>
                   {a.verificationStatus === "pending" && <><button type="button" aria-label={`Approve seller ${a.name}`} disabled={review.isPending} onClick={() => { if (window.confirm(t("adm.confirmApprove"))) review.mutate({ sellerId: a.id, decision: "approved" }); }} className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">✓ {t("adm.approve")}</button><button type="button" aria-label={`Reject seller ${a.name}`} disabled={review.isPending} onClick={() => { if (window.confirm(t("adm.confirmReject"))) review.mutate({ sellerId: a.id, decision: "rejected" }); }} className="rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></>}
                   <button type="button" aria-label={`Delete seller account ${a.name}`} onClick={() => setDeleteTarget({ id: a.id, role: "seller", title: a.name, detail: `${a.storeName ?? ""} · ${a.email ?? ""} · ${a.phone ? `${fmtPhone(a.phone, a.country)}` : ""}` })} className="rounded-lg border border-rose-300 px-3 py-2 text-xs font-bold text-rose-600">🗑 {t("del.sellerBtn")}</button>
                 </div>
@@ -9634,10 +9634,10 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               {/* Section tabs — only ONE section's content shows at a time */}
               <div className="scrollbar-none mt-3 flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label={selectedSeller.storeName ?? selectedSeller.name}>
                 {([
-                  { id: "personal", label: t("tab.personal") },
                   { id: "orders", label: `${t("tab.orders")} (${(sellerOrdersAdmin.data?.orders ?? []).length})` },
-                  { id: "products", label: `${t("tab.products")} (${selectedSellerPicks.length})` },
                   { id: "wallet", label: t("tab.wallet") },
+                  { id: "products", label: `${t("tab.products")} (${selectedSellerPicks.length})` },
+                  { id: "personal", label: t("tab.personal") },
                   { id: "chat", label: t("tab.chat") },
                 ] as Array<{ id: SellerDetailTab; label: string }>).map((tb) => (
                   <button key={tb.id} type="button" role="tab" aria-selected={sellerTab === tb.id} aria-label={tb.label} onClick={() => setSellerTab(tb.id)}
