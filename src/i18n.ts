@@ -34,6 +34,15 @@ export function formatMoney(inr: number, currency: Currency): string {
   return `$${usd.toFixed(2)}`;
 }
 
+/** Exact money for wallet/deposit/withdraw flows: no charm (.99) rounding,
+ * so $50 deposited shows $50.00 — never $49.99 like a product price. */
+export function formatMoneyExact(inr: number, currency: Currency): string {
+  if (currency === "INR") return `₹${inr.toLocaleString("en-IN")}`;
+  const v = inr / USD_RATE;
+  const num = v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return currency === "USDT" ? `USDT ${num}` : `$${num}`;
+}
+
 /** Convert a display-currency amount typed by the user back to integer INR. */
 export function toInr(amount: number, currency: Currency): number {
   if (currency === "INR") return Math.round(amount);
@@ -1394,7 +1403,8 @@ export const STR = {
   "sord.orderAmountLine": { en: "This order's amount", hi: "इस ऑर्डर की राशि" },
   "sord.payFromWallet": { en: "Amount to pay from wallet", hi: "वॉलेट से चुकाई जाने वाली राशि" },
   "sord.yourProfit": { en: "Your profit on this order", hi: "इस ऑर्डर पर आपका मुनाफ़ा" },
-    "sord.confirmDeliver": { en: "Confirm — Pay & Deliver", hi: "पुष्टि करें — भुगतान करें और डिलीवर करें" },
+    "sord.confirmDeliver": { en: "Confirm & Deliver", hi: "पुष्टि करें और डिलीवर करें", ar: "تأكيد والتوصيل" },
+  "sord.delivering": { en: "Delivering…", hi: "डिलीवर हो रहा है…", ar: "جارٍ التوصيل…" },
     "sord.shippedOk": { en: "Order shipped — it is now in the Shipment section, waiting for Customer Service approval. It moves to Completed once Customer Service approves it.", hi: "ऑर्डर भेज दिया गया — अब यह शिपमेंट सेक्शन में है, ग्राहक सेवा की मंज़ूरी की प्रतीक्षा में। ग्राहक सेवा के मंज़ूर करते ही यह पूरे हुए सेक्शन में चला जाएगा।" },
   "sord.waitingApproval": { en: "Waiting for Customer Service Approval", hi: "ग्राहक सेवा की मंज़ूरी की प्रतीक्षा" , ar: "بانتظار موافقة خدمة العملاء"},
   "sord.approveBtn": { en: "Approve — Complete Order", hi: "मंज़ूर करें — ऑर्डर पूरा करें" , ar: "موافقة — إكمال الطلب"},

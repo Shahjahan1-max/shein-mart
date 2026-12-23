@@ -13,6 +13,7 @@ import { PdfViewer, fileToBase64 } from "./compat";
 import { QRCodeSVG } from "qrcode.react";
 import {
 formatMoney,
+  formatMoneyExact,
 toInr,
 USD_RATE,
 tr,
@@ -343,6 +344,7 @@ type Ui = {
   enabledCurrencies: Currency[];
   t: (key: StrKey) => string;
   fmt: (inr: number) => string;
+  fmtExact: (inr: number) => string;
   // Store layout design chosen by the Admin in settings ("classic" |
   // "menu" | "topsearch" | "minimal" | "wide"); recolours/rearranges
   // chrome for everyone.
@@ -356,6 +358,7 @@ const UiContext = createContext<Ui>({
   enabledCurrencies: ["INR", "USD", "USDT"],
   t: (key) => tr("en", key),
   fmt: (n) => formatMoney(n, "INR"),
+  fmtExact: (n) => formatMoneyExact(n, "INR"),
   layout: "classic",
 });
 
@@ -3106,7 +3109,7 @@ type WithdrawalEntry = { id: number; kind: string; amount: number; method: strin
 type DepositEntry = { id: number; kind: string; amount: number; method: string; reference: string; note: string; createdAt: string };
 
 function FinanceSummary({ finance, compact, hideBalance }: { finance: { availableBalance: number; totalBalance?: number; pendingOrderHolds?: number; usedAmount: number; pendingWithdrawal: number; pendingDeposit: number; pendingOrderEarnings: number; totalPending: number; totalOrderValue: number; orderCount: number; totalDeposited?: number; totalWithdrawn?: number; withdrawals?: WithdrawalEntry[]; deposits?: DepositEntry[]; totalAdminCredit?: number; earningsCleared?: number; orders?: Array<{ orderId: number; pendingAmount: number; status: string }> }; compact?: boolean; hideBalance?: boolean }) {
-  const { t, fmt } = useUi();
+  const { t, fmtExact } = useUi();
   // Pending = ONLY order cost held for orders in Shipment. Total =
   // Available + Pending. Deposit/withdrawal requests awaiting approval
   // are shown separately below and are never part of Pending.
@@ -3122,15 +3125,15 @@ function FinanceSummary({ finance, compact, hideBalance }: { finance: { availabl
     <div className="grid grid-cols-3 gap-2">
       <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5">
         <p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("w.balance")}</p>
-        <p className="font-display text-base font-extrabold text-emerald-600">{fmt(finance.availableBalance)}</p>
+        <p className="font-display text-base font-extrabold text-emerald-600">{fmtExact(finance.availableBalance)}</p>
       </div>
       <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5">
         <p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("fin.pendingCard")}</p>
-        <p className="font-display text-base font-extrabold text-amber-600">{fmt(pendingHeld)}</p>
+        <p className="font-display text-base font-extrabold text-amber-600">{fmtExact(pendingHeld)}</p>
       </div>
       <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5">
         <p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("fin.total")}</p>
-        <p className="font-display text-base font-extrabold text-[var(--text)]">{fmt(totalBalance)}</p>
+        <p className="font-display text-base font-extrabold text-[var(--text)]">{fmtExact(totalBalance)}</p>
       </div>
     </div>
     )}
@@ -3144,7 +3147,7 @@ function FinanceSummary({ finance, compact, hideBalance }: { finance: { availabl
             <li key={o.orderId} className="flex flex-wrap items-center gap-2 text-sm">
               <strong className="text-[var(--text)]">Order #{o.orderId}</strong>
               <StatusBadge status={o.status} />
-              <span className="ml-auto font-display font-bold text-[var(--text)]">{t("fin.heldAmount")}: {fmt(o.pendingAmount)}</span>
+              <span className="ml-auto font-display font-bold text-[var(--text)]">{t("fin.heldAmount")}: {fmtExact(o.pendingAmount)}</span>
             </li>
           ))}
         </ul>
@@ -3152,20 +3155,20 @@ function FinanceSummary({ finance, compact, hideBalance }: { finance: { availabl
     </div>
     )}
     <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-      <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5"><p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("fin.used")}</p><p className="font-display text-base font-extrabold text-[var(--text)]">{fmt(finance.usedAmount)}</p></div>
-      <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5"><p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("fin.ordersTotal")} ({finance.orderCount})</p><p className="font-display text-base font-extrabold text-[var(--text)]">{fmt(finance.totalOrderValue)}</p></div>
-      {finance.earningsCleared !== undefined && <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5"><p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("fin.profit")} ({t("sord.secCompleted")})</p><p className="font-display text-base font-extrabold text-emerald-600">{fmt(finance.earningsCleared)}</p></div>}
-      {finance.totalAdminCredit !== undefined && <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5"><p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("fin.adminCredit")}</p><p className="font-display text-base font-extrabold text-[var(--text)]">{fmt(finance.totalAdminCredit)}</p></div>}
-      {finance.totalWithdrawn !== undefined && <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5"><p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("w.withdrawn")}</p><p className="font-display text-base font-extrabold text-[var(--text)]">{fmt(finance.totalWithdrawn)}</p></div>}
-      {finance.totalDeposited !== undefined && <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5"><p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("w.deposited")}</p><p className="font-display text-base font-extrabold text-[var(--text)]">{fmt(finance.totalDeposited)}</p></div>}
+      <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5"><p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("fin.used")}</p><p className="font-display text-base font-extrabold text-[var(--text)]">{fmtExact(finance.usedAmount)}</p></div>
+      <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5"><p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("fin.ordersTotal")} ({finance.orderCount})</p><p className="font-display text-base font-extrabold text-[var(--text)]">{fmtExact(finance.totalOrderValue)}</p></div>
+      {finance.earningsCleared !== undefined && <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5"><p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("fin.profit")} ({t("sord.secCompleted")})</p><p className="font-display text-base font-extrabold text-emerald-600">{fmtExact(finance.earningsCleared)}</p></div>}
+      {finance.totalAdminCredit !== undefined && <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5"><p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("fin.adminCredit")}</p><p className="font-display text-base font-extrabold text-[var(--text)]">{fmtExact(finance.totalAdminCredit)}</p></div>}
+      {finance.totalWithdrawn !== undefined && <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5"><p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("w.withdrawn")}</p><p className="font-display text-base font-extrabold text-[var(--text)]">{fmtExact(finance.totalWithdrawn)}</p></div>}
+      {finance.totalDeposited !== undefined && <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5"><p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("w.deposited")}</p><p className="font-display text-base font-extrabold text-[var(--text)]">{fmtExact(finance.totalDeposited)}</p></div>}
     </div>
     {/* Requests awaiting approval — separate from Pending, no effect on it */}
     {(finance.pendingDeposit > 0 || finance.pendingWithdrawal > 0) && (
     <div className="mt-3 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-3 text-sm">
       <p className="font-semibold text-[var(--text)]">{t("fin.requestsAwaiting")}</p>
       <div className="mt-1 grid gap-1 sm:grid-cols-2">
-        <p><span className="text-[var(--dim)]">{t("fin.pendingDeposit")}:</span> <strong>{fmt(finance.pendingDeposit)}</strong></p>
-        <p><span className="text-[var(--dim)]">{t("fin.pendingWithdraw")}:</span> <strong>{fmt(finance.pendingWithdrawal)}</strong></p>
+        <p><span className="text-[var(--dim)]">{t("fin.pendingDeposit")}:</span> <strong>{fmtExact(finance.pendingDeposit)}</strong></p>
+        <p><span className="text-[var(--dim)]">{t("fin.pendingWithdraw")}:</span> <strong>{fmtExact(finance.pendingWithdrawal)}</strong></p>
       </div>
     </div>
     )}
@@ -3189,7 +3192,7 @@ function FinanceSummary({ finance, compact, hideBalance }: { finance: { availabl
                   <li key={wd.id} className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="rounded-full bg-[var(--success-bg-strong)] px-2 py-0.5 text-[11px] font-bold text-[var(--success-text)]">{t("fin.paidBadge")}</span>
                     <span className="min-w-0 text-[var(--text)]">{wd.kind === "admin_withdraw" ? t("fin.adminWithdrawal") : wd.method || t("w.withdraw")}{wd.paymentReference ? ` · ${wd.paymentReference}` : ""}{wd.note && wd.kind === "admin_withdraw" ? ` · ${wd.note}` : ""}</span>
-                    <span className="ml-auto font-display font-bold text-[var(--text)]">−{fmt(wd.amount)}</span>
+                    <span className="ml-auto font-display font-bold text-[var(--text)]">−{fmtExact(wd.amount)}</span>
                     <span className="w-full text-[11px] text-[var(--dim)]">{new Date(wd.createdAt).toLocaleString()}</span>
                   </li>
                 ))}
@@ -3207,7 +3210,7 @@ function FinanceSummary({ finance, compact, hideBalance }: { finance: { availabl
                 {finance.deposits.map((dp) => (
                   <li key={dp.id} className="flex flex-wrap items-center gap-2 text-sm">
                     <span className="min-w-0 text-[var(--text)]">{dp.kind === "admin_credit" ? t("fin.adminCredit") : dp.method}{dp.kind !== "admin_credit" && dp.reference ? ` · ${dp.reference}` : ""}{dp.kind === "admin_credit" && dp.note ? ` · ${dp.note}` : ""}</span>
-                    <span className="ml-auto font-display font-bold text-[var(--text)]">+{fmt(dp.amount)}</span>
+                    <span className="ml-auto font-display font-bold text-[var(--text)]">+{fmtExact(dp.amount)}</span>
                     <span className="w-full text-[11px] text-[var(--dim)]">{new Date(dp.createdAt).toLocaleString()}</span>
                   </li>
                 ))}
@@ -3221,13 +3224,13 @@ function FinanceSummary({ finance, compact, hideBalance }: { finance: { availabl
 }
 
 function FinanceOrdersLedger({ finance }: { finance: { orders: Array<{ orderId: number; createdAt: string; productNames: string; orderAmount: number; profit: number; clearedAmount: number; pendingAmount: number; status: string; payableCost?: number; paidFromWallet?: boolean }>; ledger: Array<{ id: string; kind: string; amount: number; direction: string; method: string; reference: string; note: string; status: string; runningBalance: number; createdAt: string }> } }) {
-  const { t, fmt } = useUi();
+  const { t, fmt, fmtExact } = useUi();
   return (<div className="mt-4 grid gap-5 lg:grid-cols-2">
     <div><h4 className="font-display font-bold text-[var(--text)]">{t("fin.orderBreakdown")} ({finance.orders.length})</h4>
-      {finance.orders.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noOrders")}</p> : <div className="mt-2 flex flex-col gap-2">{finance.orders.map((o) => (<div key={o.orderId} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><div className="flex flex-wrap gap-2"><strong>Order #{o.orderId}</strong><StatusBadge status={o.status} />{o.paidFromWallet && <span className="rounded-full bg-[var(--success-bg-strong)] px-2 py-0.5 text-[11px] font-bold text-[var(--success-text)]">{t("sord.paidFromWallet")}</span>}<span className="ml-auto font-display font-bold">{fmt(o.orderAmount)}</span></div><p className="mt-1 text-xs text-[var(--dim)]">{o.productNames} · {new Date(o.createdAt).toLocaleString()}</p><p className="mt-1 text-xs">{t("fin.profit")}: <strong>{fmt(o.profit)}</strong> · {t("fin.clearedFull")}: <strong>{fmt(o.clearedAmount)}</strong> · {t("fin.heldAmount")}: <strong>{fmt(o.pendingAmount)}</strong>{o.payableCost !== undefined && <> · {t("sord.payable")}: <strong>{fmt(o.payableCost)}</strong></>}</p></div>))}</div>}
+      {finance.orders.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noOrders")}</p> : <div className="mt-2 flex flex-col gap-2">{finance.orders.map((o) => (<div key={o.orderId} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><div className="flex flex-wrap gap-2"><strong>Order #{o.orderId}</strong><StatusBadge status={o.status} />{o.paidFromWallet && <span className="rounded-full bg-[var(--success-bg-strong)] px-2 py-0.5 text-[11px] font-bold text-[var(--success-text)]">{t("sord.paidFromWallet")}</span>}<span className="ml-auto font-display font-bold">{fmtExact(o.orderAmount)}</span></div><p className="mt-1 text-xs text-[var(--dim)]">{o.productNames} · {new Date(o.createdAt).toLocaleString()}</p><p className="mt-1 text-xs">{t("fin.profit")}: <strong>{fmtExact(o.profit)}</strong> · {t("fin.clearedFull")}: <strong>{fmtExact(o.clearedAmount)}</strong> · {t("fin.heldAmount")}: <strong>{fmtExact(o.pendingAmount)}</strong>{o.payableCost !== undefined && <> · {t("sord.payable")}: <strong>{fmtExact(o.payableCost)}</strong></>}</p></div>))}</div>}
     </div>
     <div><h4 className="font-display font-bold text-[var(--text)]">{t("fin.ledger")} ({finance.ledger.length})</h4>
-      {finance.ledger.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("w.noHistory")}</p> : <div className="mt-2 flex flex-col gap-2">{finance.ledger.map((e) => (<div key={e.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><div className="flex flex-wrap gap-2"><strong>{kindLabel(e.kind)}</strong><StatusBadge status={e.status} /><span className="ml-auto font-display font-bold">{e.direction === "debit" ? "−" : "+"}{fmt(e.amount)}</span></div><p className="mt-1 text-xs text-[var(--dim)]">{e.method}{e.reference ? ` · ${e.reference}` : ""}{e.note ? ` · ${e.note}` : ""} · {new Date(e.createdAt).toLocaleString()}</p><p className="text-xs">{t("fin.running")}: <strong>{fmt(e.runningBalance)}</strong></p></div>))}</div>}
+      {finance.ledger.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("w.noHistory")}</p> : <div className="mt-2 flex flex-col gap-2">{finance.ledger.map((e) => (<div key={e.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><div className="flex flex-wrap gap-2"><strong>{kindLabel(e.kind)}</strong><StatusBadge status={e.status} /><span className="ml-auto font-display font-bold">{e.direction === "debit" ? "−" : "+"}{fmtExact(e.amount)}</span></div><p className="mt-1 text-xs text-[var(--dim)]">{e.method}{e.reference ? ` · ${e.reference}` : ""}{e.note ? ` · ${e.note}` : ""} · {new Date(e.createdAt).toLocaleString()}</p><p className="text-xs">{t("fin.running")}: <strong>{fmtExact(e.runningBalance)}</strong></p></div>))}</div>}
     </div>
   </div>);
 }
@@ -5119,7 +5122,7 @@ function DepositAddressCard({ address, network, embedded }: { address: string; n
 /* ------------------------------- Wallet ---------------------------------- */
 
 function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepositUsed }: { user: NonNullable<User>; compact?: boolean; onGoSupport?: () => void; initialDeposit?: { amountInr: number; note: string } | null; onInitialDepositUsed?: () => void }) {
-  const { t, fmt, currency } = useUi();
+  const { t, fmt, fmtExact, currency } = useUi();
   const queryClient = useQueryClient();
   const wallet = useQuery({
     queryKey: ["wallet", user.id],
@@ -5275,21 +5278,21 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent-ink)]">{t("fin.total")}</p>
-            <p className="mt-1 font-display text-3xl font-extrabold leading-none">{fmt(stripTotal)}</p>
+            <p className="mt-1 font-display text-3xl font-extrabold leading-none">{fmtExact(stripTotal)}</p>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:flex sm:gap-6">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-ink-10 text-[var(--accent-ink)]" aria-hidden>{aWallet}</span>
               <span>
                 <span className="block text-xs font-semibold text-[var(--accent-ink)]">{t("w.balance")}</span>
-                <span className="block font-display text-lg font-extrabold">{fmt(w.availableBalance)}</span>
+                <span className="block font-display text-lg font-extrabold">{fmtExact(w.availableBalance)}</span>
               </span>
             </div>
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-ink-10 text-[var(--accent-ink)]" aria-hidden>{aHourglass}</span>
               <span>
                 <span className="block text-xs font-semibold text-[var(--accent-ink)]">{t("fin.pendingCard")}</span>
-                <span className="block font-display text-lg font-extrabold">{fmt(stripPending)}</span>
+                <span className="block font-display text-lg font-extrabold">{fmtExact(stripPending)}</span>
               </span>
             </div>
           </div>
@@ -5574,17 +5577,17 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
       <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-alt)] text-[var(--gold)]" aria-hidden>{aDownload}</span>
-          <p className="mt-2 font-display text-xl font-extrabold text-[var(--accent)]">{fmt(financeView.totalDeposited ?? 0)}</p>
+          <p className="mt-2 font-display text-xl font-extrabold text-[var(--accent)]">{fmtExact(financeView.totalDeposited ?? 0)}</p>
           <p className="mt-0.5 text-xs font-semibold text-[var(--dim)]">{t("w.deposited")}</p>
         </div>
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-alt)] text-[var(--gold)]" aria-hidden>{aUpload}</span>
-          <p className="mt-2 font-display text-xl font-extrabold text-[var(--accent)]">{fmt(financeView.totalWithdrawn ?? 0)}</p>
+          <p className="mt-2 font-display text-xl font-extrabold text-[var(--accent)]">{fmtExact(financeView.totalWithdrawn ?? 0)}</p>
           <p className="mt-0.5 text-xs font-semibold text-[var(--dim)]">{t("w.withdrawn")}</p>
         </div>
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface-alt)] text-[var(--gold)]" aria-hidden>{aCoins}</span>
-          <p className="mt-2 font-display text-xl font-extrabold text-emerald-600">{fmt(financeView.earningsCleared ?? 0)}</p>
+          <p className="mt-2 font-display text-xl font-extrabold text-emerald-600">{fmtExact(financeView.earningsCleared ?? 0)}</p>
           <p className="mt-0.5 text-xs font-semibold text-[var(--dim)]">{t("fin.profit")}</p>
         </div>
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
@@ -5593,11 +5596,11 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
           <div className="mt-2 flex gap-3">
             <p className="min-w-0 flex-1">
               <span className="block text-[11px] leading-tight text-[var(--dim)]">{t("fin.pendingDeposit")}</span>
-              <strong className="font-display text-[var(--text)]">{fmt(financeView.pendingDeposit)}</strong>
+              <strong className="font-display text-[var(--text)]">{fmtExact(financeView.pendingDeposit)}</strong>
             </p>
             <p className="min-w-0 flex-1 border-s border-[var(--border)] ps-3">
               <span className="block text-[11px] leading-tight text-[var(--dim)]">{t("fin.pendingWithdraw")}</span>
-              <strong className="font-display text-[var(--text)]">{fmt(financeView.pendingWithdrawal)}</strong>
+              <strong className="font-display text-[var(--text)]">{fmtExact(financeView.pendingWithdrawal)}</strong>
             </p>
           </div>
         </div>
@@ -5615,7 +5618,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                 <li key={o.orderId} className="flex flex-wrap items-center gap-2 text-sm">
                   <strong className="text-[var(--text)]">Order #{o.orderId}</strong>
                   <StatusBadge status={o.status} />
-                  <span className="ml-auto font-display font-bold text-[var(--text)]">{t("fin.heldAmount")}: {fmt(o.pendingAmount)}</span>
+                  <span className="ml-auto font-display font-bold text-[var(--text)]">{t("fin.heldAmount")}: {fmtExact(o.pendingAmount)}</span>
                 </li>
               ))}
             </ul>
@@ -5698,11 +5701,11 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                             {e.note ? ` · ${e.note}` : ""}
                             {e.hasScreenshot ? ` · 📷 ${t("dep.shotAttached")}` : ""}
                           </span>
-                          <span className="mt-0.5 block text-[11px] text-[var(--dim)]">{t("fin.running")}: <strong className="text-[var(--text)]">{fmt(e.runningBalance)}</strong></span>
+                          <span className="mt-0.5 block text-[11px] text-[var(--dim)]">{t("fin.running")}: <strong className="text-[var(--text)]">{fmtExact(e.runningBalance)}</strong></span>
                         </span>
                         <span className="shrink-0 text-right">
                           <span className={`block font-display text-[15px] font-extrabold ${noSign ? "text-[var(--text)]" : credit ? "text-emerald-600" : "text-rose-600"}`}>
-                            {noSign ? "" : credit ? "+" : "−"}{fmt(e.amount)}
+                            {noSign ? "" : credit ? "+" : "−"}{fmtExact(e.amount)}
                           </span>
                           <span className="mt-1 block"><StatusBadge status={e.status} /></span>
                         </span>
@@ -5814,7 +5817,7 @@ function SellerView({
   onGoSupport?: () => void;
   onGoShop?: () => void;
 }) {
-  const { t, fmt } = useUi();
+  const { t, fmt, fmtExact } = useUi();
   const queryClient = useQueryClient();
   const [tab, setTabState] = useState<SellerTab>(initialTab ?? "home");
   const setTab = (next: SellerTab) => {
@@ -5928,7 +5931,7 @@ function SellerView({
           setBuyResult({
             planId,
             kind: "insufficient",
-            text: t("plan.insufficient").replace("{price}", fmt(r.priceInr)).replace("{balance}", fmt(r.availableBalance)),
+            text: t("plan.insufficient").replace("{price}", fmtExact(r.priceInr)).replace("{balance}", fmtExact(r.availableBalance)),
             priceInr: r.priceInr,
             balance: r.availableBalance,
             shortfall: Math.max(0, r.priceInr - r.availableBalance),
@@ -6003,7 +6006,7 @@ function SellerView({
       }
       setDeliverFor(null);
       setDeliverErr(null);
-      setDeliverMsg(`✓ Order #${orderId} — ${r.paidAmount > 0 ? `${t("wpay.paidWord")} ${fmt(r.paidAmount)} · ` : ""}${t("sord.shippedOk")} ${t("wpay.newBalance")}: ${fmt(r.newBalance)}`);
+      setDeliverMsg(`✓ Order #${orderId} — ${r.paidAmount > 0 ? `${t("wpay.paidWord")} ${fmtExact(r.paidAmount)} · ` : ""}${t("sord.shippedOk")} ${t("wpay.newBalance")}: ${fmtExact(r.newBalance)}`);
       setOrderSection("shipment");
       queryClient.invalidateQueries({ queryKey: ["wallet"] });
       queryClient.invalidateQueries({ queryKey: ["seller-dashboard"] });
@@ -6106,14 +6109,14 @@ function SellerView({
     { key: "pay", icon: aCardClock, label: t("sd.pendingPayment"), count: d.pendingPayment },
   ];
   const bigStats = [
-    { label: t("sd.totalRevenue"), value: fmt(d.totalRevenue), icon: aCoins },
+    { label: t("sd.totalRevenue"), value: fmtExact(d.totalRevenue), icon: aCoins },
     { label: t("sd.totalOrders"), value: String(d.totalOrders), icon: aCart },
     { label: t("sd.monthlyOrders"), value: String(d.monthlyItems), icon: aCalendar },
-    { label: t("sd.totalProfit"), value: fmt(d.totalProfit), icon: aMoneyBag },
+    { label: t("sd.totalProfit"), value: fmtExact(d.totalProfit), icon: aMoneyBag },
   ];
   const smallStats = [
     { label: t("sd.numProducts"), value: String(d.myProducts.length) },
-    { label: t("sd.shopSales"), value: fmt(d.deliveredRevenue) },
+    { label: t("sd.shopSales"), value: fmtExact(d.deliveredRevenue) },
     { label: t("sd.orderVolume"), value: String(d.itemsSold) },
     { label: t("sd.serviceRating"), value: d.serviceRating != null ? `★ ${d.serviceRating}` : t("sd.notRated") },
     { label: t("sd.logisticsRating"), value: d.logisticsRating != null ? `★ ${d.logisticsRating}` : t("sd.notRated") },
@@ -6321,8 +6324,8 @@ function SellerView({
                       return (
                         <div key={o.id} className={`flex flex-wrap items-center gap-2 rounded-xl border bg-[var(--surface-alt)] px-3 py-3 ${isNew ? "border-[var(--gold)] ring-2 ring-[var(--gold)]/60" : "border-[var(--border)]"}`}>
                           <div className="min-w-0 flex-1">
-                            <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--text)]">Order #{o.id} · {fmt(fin?.orderAmount ?? o.total)}{isNew && <span className="rounded-full bg-[var(--gold)] px-2 py-0.5 text-[10px] font-extrabold text-[var(--gold-ink)] shadow">✦ {t("sord.newOrderBadge")}</span>}</p>
-                            <p className="mt-0.5 text-xs text-[var(--dim)]">{t("sord.yourProfit")}: <strong className="text-[var(--accent)]">{fmt(fin?.profit ?? 0)}</strong></p>
+                            <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-[var(--text)]">Order #{o.id} · {fmtExact(fin?.orderAmount ?? o.total)}{isNew && <span className="rounded-full bg-[var(--gold)] px-2 py-0.5 text-[10px] font-extrabold text-[var(--gold-ink)] shadow">✦ {t("sord.newOrderBadge")}</span>}</p>
+                            <p className="mt-0.5 text-xs text-[var(--dim)]">{t("sord.yourProfit")}: <strong className="text-[var(--accent)]">{fmtExact(fin?.profit ?? 0)}</strong></p>
                           </div>
                           <button
                             type="button"
@@ -6350,8 +6353,8 @@ function SellerView({
             <div className="flex flex-wrap items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--accent-ink)]"><span className="flex [&>svg]:h-4 [&>svg]:w-4" aria-hidden>{aWallet}</span> {t("seller.walletCardTitle")} · {t("fin.total")}</p>
-                <p className="mt-1 font-display text-2xl font-extrabold">{walletQ.isPending ? "…" : fmt(walletQ.data?.totalBalance ?? 0)}</p>
-                <p className="mt-0.5 text-xs text-[var(--accent-ink)]">{t("w.balance")}: <strong>{walletQ.isPending ? "…" : fmt(walletQ.data?.availableBalance ?? 0)}</strong> · {t("fin.pendingCard")}: <strong>{walletQ.isPending ? "…" : fmt(walletQ.data?.pendingOrderHolds ?? 0)}</strong></p>
+                <p className="mt-1 font-display text-2xl font-extrabold">{walletQ.isPending ? "…" : fmtExact(walletQ.data?.totalBalance ?? 0)}</p>
+                <p className="mt-0.5 text-xs text-[var(--accent-ink)]">{t("w.balance")}: <strong>{walletQ.isPending ? "…" : fmtExact(walletQ.data?.availableBalance ?? 0)}</strong> · {t("fin.pendingCard")}: <strong>{walletQ.isPending ? "…" : fmtExact(walletQ.data?.pendingOrderHolds ?? 0)}</strong></p>
               </div>
               <button type="button" aria-label={t("seller.goWallet")} onClick={() => setTab("wallet")} className="rounded-full bg-[var(--surface)] px-4 py-2.5 text-sm font-bold text-[var(--accent-strong)]">{t("seller.goWallet")}</button>
             </div>
@@ -6483,7 +6486,7 @@ function SellerView({
           <p className="text-sm text-[var(--dim)]">{t("plan.sub")}</p>
           {plan && (
             <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-sm">
-              <span className="text-sm text-[var(--text)]">👛 {t("plan.walletBalance")}: <strong>{fmt(plan.availableBalance)}</strong></span>
+              <span className="text-sm text-[var(--text)]">👛 {t("plan.walletBalance")}: <strong>{fmtExact(plan.availableBalance)}</strong></span>
               <span className="text-sm text-[var(--text)]">{plan.productLimit === null ? t("plan.usageUnlimited").replace("{used}", String(plan.productsUsed)) : t("plan.usage").replace("{used}", String(plan.productsUsed)).replace("{limit}", String(plan.productLimit))}</span>
               {plan.expiresAt && <span className="text-sm text-[var(--dim)]">{t("plan.expires").replace("{date}", new Date(plan.expiresAt).toLocaleDateString())}</span>}
               <button type="button" onClick={() => setTab("wallet")} className="ml-auto text-sm font-bold text-[var(--accent)]">{t("seller.goWallet")} →</button>
@@ -6508,7 +6511,7 @@ function SellerView({
                     {c.priceUsd === 0 ? t("plan.free") : `$${c.priceUsd}`}
                     {c.priceUsd > 0 && <span className="ml-1 text-sm font-semibold text-[var(--dim)]">{t("plan.perYear")}</span>}
                   </p>
-                  {c.priceUsd > 0 && <p className="mt-0.5 text-xs text-[var(--dim)]">{t("plan.walletPrice").replace("{inr}", fmt(c.priceInr))}</p>}
+                  {c.priceUsd > 0 && <p className="mt-0.5 text-xs text-[var(--dim)]">{t("plan.walletPrice").replace("{inr}", fmtExact(c.priceInr))}</p>}
                   <ul className="mt-3 flex flex-col gap-1.5 text-sm text-[var(--text)]">
                     <li>📦 {c.limit === null ? t("plan.unlimited") : `${c.limit} ${t("plan.products")}`}</li>
                     <li>💰 {c.bonus === 0 ? t("plan.bonusNone") : t("plan.bonus").replace("{pct}", String(c.bonus))}</li>
@@ -6530,8 +6533,8 @@ function SellerView({
                       <p className="font-semibold">{buyResult.text}</p>
                       {buyResult.kind === "insufficient" && (
                         <>
-                          <p className="mt-1.5">{t("plan.shortfall").replace("{amount}", fmt(buyResult.shortfall))}</p>
-                          <button type="button" onClick={() => { setWalletDepositPrefill({ amountInr: buyResult.shortfall, note: t("plan.depNote") }); setTab("wallet"); }} className="mt-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)]">💰 {t("sord.depositHere").replace("{amount}", fmt(buyResult.shortfall))}</button>
+                          <p className="mt-1.5">{t("plan.shortfall").replace("{amount}", fmtExact(buyResult.shortfall))}</p>
+                          <button type="button" onClick={() => { setWalletDepositPrefill({ amountInr: buyResult.shortfall, note: t("plan.depNote") }); setTab("wallet"); }} className="mt-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)]">💰 {t("sord.depositHere").replace("{amount}", fmtExact(buyResult.shortfall))}</button>
                         </>
                       )}
                     </div>
@@ -6642,15 +6645,15 @@ function SellerView({
                       )}
                       <OrderCard order={o} hideItems codActor={{ role: "seller", id: user.id }} />
                       <div className="flex flex-wrap items-center justify-between gap-2 rounded-b-xl border border-t-0 border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2.5 text-sm">
-                        <span className="text-[var(--dim)]">Seller pays: <strong className="font-display text-[var(--text)]">{fmt(payable)}</strong> <span className="text-xs">(Profit +{fmt(profit)})</span></span>
-                        <span className="text-xs font-semibold text-[var(--dim)]">Wallet: <strong className="text-[var(--accent)]">{fmt(walletBalance)}</strong></span>
+                        <span className="text-[var(--dim)]">Seller pays: <strong className="font-display text-[var(--text)]">{fmtExact(payable)}</strong> <span className="text-xs">(Profit +{fmtExact(profit)})</span></span>
+                        <span className="text-xs font-semibold text-[var(--dim)]">Wallet: <strong className="text-[var(--accent)]">{fmtExact(walletBalance)}</strong></span>
                       </div>
                       {orderSection === "pending" && (
                         <div className="rounded-b-xl border border-t-0 border-[var(--border)] bg-[var(--surface)] px-4 pb-4 pt-3">
                           {!confirming ? (
                             <div className="flex flex-wrap items-center gap-2">
                               <p className="text-sm text-[var(--dim)]">
-                                {t("sord.yourProfit")}: <strong className="text-[var(--accent)]">{fmt(profit)}</strong>
+                                {t("sord.yourProfit")}: <strong className="text-[var(--accent)]">{fmtExact(profit)}</strong>
                               </p>
                               <button
                                 type="button"
@@ -6662,51 +6665,50 @@ function SellerView({
                               </button>
                             </div>
                           ) : (
-                            <div role="group" aria-label={`${t("sord.deliverTitle")} — Order #${o.id}`} className="rounded-xl border-2 border-[var(--gold)]/60 bg-[var(--surface-alt)] p-3">
-                              <p className="font-display text-sm font-bold text-[var(--text)]">🚚 {t("sord.deliverTitle")} — Order #{o.id}</p>
-                              <dl className="mt-2 flex flex-col gap-1.5 text-sm">
+                            <div role="group" aria-label={`${t("sord.deliverTitle")} — Order #${o.id}`} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+                              <p className="font-display text-sm font-bold text-[var(--text)]">{t("sord.deliverTitle")} — Order #{o.id}</p>
+                              <dl className="mt-3 flex flex-col gap-2 text-sm tabular-nums">
                                 <div className="flex items-baseline justify-between gap-3">
                                   <dt className="text-[var(--dim)]">{t("sord.walletBalance")} ({t("w.balance")})</dt>
-                                  <dd className="font-display font-bold text-[var(--text)]">{walletQ.isPending ? "…" : fmt(walletBalance)}</dd>
+                                  <dd className="font-display font-bold text-[var(--text)]">{walletQ.isPending ? "…" : fmtExact(walletBalance)}</dd>
                                 </div>
                                 <div className="flex items-baseline justify-between gap-3">
                                   <dt className="text-[var(--dim)]">{t("sord.orderAmountLine")}</dt>
-                                  <dd className="font-display font-bold text-[var(--text)]">{fmt(orderAmount)}</dd>
+                                  <dd className="font-display font-bold text-[var(--text)]">{fmtExact(orderAmount)}</dd>
                                 </div>
                                 <div className="flex items-baseline justify-between gap-3">
                                   <dt className="text-[var(--dim)]">{t("sord.payFromWallet")}</dt>
-                                  <dd className="font-display font-bold text-[var(--text)]">−{fmt(payable)}</dd>
+                                  <dd className="font-display font-bold text-[var(--text)]">−{fmtExact(payable)}</dd>
                                 </div>
                                 <div className="flex items-baseline justify-between gap-3">
                                   <dt className="text-[var(--dim)]">{t("sord.yourProfit")}</dt>
-                                  <dd className="font-display font-bold text-[var(--accent)]">+{fmt(profit)}</dd>
+                                  <dd className="font-display font-bold text-[var(--accent)]">+{fmtExact(profit)}</dd>
                                 </div>
                                 {short ? (
                                   <div className="flex items-baseline justify-between gap-3 border-t border-[var(--border)] pt-1.5">
                                     <dt className="font-semibold text-[var(--danger-text-700)]">{t("sord.stillNeeded")}</dt>
-                                    <dd className="font-display font-extrabold text-[var(--danger-text-700)]">{fmt(shortfall)}</dd>
+                                    <dd className="font-display font-extrabold text-[var(--danger-text-700)]">{fmtExact(shortfall)}</dd>
                                   </div>
                                 ) : (
                                   <>
                                     <div className="flex items-baseline justify-between gap-3 border-t border-[var(--border)] pt-1.5">
                                       <dt className="text-[var(--dim)]">{t("sord.afterShipAvailable")}</dt>
-                                      <dd className="font-display font-bold text-[var(--text)]">{fmt(walletBalance)} − {fmt(payable)} = {fmt(walletBalance - payable)}</dd>
+                                      <dd className="shrink-0 font-display font-bold text-[var(--text)]">{fmtExact(walletBalance - payable)}</dd>
                                     </div>
                                     <div className="flex items-baseline justify-between gap-3">
                                       <dt className="text-[var(--dim)]">{t("sord.afterShipPending")}</dt>
-                                      <dd className="font-display font-bold text-[var(--text)]">{fmt(walletPending)} + {fmt(payable)} = {fmt(walletPending + payable)}</dd>
+                                      <dd className="shrink-0 font-display font-bold text-[var(--text)]">{fmtExact(walletPending + payable)}</dd>
                                     </div>
                                     <div className="flex items-baseline justify-between gap-3">
                                       <dt className="font-semibold text-[var(--text)]">{t("sord.afterShipTotal")}</dt>
-                                      <dd className="font-display font-extrabold text-[var(--text)]">{fmt(walletTotal)}</dd>
+                                      <dd className="font-display font-extrabold text-[var(--text)]">{fmtExact(walletTotal)}</dd>
                                     </div>
                                   </>
                                 )}
                               </dl>
-                              <p className="mt-2 rounded-lg bg-[var(--surface)] px-3 py-2 text-xs leading-snug text-[var(--text)]">ℹ️ {t("sord.holdLine")}.</p>
-                              <p className="mt-1.5 rounded-lg bg-[var(--surface)] px-3 py-2 text-xs leading-snug text-[var(--text)]">✅ {t("sord.onComplete")}</p>
-                              {short && <p role="alert" className="mt-2 rounded-lg bg-[var(--danger-bg)] px-3 py-2 text-sm font-semibold text-[var(--danger-text-700)]">⚠ {t("sord.shortLine").replace("{balance}", fmt(walletBalance)).replace("{amount}", fmt(shortfall))}</p>}
-                              {short && pendingDep > 0 && <p role="status" className="mt-1.5 rounded-lg bg-[var(--amber-bg)] px-3 py-2 text-xs font-semibold leading-snug text-[var(--text)]">⏳ {t("sord.pendingDepLine").replace("{amount}", fmt(pendingDep))}</p>}
+                              <p className="mt-3 border-t border-[var(--border)] pt-2.5 text-xs leading-snug text-[var(--dim)]">{t("sord.onComplete")}</p>
+                              {short && <p role="alert" className="mt-2 rounded-lg bg-[var(--danger-bg)] px-3 py-2 text-sm font-semibold text-[var(--danger-text-700)]">⚠ {t("sord.shortLine").replace("{balance}", fmtExact(walletBalance)).replace("{amount}", fmtExact(shortfall))}</p>}
+                              {short && pendingDep > 0 && <p role="status" className="mt-1.5 rounded-lg bg-[var(--amber-bg)] px-3 py-2 text-xs font-semibold leading-snug text-[var(--text)]">⏳ {t("sord.pendingDepLine").replace("{amount}", fmtExact(pendingDep))}</p>}
                               {deliverErr && <p role="alert" className="mt-2 rounded-lg bg-[var(--danger-bg)] px-3 py-2 text-sm font-semibold text-[var(--danger-text-700)]">⚠ {deliverErr}</p>}
                               <div className="mt-3 flex flex-wrap gap-2">
                                 {short ? (
@@ -6716,7 +6718,7 @@ function SellerView({
                                     onClick={() => { setWalletDepositPrefill({ amountInr: shortfall, note: t("sord.depNoteOrder").replace("{id}", String(o.id)) }); setTab("wallet"); }}
                                     className={goldBtn + " px-4 py-2 text-sm"}
                                   >
-                                    💰 {t("sord.depositHere").replace("{amount}", fmt(shortfall))}
+                                    💰 {t("sord.depositHere").replace("{amount}", fmtExact(shortfall))}
                                   </button>
                                 ) : (
                                   <button
@@ -6726,7 +6728,7 @@ function SellerView({
                                     onClick={() => deliverOrder.mutate(o.id)}
                                     className={goldBtn + " px-4 py-2 text-sm"}
                                   >
-                                    {deliverOrder.isPending ? t("common.loading") : `💳 ${t("sord.confirmDeliver")}`}
+                                    {deliverOrder.isPending ? t("sord.delivering") : t("sord.confirmDeliver")}
                                   </button>
                                 )}
                                 <button
@@ -6774,13 +6776,13 @@ function SellerView({
                         <OrderCard order={o} hideItems codActor={{ role: "seller", id: user.id }} />
                         <p className="mt-1.5 flex flex-wrap items-center justify-between gap-2 px-1 text-sm">
                           <span className="text-[var(--dim)]">
-                            {t("sord.sellerShare")}: <strong className="text-[var(--text)]">{fmt(myAmount)}</strong>
+                            {t("sord.sellerShare")}: <strong className="text-[var(--text)]">{fmtExact(myAmount)}</strong>
                           </span>
                           {cancelled ? (
                             <span className="font-semibold text-[var(--dim)]">{t("sord.historyCancelled")}</span>
                           ) : (
                             <span className="text-[var(--dim)]">
-                              {t("sord.yourProfit")}: <strong className="text-[var(--accent)]">{fmt(myProfit)}</strong>
+                              {t("sord.yourProfit")}: <strong className="text-[var(--accent)]">{fmtExact(myProfit)}</strong>
                             </span>
                           )}
                         </p>
@@ -7392,16 +7394,16 @@ function PayWithdrawPanel({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const { t, fmt } = useUi();
+  const { t, fmt, fmtExact } = useUi();
   const balanceBefore = request.sellerAvailableBalance + request.amount;
   const balanceAfter = request.sellerAvailableBalance;
   const rows: Array<[string, string, boolean?]> = [
     [t("wp.customer"), `${request.sellerName}${request.storeName ? ` · ${request.storeName}` : ""}`],
-    [t("wp.requested"), fmt(request.amount), true],
+    [t("wp.requested"), fmtExact(request.amount), true],
     [t("wp.payoutTo"), `${request.method}${request.reference ? ` · ${request.reference}` : ""}${request.details ? ` · ${request.details}` : ""}`],
-    [t("wp.currentBalance"), fmt(balanceBefore)],
-    [t("wp.deduct"), `− ${fmt(request.amount)}`, true],
-    [t("wp.afterBalance"), fmt(balanceAfter), true],
+    [t("wp.currentBalance"), fmtExact(balanceBefore)],
+    [t("wp.deduct"), `− ${fmtExact(request.amount)}`, true],
+    [t("wp.afterBalance"), fmtExact(balanceAfter), true],
   ];
   return (
     <div className="mt-3 rounded-xl border-2 border-emerald-600/50 bg-[var(--success-bg)] p-3" role="group" aria-label={`${t("wp.payTitle")} #${request.id}`}>
@@ -7436,7 +7438,7 @@ function PayWithdrawPanel({
 }
 
 function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme, onPreviewTheme }: { user: User; settings: ApiResponse<typeof api, "getSettings"> | undefined; onUserUpdated?: (u: NonNullable<User>) => void; onBackToStore?: () => void; previewTheme?: string | null; onPreviewTheme?: (t: string | null) => void }) {
-  const { t, fmt, currency, lang } = useUi();
+  const { t, fmt, fmtExact, currency, lang } = useUi();
   const queryClient = useQueryClient();
   const [section, setSection] = useState<AdminSection>("overview");
   // Premium sidebar: open as an overlay drawer on mobile, fixed panel
@@ -8015,13 +8017,13 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openChatUser, openChat.isPending]);
-  const credit = useMutation({ mutationFn: () => api.adminCreditSeller({ adminId: user!.id, sellerId: selectedSellerId!, amountInr: toInr(parseFloat(creditAmount) || 0, currency), note: creditNote || undefined }), onSuccess: (r) => { if (!r.ok) { setCreditErr(r.error ?? "Failed."); return; } setCreditOk(`${t("adm.addAmountOk")} ${fmt(r.newBalance)}`); setCreditErr(null); setCreditAmount(""); invalidateAdmin(); }, onError: (e) => setCreditErr(String(e)) });
+  const credit = useMutation({ mutationFn: () => api.adminCreditSeller({ adminId: user!.id, sellerId: selectedSellerId!, amountInr: toInr(parseFloat(creditAmount) || 0, currency), note: creditNote || undefined }), onSuccess: (r) => { if (!r.ok) { setCreditErr(r.error ?? "Failed."); return; } setCreditOk(`${t("adm.addAmountOk")} ${fmtExact(r.newBalance)}`); setCreditErr(null); setCreditAmount(""); invalidateAdmin(); }, onError: (e) => setCreditErr(String(e)) });
   const payWithdraw = useMutation({
     mutationFn: (args: { txId: number; paymentReference?: string }) => api.adminPayWithdrawal({ adminId: user!.id, txId: args.txId, paymentReference: args.paymentReference || undefined }),
     onSuccess: (r, args) => {
       if (!r.ok) { setPayErr(r.error ?? "Payment failed."); return; }
       setPayErr(null);
-      setPayOk(`${t("wp.paidOk")} ${fmt(r.newBalance)}`);
+      setPayOk(`${t("wp.paidOk")} ${fmtExact(r.newBalance)}`);
       setPayTargetId(null);
       setPayRef("");
       invalidateAdmin();
@@ -8035,7 +8037,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     onSuccess: (r) => {
       if (!r.ok) { setAwErr(r.error ?? "Withdrawal failed."); return; }
       setAwErr(null);
-      setAwOk(`${t("wp.withdrawnOk")} ${fmt(r.newBalance)}`);
+      setAwOk(`${t("wp.withdrawnOk")} ${fmtExact(r.newBalance)}`);
       setAwAmount("");
       setAwNote("");
       setAwReview(false);
@@ -8487,19 +8489,19 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         <h4 className="font-display font-bold text-[var(--text)]">🧾 {t("stmt.title")}</h4>
         <div className="mt-3 grid grid-cols-3 gap-3">
           <div className="rounded-xl bg-[var(--surface-alt)] p-3 text-center">
-            <p className="font-display text-base font-extrabold text-[var(--text)] sm:text-lg">{fmt(f.totalCreditsCompleted)}</p>
+            <p className="font-display text-base font-extrabold text-[var(--text)] sm:text-lg">{fmtExact(f.totalCreditsCompleted)}</p>
             <p className="mt-0.5 text-[11px] font-semibold text-[var(--dim)]">{t("stmt.totalCredited")}</p>
             <p className="text-[10px] leading-tight text-[var(--dim)]">{t("stmt.creditBreakdown")}</p>
           </div>
           <div className="rounded-xl bg-[var(--surface-alt)] p-3 text-center">
-            <p className="font-display text-base font-extrabold text-[var(--text)] sm:text-lg">−{fmt(f.usedAmount)}</p>
+            <p className="font-display text-base font-extrabold text-[var(--text)] sm:text-lg">−{fmtExact(f.usedAmount)}</p>
             <p className="mt-0.5 text-[11px] font-semibold text-[var(--dim)]">{t("stmt.totalUsed")}</p>
-            <p className="text-[10px] leading-tight text-[var(--dim)]">{t("w.typeWithdraw")}: {fmt(f.usedAmount - f.totalOrderPayments)} · {t("w.typeOrderPayment")}: {fmt(f.totalOrderPayments)}</p>
+            <p className="text-[10px] leading-tight text-[var(--dim)]">{t("w.typeWithdraw")}: {fmtExact(f.usedAmount - f.totalOrderPayments)} · {t("w.typeOrderPayment")}: {fmtExact(f.totalOrderPayments)}</p>
           </div>
           <div className="rounded-xl bg-[var(--accent)] p-3 text-center text-[var(--accent-ink)]">
-            <p className="font-display text-base font-extrabold sm:text-lg">{fmt(f.availableBalance)}</p>
+            <p className="font-display text-base font-extrabold sm:text-lg">{fmtExact(f.availableBalance)}</p>
             <p className="mt-0.5 text-[11px] font-semibold text-[var(--accent-ink)]">{t("stmt.remaining")}</p>
-            <p className="text-[10px] leading-tight text-[var(--accent-ink)]">{fmt(f.totalCreditsCompleted)} − {fmt(f.usedAmount)}{f.pendingWithdrawal > 0 ? ` − ${fmt(f.pendingWithdrawal)} ${t("fin.pendingWithdraw")}` : ""}</p>
+            <p className="text-[10px] leading-tight text-[var(--accent-ink)]">{fmtExact(f.totalCreditsCompleted)} − {fmtExact(f.usedAmount)}{f.pendingWithdrawal > 0 ? ` − ${fmtExact(f.pendingWithdrawal)} ${t("fin.pendingWithdraw")}` : ""}</p>
           </div>
         </div>
         {/* Total Withdrawn / Total Deposited — the same shared figures
@@ -8508,12 +8510,12 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             including direct Customer Service Credits), with both lists. */}
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-xl bg-[var(--surface-alt)] p-3 text-center">
-            <p className="font-display text-base font-extrabold text-[var(--text)] sm:text-lg">{fmt(f.totalWithdrawn)}</p>
+            <p className="font-display text-base font-extrabold text-[var(--text)] sm:text-lg">{fmtExact(f.totalWithdrawn)}</p>
             <p className="mt-0.5 text-[11px] font-semibold text-[var(--dim)]">⬆️ {t("w.withdrawn")}</p>
             <p className="text-[10px] leading-tight text-[var(--dim)]">{t("fin.withdrawnSub")}</p>
           </div>
           <div className="rounded-xl bg-[var(--surface-alt)] p-3 text-center">
-            <p className="font-display text-base font-extrabold text-[var(--text)] sm:text-lg">{fmt(f.totalDeposited)}</p>
+            <p className="font-display text-base font-extrabold text-[var(--text)] sm:text-lg">{fmtExact(f.totalDeposited)}</p>
             <p className="mt-0.5 text-[11px] font-semibold text-[var(--dim)]">⬇️ {t("w.deposited")}</p>
             <p className="text-[10px] leading-tight text-[var(--dim)]">{t("fin.depositedSub")}</p>
           </div>
@@ -8527,7 +8529,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <div key={wd.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm">
                 <span className="rounded-full bg-[var(--success-bg-strong)] px-2 py-0.5 text-[11px] font-bold text-[var(--success-text)]">{t("fin.paidBadge")}</span>
                 <span className="min-w-0 text-[var(--text)]">{wd.kind === "admin_withdraw" ? t("fin.adminWithdrawal") : wd.method}{wd.paymentReference ? ` · ${wd.paymentReference}` : ""}{wd.note ? ` · ${wd.note}` : ""}</span>
-                <span className="ml-auto font-display font-bold text-[var(--text)]">−{fmt(wd.amount)}</span>
+                <span className="ml-auto font-display font-bold text-[var(--text)]">−{fmtExact(wd.amount)}</span>
                 <span className="w-full text-[11px] text-[var(--dim)]">{new Date(wd.createdAt).toLocaleString()}</span>
               </div>
             ))}
@@ -8541,7 +8543,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             {f.deposits.map((dp) => (
               <div key={dp.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm">
                 <span className="min-w-0 text-[var(--text)]">{dp.kind === "admin_credit" ? t("fin.adminCredit") : dp.method}{dp.kind !== "admin_credit" && dp.reference ? ` · ${dp.reference}` : ""}{dp.kind === "admin_credit" && dp.note ? ` · ${dp.note}` : ""}</span>
-                <span className="ml-auto font-display font-bold text-[var(--text)]">+{fmt(dp.amount)}</span>
+                <span className="ml-auto font-display font-bold text-[var(--text)]">+{fmtExact(dp.amount)}</span>
                 <span className="w-full text-[11px] text-[var(--dim)]">{new Date(dp.createdAt).toLocaleString()}</span>
               </div>
             ))}
@@ -8557,13 +8559,13 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <span aria-hidden>{e.kind === "order_payment_held" || e.kind === "order_payment" ? "🧾" : "⬆️"}</span>
                 <strong className="text-[var(--text)]">{kindLabel(e.kind)}</strong>
                 <span className="text-xs text-[var(--dim)]">{e.reference}{e.method ? ` · ${e.method}` : ""}{e.note ? ` · ${e.note}` : ""}</span>
-                <span className="ml-auto font-display font-bold text-[var(--text)]">−{fmt(e.amount)}</span>
-                <span className="w-full text-[11px] text-[var(--dim)] sm:w-auto">{new Date(e.createdAt).toLocaleString()} · {t("fin.running")}: {fmt(e.runningBalance)}</span>
+                <span className="ml-auto font-display font-bold text-[var(--text)]">−{fmtExact(e.amount)}</span>
+                <span className="w-full text-[11px] text-[var(--dim)] sm:w-auto">{new Date(e.createdAt).toLocaleString()} · {t("fin.running")}: {fmtExact(e.runningBalance)}</span>
               </div>
             ))}
           </div>
         )}
-        <p className="mt-3 text-xs text-[var(--dim)]">{t("fin.total")}: <strong>{fmt(f.totalBalance)}</strong> · {t("stmt.pendingNote")}: {fmt(f.totalPending)} · {t("fin.requestsAwaiting")}: {t("fin.pendingDeposit")} {fmt(f.pendingDeposit)} · {t("fin.pendingWithdraw")} {fmt(f.pendingWithdrawal)}</p>
+        <p className="mt-3 text-xs text-[var(--dim)]">{t("fin.total")}: <strong>{fmtExact(f.totalBalance)}</strong> · {t("stmt.pendingNote")}: {fmtExact(f.totalPending)} · {t("fin.requestsAwaiting")}: {t("fin.pendingDeposit")} {fmtExact(f.pendingDeposit)} · {t("fin.pendingWithdraw")} {fmtExact(f.pendingWithdrawal)}</p>
       </section>
     );
   }
@@ -9489,7 +9491,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                           {ev.isNew && <NewBadge />}
                           <span className="ml-auto text-xs text-[var(--dim)]">{new Date(ev.createdAt).toLocaleString()}</span>
                         </div>
-                        <p className="mt-0.5 truncate text-xs text-[var(--dim)]">{ev.loginId} · {ev.detail}{ev.amount !== null ? ` · ${fmt(ev.amount)}` : ""} · {ev.status}</p>
+                        <p className="mt-0.5 truncate text-xs text-[var(--dim)]">{ev.loginId} · {ev.detail}{ev.amount !== null ? ` · ${fmtExact(ev.amount)}` : ""} · {ev.status}</p>
                         <div className="mt-1.5 flex flex-wrap items-center gap-2">
                           <button type="button" aria-label={`Open activity for ${ev.customerName}`} onClick={() => openActivity(ev)} className={primaryBtn + " px-3 py-1 text-xs"}>{t("act.open")}</button>
                           {hideConfirmKey === hkey ? (
@@ -9514,16 +9516,16 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 { label: t("adm.completedOrders"), value: String(ordCounts.completed), go: "orders" as AdminSection },
                 { label: t("adm.pendingOrders"), value: String(ordCounts.pending), go: "orders" as AdminSection },
                 { label: t("adm.shippedOrders"), value: String(ordCounts.shipped), go: "orders" as AdminSection },
-                { label: t("adm.revenue"), value: fmt(ov.totalRevenue), go: "orders" as AdminSection },
-                { label: t("adm.profitPool"), value: fmt(ov.totalProfitPool), go: "orders" as AdminSection },
-                { label: t("fin.available") + " (all sellers)", value: fmt(ov.totalWalletBalance), go: "wallet" as AdminSection },
-                { label: t("fin.pending") + " (all sellers)", value: fmt(ov.totalPendingAmount), go: "wallet" as AdminSection },
-                { label: t("fin.used") + " (all sellers)", value: fmt(ov.totalUsedAmount), go: "wallet" as AdminSection },
+                { label: t("adm.revenue"), value: fmtExact(ov.totalRevenue), go: "orders" as AdminSection },
+                { label: t("adm.profitPool"), value: fmtExact(ov.totalProfitPool), go: "orders" as AdminSection },
+                { label: t("fin.available") + " (all sellers)", value: fmtExact(ov.totalWalletBalance), go: "wallet" as AdminSection },
+                { label: t("fin.pending") + " (all sellers)", value: fmtExact(ov.totalPendingAmount), go: "wallet" as AdminSection },
+                { label: t("fin.used") + " (all sellers)", value: fmtExact(ov.totalUsedAmount), go: "wallet" as AdminSection },
                 { label: t("adm.tickets") + " (open)", value: String(ov.pendingSupport), go: "support" as AdminSection },
               ].map((s) => (<button key={s.label} type="button" aria-label={`${s.label}: ${s.value}`} onClick={() => setSection(s.go)} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-center"><p className="font-display text-lg font-extrabold text-[var(--text)]">{s.value}</p><p className="mt-0.5 text-xs text-[var(--dim)]">{s.label} →</p></button>))}
             </div>
             <h4 className="mt-6 font-display font-bold text-[var(--text)]">{t("adm.recentActivity")}</h4>
-            {(ov.recentNotifications ?? []).length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("act.none")}</p> : <div className="mt-2 flex flex-col gap-2">{(ov.recentNotifications ?? []).map((n) => (<div key={n.id} className="flex flex-wrap gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><span aria-hidden>🔔</span><strong>{n.sellerName}</strong><span className="text-[var(--dim)]">Order #{n.orderId} · {n.productName} · {fmt(n.amount)}</span><span className="ml-auto text-xs text-[var(--dim)]">{new Date(n.createdAt).toLocaleString()}</span></div>))}</div>}
+            {(ov.recentNotifications ?? []).length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("act.none")}</p> : <div className="mt-2 flex flex-col gap-2">{(ov.recentNotifications ?? []).map((n) => (<div key={n.id} className="flex flex-wrap gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><span aria-hidden>🔔</span><strong>{n.sellerName}</strong><span className="text-[var(--dim)]">Order #{n.orderId} · {n.productName} · {fmtExact(n.amount)}</span><span className="ml-auto text-xs text-[var(--dim)]">{new Date(n.createdAt).toLocaleString()}</span></div>))}</div>}
           </div>)}
 
           {section === "sellers" && (<div>
@@ -9553,11 +9555,11 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <div className="flex flex-wrap items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><div className="min-w-0"><strong className="text-[var(--text)]">{a.storeName ?? a.name}</strong><p className="text-xs text-[var(--dim)]">{a.name} · {a.email ?? ""}{a.phone ? ` · ${fmtPhone(a.phone, a.country)}` : ""} · {a.city ?? ""}{a.state ? `, ${a.state}` : ""}</p></div>{a.verificationStatus === "approved" ? <VerifiedBadge /> : <StatusBadge status={a.verificationStatus} />}{awaitingChat.has(a.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">💬 {t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{t("adm.joined")}: {new Date(a.createdAt).toLocaleDateString()}</span></div>
                 <div className="mt-3 grid grid-cols-2 gap-2 min-[520px]:grid-cols-5">
                   {[
-                    { label: t("w.balance"), value: fmt(a.walletBalance), strong: true },
-                    { label: t("w.recPending"), value: fmt(a.totalPending) },
+                    { label: t("w.balance"), value: fmtExact(a.walletBalance), strong: true },
+                    { label: t("w.recPending"), value: fmtExact(a.totalPending) },
                     { label: t("adm.productsInStore"), value: String(a.productCount) },
                     { label: t("adm.orders"), value: String(a.orderCount) },
-                    { label: t("adm.totalSales"), value: fmt(a.totalSales) },
+                    { label: t("adm.totalSales"), value: fmtExact(a.totalSales) },
                   ].map((s) => (
                     <div key={s.label} className="rounded-xl bg-[var(--surface-alt)] px-3 py-2">
                       <p className="truncate text-[11px] font-semibold text-[var(--dim)]">{s.label}</p>
@@ -9603,7 +9605,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   </div>
                   <div className="min-w-0">
                     <dt className="text-[11px] font-bold uppercase tracking-wide text-[var(--dim)]">{t("adm.walletBalance")}</dt>
-                    <dd className="mt-0.5 font-display text-base font-extrabold text-[var(--text)]">{fmt(selectedSeller.walletBalance)}</dd>
+                    <dd className="mt-0.5 font-display text-base font-extrabold text-[var(--text)]">{fmtExact(selectedSeller.walletBalance)}</dd>
                   </div>
                 </dl>
               </div>
@@ -9713,7 +9715,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 )}
               </div>)}
               {sellerTab === "wallet" && (<div role="tabpanel">
-              <h4 className="mt-5 font-display font-bold text-[var(--text)]">{t("adm.walletBalance")}: {fmt(selectedSeller.walletBalance)}</h4>
+              <h4 className="mt-5 font-display font-bold text-[var(--text)]">{t("adm.walletBalance")}: {fmtExact(selectedSeller.walletBalance)}</h4>
               <div className="mt-2"><FinanceSummary finance={finForApp(selectedSeller)} /></div>
               {renderWalletStatement()}
               {sellerFinance.data ? <FinanceOrdersLedger finance={sellerFinance.data} /> : <p className="mt-2 text-sm text-[var(--dim)]">{t("common.loading")}</p>}
@@ -9727,7 +9729,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 {creditOk && <p role="status" className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900">✓ {creditOk}</p>}
                 <button type="submit" disabled={credit.isPending} className={primaryBtn + " mt-3"}>{t("adm.addAmountBtn")}</button>
               </form>
-              <form className="mt-4 rounded-xl border-2 border-rose-400/40 bg-[var(--surface)] p-4" onSubmit={(e) => { e.preventDefault(); setAwOk(null); const amt = toInr(parseFloat(awAmount) || 0, currency); if (!(amt > 0)) { setAwErr("Amount must be more than zero — please enter the amount to withdraw."); setAwReview(false); return; } if (!awNote.trim()) { setAwErr("Please write a short note / reason for this withdrawal — the customer sees it in the notice."); setAwReview(false); return; } const bal = sellerFinance.data?.availableBalance ?? selectedSeller.walletBalance; if (amt > bal) { setAwErr(`Not enough wallet balance for this withdrawal: it needs ${fmt(amt)} but the available balance is ${fmt(bal)}.`); setAwReview(false); return; } setAwErr(null); setAwReview(true); }}>
+              <form className="mt-4 rounded-xl border-2 border-rose-400/40 bg-[var(--surface)] p-4" onSubmit={(e) => { e.preventDefault(); setAwOk(null); const amt = toInr(parseFloat(awAmount) || 0, currency); if (!(amt > 0)) { setAwErr("Amount must be more than zero — please enter the amount to withdraw."); setAwReview(false); return; } if (!awNote.trim()) { setAwErr("Please write a short note / reason for this withdrawal — the customer sees it in the notice."); setAwReview(false); return; } const bal = sellerFinance.data?.availableBalance ?? selectedSeller.walletBalance; if (amt > bal) { setAwErr(`Not enough wallet balance for this withdrawal: it needs ${fmtExact(amt)} but the available balance is ${fmtExact(bal)}.`); setAwReview(false); return; } setAwErr(null); setAwReview(true); }}>
                 <h4 className="font-display font-bold text-[var(--text)]">🏦 {t("wp.adminWithdraw")}</h4>
                 <p className="mt-1 text-xs leading-snug text-[var(--dim)]">{t("wp.adminWithdrawSub")}</p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -9742,9 +9744,9 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   <div className="mt-3 rounded-xl border-2 border-rose-400/50 bg-[var(--danger-bg)] p-3" role="group" aria-label={t("wp.adminWithdraw")}>
                     <dl className="flex flex-col gap-1.5 text-sm">
                       <div className="flex flex-wrap gap-x-2"><dt className="text-[var(--dim)]">{t("wp.customer")}:</dt><dd className="font-semibold text-[var(--text)]">{selectedSeller.name}{selectedSeller.storeName ? ` · ${selectedSeller.storeName}` : ""}</dd></div>
-                      <div className="flex flex-wrap gap-x-2"><dt className="text-[var(--dim)]">{t("fin.available")}:</dt><dd className="font-display font-bold text-[var(--text)]">{fmt(sellerFinance.data?.availableBalance ?? selectedSeller.walletBalance)}</dd></div>
-                      <div className="flex flex-wrap gap-x-2"><dt className="text-[var(--dim)]">{t("wp.deduct")}:</dt><dd className="font-display font-bold text-[var(--text)]">− {fmt(toInr(parseFloat(awAmount) || 0, currency))}</dd></div>
-                      <div className="flex flex-wrap gap-x-2"><dt className="text-[var(--dim)]">{t("wp.afterBalance")}:</dt><dd className="font-display font-bold text-[var(--text)]">{fmt((sellerFinance.data?.availableBalance ?? selectedSeller.walletBalance) - toInr(parseFloat(awAmount) || 0, currency))}</dd></div>
+                      <div className="flex flex-wrap gap-x-2"><dt className="text-[var(--dim)]">{t("fin.available")}:</dt><dd className="font-display font-bold text-[var(--text)]">{fmtExact(sellerFinance.data?.availableBalance ?? selectedSeller.walletBalance)}</dd></div>
+                      <div className="flex flex-wrap gap-x-2"><dt className="text-[var(--dim)]">{t("wp.deduct")}:</dt><dd className="font-display font-bold text-[var(--text)]">− {fmtExact(toInr(parseFloat(awAmount) || 0, currency))}</dd></div>
+                      <div className="flex flex-wrap gap-x-2"><dt className="text-[var(--dim)]">{t("wp.afterBalance")}:</dt><dd className="font-display font-bold text-[var(--text)]">{fmtExact((sellerFinance.data?.availableBalance ?? selectedSeller.walletBalance) - toInr(parseFloat(awAmount) || 0, currency))}</dd></div>
                       <div className="flex flex-wrap gap-x-2"><dt className="text-[var(--dim)]">{t("wp.noteReason")}:</dt><dd className="font-semibold text-[var(--text)]">{awNote}</dd></div>
                     </dl>
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -9764,7 +9766,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                       <div key={r.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
                         <div className="flex flex-wrap items-center gap-2 text-sm">
                           <span aria-hidden>{r.type === "deposit" ? "⬇️" : r.type === "admin_credit" ? "💰" : "⬆️"}</span>
-                          <strong className="text-[var(--text)]">{r.type === "deposit" ? t("w.typeDeposit") : r.type === "admin_credit" ? t("w.typeAdminCredit") : r.type === "admin_withdraw" ? t("wp.typeAdminWithdrawRow") : t("w.typeWithdraw")} · {fmt(r.amount)}</strong>
+                          <strong className="text-[var(--text)]">{r.type === "deposit" ? t("w.typeDeposit") : r.type === "admin_credit" ? t("w.typeAdminCredit") : r.type === "admin_withdraw" ? t("wp.typeAdminWithdrawRow") : t("w.typeWithdraw")} · {fmtExact(r.amount)}</strong>
                           <StatusBadge status={r.status} />
                           <span className="ml-auto text-xs text-[var(--dim)]">{new Date(r.createdAt).toLocaleString()}</span>
                         </div>
@@ -10155,9 +10157,9 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             </div>
             {walletTab === "wallets" && (<>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-center"><p className="font-display text-base font-extrabold min-[400px]:text-lg">{fmt(ov.totalWalletBalance)}</p><p className="text-xs text-[var(--dim)]">{t("fin.available")} (all)</p></div>
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-center"><p className="font-display text-base font-extrabold min-[400px]:text-lg">{fmt(ov.totalPendingAmount)}</p><p className="text-xs text-[var(--dim)]">{t("fin.pending")} (all)</p></div>
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-center"><p className="font-display text-base font-extrabold min-[400px]:text-lg">{fmt(ov.totalUsedAmount)}</p><p className="text-xs text-[var(--dim)]">{t("fin.used")} (all)</p></div>
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-center"><p className="font-display text-base font-extrabold min-[400px]:text-lg">{fmtExact(ov.totalWalletBalance)}</p><p className="text-xs text-[var(--dim)]">{t("fin.available")} (all)</p></div>
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-center"><p className="font-display text-base font-extrabold min-[400px]:text-lg">{fmtExact(ov.totalPendingAmount)}</p><p className="text-xs text-[var(--dim)]">{t("fin.pending")} (all)</p></div>
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-center"><p className="font-display text-base font-extrabold min-[400px]:text-lg">{fmtExact(ov.totalUsedAmount)}</p><p className="text-xs text-[var(--dim)]">{t("fin.used")} (all)</p></div>
             </div>
             <div className="relative mt-4">
               <input value={walletSearch} onChange={(e) => setWalletSearch(e.target.value)} placeholder={t("aord.searchShopsPh")} className={inputCls + " w-full rounded-full! px-4! sm:w-72"} aria-label="Search seller wallets by shop or seller name" />
@@ -10175,7 +10177,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               </button>
             )}
             {payOk && <p role="status" className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900">✓ {payOk}</p>}
-            {(walletRequests.data?.requests ?? []).length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noWalletRequests")}</p> : <div className="mt-3 flex flex-col gap-2">{[...(walletRequests.data?.requests ?? [])].sort((a, b) => { const an = newWalletIdSet.has(a.id) ? 1 : 0; const bn = newWalletIdSet.has(b.id) ? 1 : 0; if (an !== bn) return bn - an; return (b.createdAt ?? "").localeCompare(a.createdAt ?? ""); }).map((r) => (<div key={r.id} onClick={() => { if (newWalletIdSet.has(r.id)) markSeen.mutate({ kind: "wallet", refId: r.id }); }} className={`rounded-xl border bg-[var(--surface)] p-3 ${newWalletIdSet.has(r.id) ? "border-[var(--gold)] ring-2 ring-[var(--gold)]/60" : "border-[var(--border)]"}`}><div className="flex flex-wrap items-center gap-2"><span aria-hidden>{r.type === "deposit" ? "⬇️" : r.type === "admin_credit" ? "💰" : r.type === "admin_withdraw" ? "🏦" : "⬆️"}</span><strong>{r.type === "deposit" ? t("w.typeDeposit") : r.type === "admin_credit" ? t("w.typeAdminCredit") : r.type === "admin_withdraw" ? t("wp.typeAdminWithdrawRow") : t("w.typeWithdraw")} · {fmt(r.amount)}</strong><StatusBadge status={r.status} />{newWalletIdSet.has(r.id) && <NewBadge />}<span className="ml-auto text-xs text-[var(--dim)]">{new Date(r.createdAt).toLocaleString()}</span></div><p className="mt-1 text-sm text-[var(--dim)]">{r.sellerName}{r.storeName ? ` · ${r.storeName}` : ""} · {r.method}{r.reference ? ` · ${r.reference}` : ""}{r.details ? ` · ${r.details}` : ""}{r.note ? ` · ${r.note}` : ""}{r.hasScreenshot ? ` · 📷 ${t("dep.shotAttached")}` : ""}</p>{r.hasScreenshot && <div className="mt-1.5"><DepositScreenshotView txId={r.id} adminId={user.id} /></div>}{r.status === "paid" && <p className="mt-1 text-sm font-semibold text-[var(--success-text-soft)]">✓ {t("status.paid")}{r.paidAt ? ` · ${t("wp.paidOn")}: ${new Date(r.paidAt).toLocaleString()}` : ""}{r.paymentReference ? ` · ${t("wp.paymentRefWord")}: ${r.paymentReference}` : ""}</p>}{r.status === "pending" && r.type === "withdraw" && <div className="mt-2 flex flex-wrap gap-2"><button type="button" aria-label={`Pay and withdraw wallet request ${r.id}`} disabled={payWithdraw.isPending} onClick={(e) => { e.stopPropagation(); setPayTargetId(payTargetId === r.id ? null : r.id); setPayErr(null); setPayOk(null); setPayRef(""); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">💸 {t("wp.payBtn")}</button><button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); reviewWallet.mutate({ txId: r.id, decision: "reject" }); }} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></div>}{r.status === "pending" && r.type !== "withdraw" && <div className="mt-2 flex gap-2"><button type="button" aria-label={`Approve wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); reviewWallet.mutate({ txId: r.id, decision: "approve" }); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✓ {t("adm.approve")}</button><button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); reviewWallet.mutate({ txId: r.id, decision: "reject" }); }} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></div>}{payTargetId === r.id && r.status === "pending" && r.type === "withdraw" && <div onClick={(e) => e.stopPropagation()}><PayWithdrawPanel request={r} paymentRef={payRef} onPaymentRefChange={setPayRef} busy={payWithdraw.isPending} error={payErr} onConfirm={() => payWithdraw.mutate({ txId: r.id, paymentReference: payRef })} onCancel={() => { setPayTargetId(null); setPayErr(null); }} /></div>}</div>))}</div>}
+            {(walletRequests.data?.requests ?? []).length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noWalletRequests")}</p> : <div className="mt-3 flex flex-col gap-2">{[...(walletRequests.data?.requests ?? [])].sort((a, b) => { const an = newWalletIdSet.has(a.id) ? 1 : 0; const bn = newWalletIdSet.has(b.id) ? 1 : 0; if (an !== bn) return bn - an; return (b.createdAt ?? "").localeCompare(a.createdAt ?? ""); }).map((r) => (<div key={r.id} onClick={() => { if (newWalletIdSet.has(r.id)) markSeen.mutate({ kind: "wallet", refId: r.id }); }} className={`rounded-xl border bg-[var(--surface)] p-3 ${newWalletIdSet.has(r.id) ? "border-[var(--gold)] ring-2 ring-[var(--gold)]/60" : "border-[var(--border)]"}`}><div className="flex flex-wrap items-center gap-2"><span aria-hidden>{r.type === "deposit" ? "⬇️" : r.type === "admin_credit" ? "💰" : r.type === "admin_withdraw" ? "🏦" : "⬆️"}</span><strong>{r.type === "deposit" ? t("w.typeDeposit") : r.type === "admin_credit" ? t("w.typeAdminCredit") : r.type === "admin_withdraw" ? t("wp.typeAdminWithdrawRow") : t("w.typeWithdraw")} · {fmtExact(r.amount)}</strong><StatusBadge status={r.status} />{newWalletIdSet.has(r.id) && <NewBadge />}<span className="ml-auto text-xs text-[var(--dim)]">{new Date(r.createdAt).toLocaleString()}</span></div><p className="mt-1 text-sm text-[var(--dim)]">{r.sellerName}{r.storeName ? ` · ${r.storeName}` : ""} · {r.method}{r.reference ? ` · ${r.reference}` : ""}{r.details ? ` · ${r.details}` : ""}{r.note ? ` · ${r.note}` : ""}{r.hasScreenshot ? ` · 📷 ${t("dep.shotAttached")}` : ""}</p>{r.hasScreenshot && <div className="mt-1.5"><DepositScreenshotView txId={r.id} adminId={user.id} /></div>}{r.status === "paid" && <p className="mt-1 text-sm font-semibold text-[var(--success-text-soft)]">✓ {t("status.paid")}{r.paidAt ? ` · ${t("wp.paidOn")}: ${new Date(r.paidAt).toLocaleString()}` : ""}{r.paymentReference ? ` · ${t("wp.paymentRefWord")}: ${r.paymentReference}` : ""}</p>}{r.status === "pending" && r.type === "withdraw" && <div className="mt-2 flex flex-wrap gap-2"><button type="button" aria-label={`Pay and withdraw wallet request ${r.id}`} disabled={payWithdraw.isPending} onClick={(e) => { e.stopPropagation(); setPayTargetId(payTargetId === r.id ? null : r.id); setPayErr(null); setPayOk(null); setPayRef(""); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">💸 {t("wp.payBtn")}</button><button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); reviewWallet.mutate({ txId: r.id, decision: "reject" }); }} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></div>}{r.status === "pending" && r.type !== "withdraw" && <div className="mt-2 flex gap-2"><button type="button" aria-label={`Approve wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); reviewWallet.mutate({ txId: r.id, decision: "approve" }); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✓ {t("adm.approve")}</button><button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); reviewWallet.mutate({ txId: r.id, decision: "reject" }); }} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></div>}{payTargetId === r.id && r.status === "pending" && r.type === "withdraw" && <div onClick={(e) => e.stopPropagation()}><PayWithdrawPanel request={r} paymentRef={payRef} onPaymentRefChange={setPayRef} busy={payWithdraw.isPending} error={payErr} onConfirm={() => payWithdraw.mutate({ txId: r.id, paymentReference: payRef })} onCancel={() => { setPayTargetId(null); setPayErr(null); }} /></div>}</div>))}</div>}
             </div>)}
           </div>)}
 
@@ -12084,6 +12086,7 @@ export function App() {
       enabledCurrencies,
       t: (key) => tr(effectiveLang, key),
       fmt: (n) => formatMoney(n, effectiveCurrency),
+      fmtExact: (n) => formatMoneyExact(n, effectiveCurrency),
       layout: layoutDesign,
     }),
     [effectiveLang, effectiveCurrency, enabledLangs, enabledCurrencies, layoutDesign],
