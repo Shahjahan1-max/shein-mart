@@ -8322,15 +8322,17 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         </h4>
         <p className="mt-1 text-sm text-[var(--dim)]">{t("qs.sub")}</p>
         {quickErr && <p role="alert" className="mt-3 text-sm font-semibold text-rose-600">⚠ {quickErr}</p>}
-        {quickOk && <p role="status" className="mt-3 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {quickOk}</p>}
+        {quickOk && <div role="status" className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md rounded-xl bg-emerald-600 px-4 py-3 text-center text-sm font-bold text-white shadow-xl">✓ {quickOk}</div>}
         {quickConfirm && (
-          <div role="alertdialog" aria-label="Confirm send order" className="mt-3 rounded-xl border-2 border-[var(--gold)] bg-[var(--surface-alt)] p-3">
-            <p className="font-display text-sm font-extrabold text-[var(--text)]">Confirm Send Order?</p>
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center" onClick={() => !quickSend.isPending && setQuickConfirm(null)}>
+          <div role="alertdialog" aria-modal="true" aria-label="Confirm send order" className="w-full max-w-md rounded-2xl border-2 border-[var(--gold)] bg-[var(--surface)] p-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <p className="font-display text-base font-extrabold text-[var(--text)]">Confirm this order?</p>
             <p className="mt-1 text-sm text-[var(--dim)]">{quickConfirm.productName} · Qty {quickConfirm.qty} · Profit {quickConfirm.profitPercent}% · Seller: {quickConfirm.sellerName}</p>
             <div className="mt-2.5 flex flex-wrap gap-2">
               <button type="button" disabled={quickSend.isPending} onClick={() => { const c = quickConfirm; setQuickConfirm(null); quickSend.mutate({ productId: c.productId, qty: c.qty, profitPercent: c.profitPercent }); }} className={goldBtn + " px-4 py-2 text-sm disabled:opacity-50"}>{quickSend.isPending ? t("qs.sending") : "Confirm Send"}</button>
               <button type="button" disabled={quickSend.isPending} onClick={() => setQuickConfirm(null)} className={ghostBtn + " px-4 py-2 text-sm"}>{t("adm.cancel")}</button>
             </div>
+          </div>
           </div>
         )}
         {myPicks.length === 0 ? (
