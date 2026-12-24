@@ -9368,10 +9368,10 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <span className="rounded-full bg-[var(--surface)] px-2.5 py-1 text-[11px] font-bold text-[var(--text)]">{orders.length} {orders.length === 1 ? "order" : "orders"}</span>
               </span>
             </div>
-            <div className="mt-2 flex flex-col gap-3">{orders.map((o) => renderAdminOrderRow(o, { hideSellerStrip: true }))}</div>
+            <div className="mt-2 grid gap-3 xl:grid-cols-2 xl:items-start">{orders.map((o) => renderAdminOrderRow(o, { hideSellerStrip: true }))}</div>
           </section>
         ))}
-        {rest.length > 0 && <div className="flex flex-col gap-3">{rest.map((o) => renderAdminOrderRow(o))}</div>}
+        {rest.length > 0 && <div className="grid gap-3 xl:grid-cols-2 xl:items-start">{rest.map((o) => renderAdminOrderRow(o))}</div>}
       </div>
     );
   };
@@ -9473,7 +9473,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             modes, like the reference), grouped nav, mobile drawer. */}
         <aside
           aria-label={t("adm.title")}
-          className={`fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col overflow-y-auto bg-[#20262C] p-4 text-[#F5F1E8] shadow-2xl transition-transform lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:translate-x-0 ${adminNavOpen ? "translate-x-0" : "-translate-x-full"}`}
+          className={`fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col overflow-y-auto bg-[#20262C] p-4 text-[#F5F1E8] shadow-2xl transition-transform lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:translate-x-0 lg:rounded-2xl xl:w-80 ${adminNavOpen ? "translate-x-0" : "-translate-x-full"}`}
         >
           <div className="flex items-center gap-2.5 px-1 pb-4">
             {settings?.headerLogoUrl ? (
@@ -9737,7 +9737,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               )}
               <p className="mt-3 text-xs leading-snug text-[var(--dim)]">{t("act.noDeleteNote")}</p>
             </div>
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
               {[
                 { label: t("adm.completedOrders"), value: String(ordCounts.completed), go: "orders" as AdminSection },
                 { label: t("adm.pendingOrders"), value: String(ordCounts.pending), go: "orders" as AdminSection },
@@ -9777,7 +9777,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 </span>
               </div>
               {sellerSearch.trim() !== "" && sellerApps.length === 0 && apps.length > 0 && <p className="mt-2 text-sm text-[var(--dim)]">{t("aord.noShopMatch")}</p>}
-              {apps.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noApplications")}</p> : <div className="mt-3 flex flex-col gap-3">{sellerApps.map((a) => (<div key={a.id} className={`rounded-xl border bg-[var(--surface)] p-4 ${a.verificationStatus === "pending" ? "border-2 border-[var(--gold)] shadow-[0_0_0_3px_var(--amber-bg)]" : "border-[var(--border)]"}`}>
+              {apps.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noApplications")}</p> : <div className="mt-3 grid gap-3 xl:grid-cols-2 xl:items-start">{sellerApps.map((a) => (<div key={a.id} className={`rounded-xl border bg-[var(--surface)] p-4 ${a.verificationStatus === "pending" ? "border-2 border-[var(--gold)] shadow-[0_0_0_3px_var(--amber-bg)]" : "border-[var(--border)]"}`}>
                 <div className="flex flex-wrap items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><div className="min-w-0"><strong className="text-[var(--text)]">{a.storeName ?? a.name}</strong><p className="text-xs text-[var(--dim)]">{a.name} · {a.email ?? ""}{a.phone ? ` · ${fmtPhone(a.phone, a.country)}` : ""} · {a.city ?? ""}{a.state ? `, ${a.state}` : ""}</p></div>{a.verificationStatus === "approved" ? <VerifiedBadge /> : <StatusBadge status={a.verificationStatus} />}{awaitingChat.has(a.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">💬 {t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{t("adm.joined")}: {new Date(a.createdAt).toLocaleDateString()}</span></div>
                 <div className="mt-3 grid grid-cols-2 gap-2 min-[520px]:grid-cols-5">
                   {[
@@ -10117,7 +10117,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <input value={userSearch} onChange={(e) => setUserSearch(e.target.value)} placeholder={t("adm.searchUsersPh")} className={inputCls + " ml-auto w-full rounded-full! px-4! sm:w-72"} aria-label="Search customers by name, email or phone" />
             </div>
             {userSearch.trim() !== "" && userList.length === 0 && ov.users.length > 0 && <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noUserMatch")}</p>}
-            <div className="mt-3 flex flex-col gap-2">{userList.map((u) => { const st = buyerStatById.get(u.id); return (<div key={u.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 text-sm">
+            <div className="mt-3 grid gap-2 xl:grid-cols-2 xl:items-start">{userList.map((u) => { const st = buyerStatById.get(u.id); return (<div key={u.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 text-sm">
               <div className="flex flex-wrap items-center gap-2"><strong className="text-[var(--text)]">{u.name}</strong><span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-xs font-semibold capitalize">{u.role}</span>{u.role === "seller" && <StatusBadge status={u.verificationStatus} />}{awaitingChat.has(u.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">💬 {t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{u.email ?? ""}{u.phone ? ` · ${fmtPhone(u.phone, u.country)}` : ""}</span></div>
               {u.storeName && <p className="mt-1 text-xs text-[var(--dim)]">{t("acc.storeWord")}: {u.storeName}</p>}
               {u.role === "buyer" && <p className="mt-1 text-xs text-[var(--dim)]">{t("adm.buyerOrders")}: {st?.orderCount ?? 0} · {t("adm.buyerSpent")}: {fmt(st?.totalSpent ?? 0)}</p>}
@@ -10168,7 +10168,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 </button>
               ))}
             </div>
-            <div className="mt-3 flex flex-col gap-2">{(products.data?.products ?? []).filter((pr) => prodSourceFilter === "all" || (pr.source ?? "curated") === prodSourceFilter).map((pr) => (<div key={pr.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3"><div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg"><ProductImage product={pr} /></div><div className="min-w-[9rem] flex-1"><p className="line-clamp-2 text-sm font-semibold text-[var(--text)] sm:line-clamp-1">{pr.name}{pr.source === "bulk" && <span className="ml-2 rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 align-middle text-[10px] font-bold text-[var(--accent-strong)]">{t("bgen.badge")}</span>}</p><p className="text-xs text-[var(--dim)]">{pr.category} · {t("shop.base")} {fmt(pr.basePrice)} · {fmt(pr.buyerPrice)} · {t("sd.profit")} {pr.profitPercent}% · {t("shop.stock")} {pr.stock}</p></div><button type="button" aria-label={`Edit ${pr.name}`} onClick={() => startEdit(pr)} className="px-2 py-2 text-sm font-semibold text-[var(--accent)]">{t("adm.edit")}</button>{confirmDeleteId === pr.id ? <><button type="button" aria-label={`Confirm delete ${pr.name}`} onClick={() => { delProduct.mutate(pr.id); setConfirmDeleteId(null); }} className="rounded-md bg-rose-600 px-2 py-2 text-sm font-semibold text-white">{t("adm.confirmQ")}</button><button type="button" aria-label={`Cancel delete ${pr.name}`} onClick={() => setConfirmDeleteId(null)} className="px-2 py-2 text-sm font-semibold text-[var(--dim)]">{t("adm.cancel")}</button></> : <button type="button" aria-label={`Delete ${pr.name}`} onClick={() => setConfirmDeleteId(pr.id)} className="px-2 py-2 text-sm font-semibold text-rose-600">{t("adm.delete")}</button>}</div>))}</div>
+            <div className="mt-3 grid gap-2 xl:grid-cols-2 2xl:grid-cols-3">{(products.data?.products ?? []).filter((pr) => prodSourceFilter === "all" || (pr.source ?? "curated") === prodSourceFilter).map((pr) => (<div key={pr.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3"><div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg"><ProductImage product={pr} /></div><div className="min-w-[9rem] flex-1"><p className="line-clamp-2 text-sm font-semibold text-[var(--text)] sm:line-clamp-1">{pr.name}{pr.source === "bulk" && <span className="ml-2 rounded-full bg-[var(--accent-soft)] px-1.5 py-0.5 align-middle text-[10px] font-bold text-[var(--accent-strong)]">{t("bgen.badge")}</span>}</p><p className="text-xs text-[var(--dim)]">{pr.category} · {t("shop.base")} {fmt(pr.basePrice)} · {fmt(pr.buyerPrice)} · {t("sd.profit")} {pr.profitPercent}% · {t("shop.stock")} {pr.stock}</p></div><button type="button" aria-label={`Edit ${pr.name}`} onClick={() => startEdit(pr)} className="px-2 py-2 text-sm font-semibold text-[var(--accent)]">{t("adm.edit")}</button>{confirmDeleteId === pr.id ? <><button type="button" aria-label={`Confirm delete ${pr.name}`} onClick={() => { delProduct.mutate(pr.id); setConfirmDeleteId(null); }} className="rounded-md bg-rose-600 px-2 py-2 text-sm font-semibold text-white">{t("adm.confirmQ")}</button><button type="button" aria-label={`Cancel delete ${pr.name}`} onClick={() => setConfirmDeleteId(null)} className="px-2 py-2 text-sm font-semibold text-[var(--dim)]">{t("adm.cancel")}</button></> : <button type="button" aria-label={`Delete ${pr.name}`} onClick={() => setConfirmDeleteId(pr.id)} className="px-2 py-2 text-sm font-semibold text-rose-600">{t("adm.delete")}</button>}</div>))}</div>
             </>)}
           </div>)}
 
@@ -10297,7 +10297,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                     {sec.list.length === 0 ? (
                       <p className="mt-2 text-sm text-[var(--dim)]">{t("sord.sectionEmpty")}</p>
                     ) : (
-                      <div className="mt-2 flex flex-col gap-3">{sec.list.map((o) => renderAdminOrderRow(o, { showBuyer: true, hideSellerStrip: true }))}</div>
+                      <div className="mt-2 grid gap-3 xl:grid-cols-2 xl:items-start">{sec.list.map((o) => renderAdminOrderRow(o, { showBuyer: true, hideSellerStrip: true }))}</div>
                     )}
                   </div>
                 ))}
@@ -10423,7 +10423,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               {walletApps.length === 0 ? (
                 <p className="mt-2 text-sm text-[var(--dim)]">{t("aord.noShopMatch")}</p>
               ) : (
-                <div className="mt-2 flex flex-col gap-3">{walletApps.map((a) => (<button key={a.id} type="button" aria-label={`Open wallet details for ${a.name}`} onClick={() => { setSection("sellers"); setSelectedSellerId(a.id); setSellerTab("wallet"); }} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-left"><span className="flex items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><span><strong>{a.storeName ?? a.name}</strong><span className="ml-2 text-xs text-[var(--dim)]">{a.name}</span></span></span><div className="mt-2"><FinanceSummary finance={finForApp(a)} compact /></div></button>))}</div>
+                <div className="mt-2 grid gap-3 xl:grid-cols-2 xl:items-start">{walletApps.map((a) => (<button key={a.id} type="button" aria-label={`Open wallet details for ${a.name}`} onClick={() => { setSection("sellers"); setSelectedSellerId(a.id); setSellerTab("wallet"); }} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-left"><span className="flex items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><span><strong>{a.storeName ?? a.name}</strong><span className="ml-2 text-xs text-[var(--dim)]">{a.name}</span></span></span><div className="mt-2"><FinanceSummary finance={finForApp(a)} compact /></div></button>))}</div>
               )}
             </div>
             </>)}
@@ -10472,7 +10472,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 {sorted.length === 0 ? <p className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 text-sm text-[var(--dim)]">{t("adm.noWalletRequests")}</p> : groups.map((g) => (
                   <div key={g.key} className="mt-2">
                     <h4 className="text-[13px] font-extrabold uppercase tracking-wide text-[var(--dim)]">{g.title} ({g.rows.length})</h4>
-                    <div className="mt-1.5 flex flex-col gap-1.5">
+                    <div className="mt-1.5 grid gap-1.5 xl:grid-cols-2 xl:items-start">
                       {g.rows.map((r) => (
                         <div key={r.id} onClick={() => { if (newWalletIdSet.has(r.id)) markSeen.mutate({ kind: "wallet", refId: r.id }); }} className={`rounded-xl border bg-[var(--surface)] px-3 py-2.5 ${newWalletIdSet.has(r.id) ? "border-[var(--gold)] ring-2 ring-[var(--gold)]/60" : "border-[var(--border)]"}`}>
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -10650,7 +10650,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             </>)}
             {supportTab === "tickets" && (<div className="mt-3">
             {ticketDeleteMsg && <p role="status" className="mt-2 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {ticketDeleteMsg}</p>}
-            {ov.tickets.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noTickets")}</p> : <div className="mt-2 flex flex-col gap-3">{ov.tickets.map((tk) => (<div key={tk.id} onClick={() => { if (newTicketIdSet.has(tk.id)) markSeen.mutate({ kind: "ticket", refId: tk.id }); }} className={`rounded-xl border bg-[var(--surface)] p-4 ${newTicketIdSet.has(tk.id) ? "border-[var(--gold)] ring-2 ring-[var(--gold)]/60" : "border-[var(--border)]"}`}><div className="flex flex-wrap items-center gap-2"><strong>{tk.subject}</strong><StatusBadge status={tk.status} />{newTicketIdSet.has(tk.id) && <NewBadge />}<span className="ml-auto text-xs text-[var(--dim)]">{tk.name} · {tk.email}</span></div><p className="mt-1 text-sm text-[var(--dim)]">{tk.message}</p>{tk.reply && <p className="mt-2 rounded-lg bg-[var(--surface-alt)] px-3 py-2 text-sm"><strong>{t("adm.replyWord")}</strong> {tk.reply}</p>}<div className="mt-2 flex gap-2"><input value={replyDraft[tk.id] ?? ""} onChange={(e) => setReplyDraft({ ...replyDraft, [tk.id]: e.target.value })} placeholder={t("adm.replyPh")} className={inputCls + " min-w-0 flex-1"} aria-label={`Reply to ticket ${tk.id}`} /><button type="button" aria-label={`Send reply to ticket ${tk.id}`} disabled={!(replyDraft[tk.id] ?? "").trim() || reply.isPending} onClick={() => reply.mutate(tk.id)} className={primaryBtn + " shrink-0"}>{t("adm.send")}</button></div>
+            {ov.tickets.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noTickets")}</p> : <div className="mt-2 grid gap-3 xl:grid-cols-2 xl:items-start">{ov.tickets.map((tk) => (<div key={tk.id} onClick={() => { if (newTicketIdSet.has(tk.id)) markSeen.mutate({ kind: "ticket", refId: tk.id }); }} className={`rounded-xl border bg-[var(--surface)] p-4 ${newTicketIdSet.has(tk.id) ? "border-[var(--gold)] ring-2 ring-[var(--gold)]/60" : "border-[var(--border)]"}`}><div className="flex flex-wrap items-center gap-2"><strong>{tk.subject}</strong><StatusBadge status={tk.status} />{newTicketIdSet.has(tk.id) && <NewBadge />}<span className="ml-auto text-xs text-[var(--dim)]">{tk.name} · {tk.email}</span></div><p className="mt-1 text-sm text-[var(--dim)]">{tk.message}</p>{tk.reply && <p className="mt-2 rounded-lg bg-[var(--surface-alt)] px-3 py-2 text-sm"><strong>{t("adm.replyWord")}</strong> {tk.reply}</p>}<div className="mt-2 flex gap-2"><input value={replyDraft[tk.id] ?? ""} onChange={(e) => setReplyDraft({ ...replyDraft, [tk.id]: e.target.value })} placeholder={t("adm.replyPh")} className={inputCls + " min-w-0 flex-1"} aria-label={`Reply to ticket ${tk.id}`} /><button type="button" aria-label={`Send reply to ticket ${tk.id}`} disabled={!(replyDraft[tk.id] ?? "").trim() || reply.isPending} onClick={() => reply.mutate(tk.id)} className={primaryBtn + " shrink-0"}>{t("adm.send")}</button></div>
             {ticketDeleteId === tk.id ? (
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-rose-700">{t("adm.deleteTicketQ")} — “{tk.subject}” ({tk.name})</span>
@@ -12316,7 +12316,7 @@ export function App() {
   const colorScheme = settings.data?.colorScheme ?? "navy";
   const layoutDesign = settings.data?.layoutDesign ?? "classic";
   // "wide" layout: a wider storefront container on laptops and large screens.
-  const containerW = layoutDesign === "wide" ? "max-w-7xl 2xl:max-w-[1600px]" : "max-w-6xl xl:max-w-7xl 2xl:max-w-[1440px]";
+  const containerW = view === "admin" ? "max-w-6xl lg:max-w-[1500px] 2xl:max-w-[1720px]" : layoutDesign === "wide" ? "max-w-7xl 2xl:max-w-[1600px]" : "max-w-6xl xl:max-w-7xl 2xl:max-w-[1440px]";
   useEffect(() => {
     document.documentElement.dataset.scheme = colorScheme;
   }, [colorScheme]);
@@ -13261,7 +13261,7 @@ const NAV: NavItem[] =
           </div>
         )}
 
-        <main className={`mx-auto ${containerW} px-3 pt-3 min-[400px]:px-4 ${(layoutDesign === "menu" || layoutDesign === "minimal") ? "pb-10" : "pb-28 sm:pb-24"}`}>
+        <main className={`mx-auto ${containerW} px-3 pt-3 min-[400px]:px-4 lg:px-6 lg:pt-5 ${(layoutDesign === "menu" || layoutDesign === "minimal") ? "pb-10" : "pb-28 sm:pb-24"}`}>
           {user && user.mustChangePassword && user.role !== "admin" && (
             <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border-2 border-amber-400 bg-[var(--amber-bg)] px-4 py-3">
               <p className="min-w-0 flex-1 text-sm font-bold text-[var(--text)]">🔑 {ui.t("cp.tempNotice")}</p>
