@@ -7678,7 +7678,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   // that bucket's orders across all shops. null = no card filter (the
   // default by-shop list). Cleared by shop clicks, View all, and the
   // filtered view's own Back button, so the views can never stack.
-  const [ordersCardFilter, setOrdersCardFilter] = useState<null | "pending" | "shipment" | "completed">(null);
+  const [ordersCardFilter, setOrdersCardFilter] = useState<null | "pending" | "shipment" | "completed" | "new">(null);
   // Seller detail → Orders → Quick Send: one quantity box + one Send
   // Order button per product row. No customer form at all.
   const [quickQty, setQuickQty] = useState<Record<number, string>>({});
@@ -9123,6 +9123,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   // deliberately identical to ordCounts, so a card's number always
   // equals the number of orders its click shows.
   const ordersByCard = {
+    new: ordersNewFirst.filter((o) => newOrderIdSet.has(o.id)),
     pending: ordersNewFirst.filter((o) => o.status === "Pending" || o.status === "Confirmed"),
     shipment: ordersNewFirst.filter((o) => o.status === "Shipped"),
     completed: ordersNewFirst.filter((o) => o.status === "Delivered"),
@@ -10164,7 +10165,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
           </div>)}
 
           {section === "orders" && (<div>
-            <h3 className="font-display text-lg font-extrabold text-[var(--text)]">{t("adm.orders")} ({ov.orders.length}){actCounts.orders > 0 && <span className="ml-2 rounded-full bg-[var(--alert)] px-2 py-0.5 text-xs font-bold text-[var(--alert-ink)]">{actCounts.orders} {t("act.newCount")}</span>}</h3>
+            <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-extrabold text-[var(--text)]"><span>{t("adm.orders")} ({ov.orders.length})</span>{actCounts.orders > 0 && <button type="button" aria-label={`${actCounts.orders} ${t("act.newCount")} — ${t("adm.orders")}`} aria-pressed={ordersCardFilter === "new"} onClick={() => { setOrdersShopKey(null); setOrdersShowAll(false); setOrdersCardFilter("new"); }} className="rounded-full bg-[var(--alert)] px-2.5 py-1 text-xs font-bold text-[var(--alert-ink)] shadow-sm transition hover:opacity-90">{actCounts.orders} {t("act.newCount")} →</button>}</h3>
             <div className="mt-3 grid grid-cols-2 gap-2 min-[560px]:grid-cols-4" role="group" aria-label={t("adm.orders")}>
               {([
                 { id: "all" as const, label: t("adm.totalOrders"), value: ordCounts.total, alert: false },
@@ -10194,9 +10195,9 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noOrders")}</p>
             ) : ordersCardFilter ? (
               <div className="mt-3">
-                <button type="button" aria-label={t("aord.backToShops")} onClick={() => setOrdersCardFilter(null)} className={ghostBtn + " px-3 py-2 text-xs"}>{t("aord.backToShops")}</button>
+                <div className="flex flex-wrap gap-2"><button type="button" aria-label={t("aord.backToShops")} onClick={() => setOrdersCardFilter(null)} className={ghostBtn + " px-3 py-2 text-xs"}>{t("aord.backToShops")}</button><button type="button" aria-label={t("aord.viewAll")} onClick={() => { setOrdersCardFilter(null); setOrdersShowAll(true); }} className={ghostBtn + " px-3 py-2 text-xs"}>{t("aord.viewAll")} ({ov.orders.length})</button></div>
                 <h4 className="mt-3 font-display font-bold text-[var(--text)]">
-                  {ordersCardFilter === "pending" ? `📦 ${t("sord.secPending")}` : ordersCardFilter === "shipment" ? `🚚 ${t("sord.secShipment")}` : `✅ ${t("sord.secCompleted")}`} ({ordersByCard[ordersCardFilter].length})
+                  {ordersCardFilter === "new" ? `✦ ${t("act.newCount")} ${t("adm.orders")}` : ordersCardFilter === "pending" ? `📦 ${t("sord.secPending")}` : ordersCardFilter === "shipment" ? `🚚 ${t("sord.secShipment")}` : `✅ ${t("sord.secCompleted")}`} ({ordersByCard[ordersCardFilter].length})
                 </h4>
                 {ordersByCard[ordersCardFilter].length === 0 ? (
                   <p className="mt-2 text-sm text-[var(--dim)]">{t("sord.sectionEmpty")}</p>
