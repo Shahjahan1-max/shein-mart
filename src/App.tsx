@@ -9402,6 +9402,22 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const activeGroup = groupOf(section);
   const groupBadge = (g: (typeof ADMIN_GROUPS)[number]) => sections.filter((sec) => g.sections.includes(sec.id)).reduce((n, sec) => n + (sec.badge ?? 0), 0);
   const groupAlert = (g: (typeof ADMIN_GROUPS)[number]) => sections.filter((sec) => g.sections.includes(sec.id)).reduce((n, sec) => n + (sec.alert ?? 0), 0);
+  // Red "new" badges must DO something: clicking a tab/group/bell with a
+  // red count jumps straight to the new items, not just the section top.
+  const scrollToActivity = () => { window.setTimeout(() => document.getElementById("admin-activity")?.scrollIntoView({ behavior: "smooth", block: "start" }), 350); };
+  const goAdminSection = (sec: AdminSection, alert = 0) => {
+    if (alert > 0 && sec === "orders") { setOrdersShopKey(null); setOrdersShowAll(false); setOrdersCardFilter("new"); setSection("orders"); return; }
+    if (alert > 0 && sec === "overview") { setSection("overview"); scrollToActivity(); return; }
+    if (alert > 0 && sec === "wallet") { setWalletTab("requests"); setSection("wallet"); return; }
+    if (alert > 0 && sec === "support") { setSupportTab(actCounts.resets > 0 ? "resets" : actCounts.tickets > 0 ? "tickets" : "live"); setSection("support"); return; }
+    setSection(sec);
+  };
+  const goAdminGroup = (g: (typeof ADMIN_GROUPS)[number]) => {
+    const alert = groupAlert(g);
+    // Route to the section inside the group that actually has the new items.
+    const withAlert = sections.find((sec) => g.sections.includes(sec.id) && (sec.alert ?? 0) > 0);
+    goAdminSection(withAlert?.id ?? g.sections[0], alert);
+  };
   function startEdit(pr: Product) { setEditing(pr); setPform({ name: pr.name, category: pr.category, description: pr.description, basePrice: String(pr.basePrice), oldPrice: pr.oldPrice ? String(pr.oldPrice) : "", profitPercent: String(pr.profitPercent), stock: String(pr.stock) }); setShowForm(true); }
   function startNew() { setEditing(null); setPform({ name: "", category: "Electronics", description: "", basePrice: "", oldPrice: "", profitPercent: String(settings?.defaultProfitPercent ?? 20), stock: "50" }); setShowForm(true); }
   const finForApp = (a: SellerApplication) => ({ availableBalance: a.walletBalance, totalBalance: a.totalBalance, pendingOrderHolds: a.pendingOrderHolds, usedAmount: a.usedAmount, pendingWithdrawal: a.pendingWithdrawal, pendingDeposit: a.pendingDeposit, pendingOrderEarnings: a.pendingOrderEarnings, totalPending: a.totalPending, totalOrderValue: a.totalOrderValue, orderCount: a.orderCount, totalDeposited: a.totalDeposited, totalWithdrawn: a.totalWithdrawn, totalAdminCredit: a.totalAdminCredit, earningsCleared: a.earnings });
@@ -9445,7 +9461,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               const badge = groupBadge(g);
               const alert = groupAlert(g);
               return (
-                <button key={g.id} type="button" aria-label={g.label} aria-current={isActive ? "page" : undefined} onClick={() => { setSection(g.sections[0]); setAdminNavOpen(false); }}
+                <button key={g.id} type="button" aria-label={g.label} aria-current={isActive ? "page" : undefined} onClick={() => { goAdminGroup(g); setAdminNavOpen(false); }}
                   className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-bold ${isActive ? "bg-[#A67C2E] text-white" : "text-[#E8E6E1] hover:bg-white/10"}`}>
                   <span className="flex-1">{g.label}</span>
                   {alert > 0 && <span className="rounded-full bg-[#DC2626] px-2 py-0.5 text-[11px] font-bold text-white">{alert}</span>}
@@ -9473,7 +9489,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             <h2 className="min-w-0 flex-1 truncate text-xl font-bold text-[var(--text)] sm:text-2xl">
               {sections.find((sec) => sec.id === section)?.label ?? t("adm.title")}
             </h2>
-            <button type="button" aria-label={t("adm.notifications")} onClick={() => { setSection("overview"); window.setTimeout(() => document.getElementById("admin-activity")?.scrollIntoView({ behavior: "smooth", block: "start" }), 150); }} className="relative shrink-0 rounded-full border border-[var(--border)] bg-[var(--surface)] p-2.5 text-[var(--text)]">
+            <button type="button" aria-label={t("adm.notifications")} onClick={() => goAdminSection("overview", Math.max(actCounts.total, 1))} className="relative shrink-0 rounded-full border border-[var(--border)] bg-[var(--surface)] p-2.5 text-[var(--text)]">
               <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" /><path d="M13.7 21a2 2 0 0 1-3.4 0" /></svg>
               {actCounts.total > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#DC2626] px-1 text-[10px] font-bold text-white">{actCounts.total > 99 ? "99+" : actCounts.total}</span>}
             </button>
@@ -9497,7 +9513,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               const badge = groupBadge(g);
               const alert = groupAlert(g);
               return (
-                <button key={g.id} type="button" aria-label={g.label} aria-current={isActive ? "page" : undefined} onClick={() => setSection(g.sections[0])}
+                <button key={g.id} type="button" aria-label={g.label} aria-current={isActive ? "page" : undefined} onClick={() => goAdminGroup(g)}
                   className={`flex shrink-0 items-center gap-1.5 border-b-2 px-2 py-1.5 text-sm font-bold ${isActive ? "border-[var(--accent)] text-[var(--accent-strong)]" : "border-transparent text-[var(--dim)] hover:text-[var(--text)]"}`}>
                   {g.label}
                   {alert > 0 && <span className="rounded-full bg-[#DC2626] px-1.5 py-0.5 text-[10px] font-bold text-white">{alert}</span>}
@@ -9515,7 +9531,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             <div className="sticky top-[var(--header-h,56px)] z-30 mb-4 overflow-x-auto bg-[var(--bg)] py-2" role="navigation" aria-label={activeGroup.label}>
               <div className="flex gap-2 whitespace-nowrap">
                 {sections.filter((sec) => activeGroup.sections.includes(sec.id)).map((sec) => (
-                  <button key={sec.id} type="button" aria-current={section === sec.id ? "page" : undefined} onClick={() => setSection(sec.id)}
+                  <button key={sec.id} type="button" aria-current={section === sec.id ? "page" : undefined} onClick={() => goAdminSection(sec.id, sec.alert ?? 0)}
                     className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${section === sec.id ? "bg-[var(--accent)] text-[var(--accent-ink)] ring-2 ring-[var(--gold)]" : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text)]"}`}>
                     {sec.label}
                     {sec.alert !== undefined && sec.alert > 0 && <span className="rounded-full bg-[#DC2626] px-1.5 py-0.5 text-[10px] font-bold text-white">{sec.alert}</span>}
@@ -9646,7 +9662,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-extrabold text-[var(--text)]">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] [&>svg]:h-5 [&>svg]:w-5" aria-hidden>{aChat}</span>
                 {t("act.title")}
-                {actCounts.total > 0 && <span className="rounded-full bg-[var(--alert)] px-2 py-0.5 text-xs font-bold text-[var(--alert-ink)]">{actCounts.total} {t("act.newCount")}</span>}
+                {actCounts.total > 0 && <button type="button" aria-label={`${actCounts.total} ${t("act.newCount")}`} onClick={scrollToActivity} className="rounded-full bg-[var(--alert)] px-2.5 py-1 text-xs font-bold text-[var(--alert-ink)]">{actCounts.total} {t("act.newCount")} →</button>}
               </h3>
               <p className="mt-1 text-sm text-[var(--dim)]">{t("act.sub")}</p>
               {activity.isPending ? (
