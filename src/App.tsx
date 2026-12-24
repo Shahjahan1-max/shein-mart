@@ -7692,6 +7692,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const [noticeGeneral, setNoticeGeneral] = useState("");
   const [showAllSellerOrders, setShowAllSellerOrders] = useState(false);
   const [noticeResult, setNoticeResult] = useState<{ key: string; ok: boolean; text: string } | null>(null);
+  const [noticeConfirm, setNoticeConfirm] = useState<{ sellerId: number; sellerName: string; message: string } | null>(null);
   const [verifyMsg, setVerifyMsg] = useState<{ sellerId: number; ok: boolean; text: string } | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   // One-click price refresh (Products section)
@@ -8000,7 +8001,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     mutationFn: (args: { sellerId: number; orderId: number | null; message: string; key: string }) => api.adminSendSellerNotice({ adminId: user!.id, sellerId: args.sellerId, orderId: args.orderId, message: args.message }),
     onSuccess: (r, args) => {
       if (!r.ok) { setNoticeResult({ key: args.key, ok: false, text: r.error ?? "Failed." }); return; }
-      setNoticeResult({ key: args.key, ok: true, text: t("notice.sentOk") });
+      setNoticeResult({ key: args.key, ok: true, text: t("notice.sentOk") }); setNoticeConfirm(null);
       if (args.orderId !== null) { setNoticeOpenOrderId(null); setNoticeDraft({ ...noticeDraft, [args.orderId]: "" }); }
       else setNoticeGeneral("");
       queryClient.invalidateQueries({ queryKey: ["seller-notices"] });
@@ -8546,16 +8547,41 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             {showAllSellerOrders ? "Show Less ↑" : `View More Orders (${orders.length - 4} more) ↓`}
           </button>
         )}
-        {/* General notice to this seller (not tied to one order) */}
-        <details className="mt-3 rounded-xl border border-[var(--border)] p-2.5">
-          <summary className="cursor-pointer font-display text-sm font-bold text-[var(--text)]">{t("notice.generalTitle")}</summary>
-          <textarea value={noticeGeneral} onChange={(e) => setNoticeGeneral(e.target.value)} rows={2} placeholder={t("notice.generalPh")} className={inputCls + " mt-2"} aria-label="General notice message for this seller" />
+        {/* Notice to this seller — one-click warning templates + custom.
+            Kept here in the seller Orders tab (easy manage, no duplicate). */}
+        <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3">
+          <h5 className="font-display text-sm font-bold text-[var(--text)]">{t("notice.generalTitle")}</h5>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {([
+              ["⚠ Order late — deliver today", "Warning: Your order is late. Please deliver / complete it today. If there is any problem, contact Customer Service now."],
+              ["Pending order complete karein", "Notice: Your order is still pending. Please complete it as soon as possible."],
+              ["Withdraw se pehle order complete", "Notice: Please complete your pending order first. Withdrawal will be processed after the order is completed."],
+              ["Deposit proof clear bhejein", "Notice: Please send a clear deposit proof (transaction hash or screenshot) so Customer Service can verify it."],
+              ["Store details update karein", "Notice: Please update your store details and keep your profile information complete."],
+            ] as Array<[string, string]>).map(([label, msg]) => (
+              <button key={label} type="button" onClick={() => { setNoticeResult(null); setNoticeConfirm({ sellerId: seller.id, sellerName: seller.storeName ?? seller.name, message: msg }); }} className="rounded-full border border-[var(--gold)]/70 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text)]">{label}</button>
+            ))}
+          </div>
+          <textarea value={noticeGeneral} onChange={(e) => setNoticeGeneral(e.target.value)} rows={2} placeholder={t("notice.generalPh")} className={inputCls + " mt-2.5"} aria-label="General notice message for this seller" />
           {noticeResult?.key === "general" && (noticeResult.ok
             ? <p role="status" className="mt-2 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {noticeResult.text}</p>
             : <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {noticeResult.text}</p>)}
-          <button type="button" aria-label="Send general notice to this seller" disabled={sendNotice.isPending || noticeGeneral.trim().length < 5} onClick={() => sendNotice.mutate({ sellerId: seller.id, orderId: null, message: noticeGeneral.trim(), key: "general" })} className={primaryBtn + " mt-2 px-3 py-2 text-xs"}>{sendNotice.isPending ? t("notice.sending") : t("notice.send")}</button>
+          <button type="button" aria-label="Send general notice to this seller" disabled={sendNotice.isPending || noticeGeneral.trim().length < 5} onClick={() => { setNoticeResult(null); setNoticeConfirm({ sellerId: seller.id, sellerName: seller.storeName ?? seller.name, message: noticeGeneral.trim() }); }} className={primaryBtn + " mt-2 px-3 py-2 text-xs"}>{t("notice.send")}</button>
           {noticeGeneral.trim().length > 0 && noticeGeneral.trim().length < 5 && <p className="mt-1 text-xs font-semibold text-rose-600">{t("notice.tooShort")}</p>}
-        </details>
+          {noticeConfirm && noticeConfirm.sellerId === seller.id && (
+            <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center" onClick={() => !sendNotice.isPending && setNoticeConfirm(null)}>
+              <div role="alertdialog" aria-modal="true" aria-label="Confirm send notice" className="w-full max-w-md rounded-2xl border-2 border-[var(--gold)] bg-[var(--surface)] p-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                <p className="font-display text-base font-extrabold text-[var(--text)]">Send this notice?</p>
+                <p className="mt-1 text-xs font-semibold text-[var(--dim)]">Seller: {noticeConfirm.sellerName}</p>
+                <p className="mt-2 rounded-lg bg-[var(--surface-alt)] px-3 py-2 text-sm text-[var(--text)]">{noticeConfirm.message}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button type="button" disabled={sendNotice.isPending} onClick={() => sendNotice.mutate({ sellerId: noticeConfirm.sellerId, orderId: null, message: noticeConfirm.message, key: "general" })} className={goldBtn + " px-4 py-2 text-sm disabled:opacity-50"}>{sendNotice.isPending ? t("notice.sending") : "Confirm Send"}</button>
+                  <button type="button" disabled={sendNotice.isPending} onClick={() => setNoticeConfirm(null)} className={ghostBtn + " px-4 py-2 text-sm"}>{t("adm.cancel")}</button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </section>
     );
   }
