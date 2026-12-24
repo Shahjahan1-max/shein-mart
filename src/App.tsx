@@ -8480,11 +8480,13 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             <p className="font-display text-base font-extrabold text-[var(--text)]">Confirm this order?</p>
             <p className="mt-1 text-sm text-[var(--dim)]">{quickConfirm.productName} · Seller: {quickConfirm.sellerName}</p>
             <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 rounded-xl bg-[var(--surface-alt)] px-3 py-2 text-sm">
-              <span className="text-[var(--dim)]">Unit price</span><span className="text-right font-bold text-[var(--text)]">{fmt(quickConfirm.unitPrice)} each</span>
+              <span className="text-[var(--dim)]">Product price</span><span className="text-right font-bold text-[var(--text)]">{fmtExact(quickConfirm.sellerPays / quickConfirm.qty)} each</span>
+              <span className="text-[var(--dim)]">Profit ({quickConfirm.profitPercent}%)</span><span className="text-right font-bold text-[var(--accent)]">{fmtExact(quickConfirm.profitTotal / quickConfirm.qty)} each</span>
+              <span className="text-[var(--dim)]">Selling price</span><span className="text-right font-bold text-[var(--text)]">{fmtExact(quickConfirm.unitPrice)} each</span>
               <span className="text-[var(--dim)]">Qty</span><span className="text-right font-bold text-[var(--text)]">× {quickConfirm.qty}</span>
-              <span className="font-semibold text-[var(--text)]">Total</span><span className="text-right font-extrabold text-[var(--text)]">{fmt(quickConfirm.total)}</span>
-              <span className="text-[var(--dim)]">Profit ({quickConfirm.profitPercent}%)</span><span className="text-right font-bold text-[var(--accent)]">{fmt(quickConfirm.profitTotal)}</span>
-              <span className="text-[var(--dim)]">Seller pays</span><span className="text-right font-bold text-[var(--text)]">{fmt(quickConfirm.sellerPays)}</span>
+              <span className="text-[var(--dim)]">Product total (Seller pays)</span><span className="text-right font-bold text-[var(--text)]">{fmtExact(quickConfirm.sellerPays)}</span>
+              <span className="text-[var(--dim)]">Profit total</span><span className="text-right font-bold text-[var(--accent)]">{fmtExact(quickConfirm.profitTotal)}</span>
+              <span className="font-semibold text-[var(--text)]">Total</span><span className="text-right font-extrabold text-[var(--text)]">{fmtExact(quickConfirm.total)}</span>
             </div>
             <div className="mt-2.5 flex flex-wrap gap-2">
               <button type="button" disabled={quickSend.isPending} onClick={() => { const c = quickConfirm; quickSend.mutate({ productId: c.productId, qty: c.qty, profitPercent: c.profitPercent }); }} className={goldBtn + " px-4 py-2 text-sm disabled:opacity-50"}>{quickSend.isPending ? t("qs.sending") : "Confirm Send"}</button>
@@ -8511,8 +8513,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <div key={r.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
                   <div className="min-w-0 flex-1 basis-40">
                     <p className="line-clamp-1 text-sm font-semibold text-[var(--text)]">{r.productName}</p>
-                    <p className="text-xs text-[var(--dim)]">{fmt(sellPrice)} each · {t("qs.stock")}: {r.stock} · <span className="font-bold text-[var(--accent)]">Profit {fmt(profitAmt * (qtyValid ? qtyN : 1))}</span></p>
-                    {(qtyValid ? qtyN : 1) > 1 && <p className="text-xs font-bold text-[var(--text)]">Qty {qtyN} · Total {fmt(sellPrice * qtyN)} · Seller pays {fmt(r.basePrice * qtyN)}</p>}
+                    <p className="text-xs text-[var(--dim)]">Product price <span className="font-bold text-[var(--text)]">{fmtExact(r.basePrice)} each</span> · <span className="font-bold text-[var(--accent)]">Profit {fmtExact(profitAmt)} each</span> · Selling price <span className="font-bold text-[var(--text)]">{fmtExact(sellPrice)} each</span> · {t("qs.stock")}: {r.stock}</p>
+                    {(qtyValid ? qtyN : 1) > 1 && <p className="text-xs font-bold text-[var(--text)]">Qty {qtyN} · Product total {fmtExact(r.basePrice * qtyN)} · <span className="text-[var(--accent)]">Profit {fmtExact(profitAmt * qtyN)}</span> · Total {fmtExact(sellPrice * qtyN)}</p>}
                   </div>
                   <label className="flex items-center gap-1.5 text-xs font-semibold text-[var(--dim)]">
                     {t("qs.qty")}
