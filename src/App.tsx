@@ -8498,7 +8498,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         {myPicks.length === 0 ? (
           <p className="mt-3 rounded-lg bg-[var(--surface-alt)] px-3 py-2 text-sm text-[var(--dim)]">{t("qs.noProducts")}</p>
         ) : (
-          <div className="mt-3 flex flex-col gap-2">
+          <div className="mt-2 flex flex-col gap-1.5">
             {myPicks.map((r) => {
               const qtyRaw = quickQty[r.productId] ?? "1";
               const qtyN = parseInt(qtyRaw, 10);
@@ -8510,11 +8510,11 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               const profitAmt = profitValid ? Math.round((r.basePrice * profitN) / 100) : r.profitAmount;
               const sellPrice = r.basePrice + profitAmt;
               return (
-                <div key={r.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
-                  <div className="min-w-0 flex-1 basis-40">
-                    <p className="line-clamp-1 text-sm font-semibold text-[var(--text)]">{r.productName}</p>
-                    <p className="text-xs text-[var(--dim)]">Product price <span className="font-bold text-[var(--text)]">{fmtExact(r.basePrice)} each</span> · <span className="font-bold text-[var(--accent)]">Profit {fmtExact(profitAmt)} each</span> · Selling price <span className="font-bold text-[var(--text)]">{fmtExact(sellPrice)} each</span> · {t("qs.stock")}: {r.stock}</p>
-                    {(qtyValid ? qtyN : 1) > 1 && <p className="text-xs font-bold text-[var(--text)]">Qty {qtyN} · Product total {fmtExact(r.basePrice * qtyN)} · <span className="text-[var(--accent)]">Profit {fmtExact(profitAmt * qtyN)}</span> · Total {fmtExact(sellPrice * qtyN)}</p>}
+                <div key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-2">
+                  <div className="min-w-0 flex-1 basis-56 leading-snug">
+                    <p className="line-clamp-1 text-sm font-semibold leading-tight text-[var(--text)]">{r.productName}</p>
+                    <p className="mt-0.5 text-xs leading-snug text-[var(--dim)]">Product price <span className="font-bold text-[var(--text)]">{fmtExact(r.basePrice)} each</span> · <span className="font-bold text-[var(--accent)]">Profit {fmtExact(profitAmt)} each</span> · Selling price <span className="font-bold text-[var(--text)]">{fmtExact(sellPrice)} each</span> · {t("qs.stock")}: {r.stock}</p>
+                    {(qtyValid ? qtyN : 1) > 1 && <p className="mt-0.5 text-xs font-bold leading-snug text-[var(--text)]">Qty {qtyN} · Product total {fmtExact(r.basePrice * qtyN)} · <span className="text-[var(--accent)]">Profit {fmtExact(profitAmt * qtyN)}</span> · Total {fmtExact(sellPrice * qtyN)}</p>}
                   </div>
                   <label className="flex items-center gap-1.5 text-xs font-semibold text-[var(--dim)]">
                     {t("qs.qty")}
