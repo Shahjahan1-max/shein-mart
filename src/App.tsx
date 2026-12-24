@@ -7693,6 +7693,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const [noticeGeneral, setNoticeGeneral] = useState("");
   const [showAllSellerOrders, setShowAllSellerOrders] = useState(false);
   const [noticeResult, setNoticeResult] = useState<{ key: string; ok: boolean; text: string } | null>(null);
+  useEffect(() => { if (!noticeResult?.ok) return; const id = setTimeout(() => setNoticeResult(null), 4000); return () => clearTimeout(id); }, [noticeResult]);
   const [noticeConfirm, setNoticeConfirm] = useState<{ sellerId: number; sellerName: string; message: string; orderId?: number | null; key?: string } | null>(null);
   const [verifyMsg, setVerifyMsg] = useState<{ sellerId: number; ok: boolean; text: string } | null>(null);
   const [rejectReason, setRejectReason] = useState("");
@@ -8002,7 +8003,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     mutationFn: (args: { sellerId: number; orderId: number | null; message: string; key: string }) => api.adminSendSellerNotice({ adminId: user!.id, sellerId: args.sellerId, orderId: args.orderId, message: args.message }),
     onSuccess: (r, args) => {
       if (!r.ok) { setNoticeResult({ key: args.key, ok: false, text: r.error ?? "Failed." }); return; }
-      setNoticeResult({ key: args.key, ok: true, text: t("notice.sentOk") }); setNoticeConfirm(null);
+      setNoticeResult({ key: args.key, ok: true, text: args.orderId !== null ? `Notice sent successfully for Order #${args.orderId}.` : "Notice sent successfully to the seller." }); setNoticeConfirm(null);
       if (args.orderId !== null) { setNoticeOpenOrderId(null); setNoticeDraft({ ...noticeDraft, [args.orderId]: "" }); }
       else setNoticeGeneral("");
       queryClient.invalidateQueries({ queryKey: ["seller-notices"] });
@@ -8555,17 +8556,17 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
           <div className="mt-2 flex flex-wrap gap-1.5">
             {([
               ["⚠ Order late — deliver today", "Warning: Your order is late. Please deliver / complete it today. If there is any problem, contact Customer Service now."],
-              ["Pending order complete karein", "Notice: Your order is still pending. Please complete it as soon as possible."],
-              ["Withdraw se pehle order complete", "Notice: Please complete your pending order first. Withdrawal will be processed after the order is completed."],
-              ["Deposit proof clear bhejein", "Notice: Please send a clear deposit proof (transaction hash or screenshot) so Customer Service can verify it."],
-              ["Store details update karein", "Notice: Please update your store details and keep your profile information complete."],
+              ["Please complete your pending order", "Notice: Your order is still pending. Please complete it as soon as possible."],
+              ["Complete your order before withdrawal", "Notice: Please complete your pending order first. Withdrawal will be processed after the order is completed."],
+              ["Please send a clear deposit proof", "Notice: Please send a clear deposit proof (transaction hash or screenshot) so Customer Service can verify it."],
+              ["Please update your store details", "Notice: Please update your store details and keep your profile information complete."],
             ] as Array<[string, string]>).map(([label, msg]) => (
               <button key={label} type="button" onClick={() => { setNoticeResult(null); setNoticeConfirm({ sellerId: seller.id, sellerName: seller.storeName ?? seller.name, message: msg }); }} className="rounded-full border border-[var(--gold)]/70 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text)]">{label}</button>
             ))}
           </div>
           <textarea value={noticeGeneral} onChange={(e) => setNoticeGeneral(e.target.value)} rows={2} placeholder={t("notice.generalPh")} className={inputCls + " mt-2.5"} aria-label="General notice message for this seller" />
           {noticeResult?.key === "general" && (noticeResult.ok
-            ? <p role="status" className="mt-2 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {noticeResult.text}</p>
+            ? <p role="status" className="mt-2 flex items-center justify-between gap-3 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white"><span>✓ {noticeResult.text}</span><button type="button" aria-label="Dismiss" onClick={() => setNoticeResult(null)} className="shrink-0 rounded-full bg-white/20 px-2 py-0.5">×</button></p>
             : <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {noticeResult.text}</p>)}
           <button type="button" aria-label="Send general notice to this seller" disabled={sendNotice.isPending || noticeGeneral.trim().length < 5} onClick={() => { setNoticeResult(null); setNoticeConfirm({ sellerId: seller.id, sellerName: seller.storeName ?? seller.name, message: noticeGeneral.trim() }); }} className={primaryBtn + " mt-2 px-3 py-2 text-xs"}>{t("notice.send")}</button>
           {noticeGeneral.trim().length > 0 && noticeGeneral.trim().length < 5 && <p className="mt-1 text-xs font-semibold text-rose-600">{t("notice.tooShort")}</p>}
@@ -9287,8 +9288,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             <div className="mt-2 flex flex-wrap gap-1.5">
               {([
                 ["⚠ Order late — deliver today", `Warning: Order #${o.id} is late. Please deliver / complete it today. If there is any problem, contact Customer Service now.`],
-                ["Pending order complete karein", `Notice: Order #${o.id} is still pending. Please complete it as soon as possible.`],
-                ["Withdraw se pehle order complete", `Notice: Please complete Order #${o.id} first. Withdrawal will be processed after the order is completed.`],
+                ["Please complete your pending order", `Notice: Order #${o.id} is still pending. Please complete it as soon as possible.`],
+                ["Complete your order before withdrawal", `Notice: Please complete Order #${o.id} first. Withdrawal will be processed after the order is completed.`],
               ] as Array<[string, string]>).map(([label, msg]) => (
                 <button key={label} type="button" onClick={() => { setNoticeResult(null); setNoticeConfirm({ sellerId: info!.primarySellerId, sellerName: shopName, message: msg, orderId: o.id, key: noticeKey }); }} className="rounded-full border border-[var(--gold)]/70 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text)]">{label}</button>
               ))}
@@ -9298,7 +9299,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
           </div>
         )}
         {noticeResult?.key === noticeKey && (noticeResult.ok
-          ? <p role="status" className="mx-1 mb-1 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {noticeResult.text}</p>
+          ? <p role="status" className="mx-1 mb-1 flex items-center justify-between gap-3 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white"><span>✓ {noticeResult.text}</span><button type="button" aria-label="Dismiss" onClick={() => setNoticeResult(null)} className="shrink-0 rounded-full bg-white/20 px-2 py-0.5">×</button></p>
           : <p role="alert" className="mx-1 mb-1 text-sm font-semibold text-rose-600">⚠ {noticeResult.text}</p>)}
         {o.status === "Shipped" && (
           <div className="mt-2 flex flex-wrap items-center gap-2 px-1 pb-1">
