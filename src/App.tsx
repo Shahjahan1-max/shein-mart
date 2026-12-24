@@ -7706,7 +7706,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   // Seller detail → Orders → Quick Send: one quantity box + one Send
   // Order button per product row. No customer form at all.
   const [quickQty, setQuickQty] = useState<Record<number, string>>({});
-  const [quickConfirm, setQuickConfirm] = useState<{ productId: number; productName: string; qty: number; profitPercent: number; sellerName: string } | null>(null);
+  const [quickConfirm, setQuickConfirm] = useState<{ productId: number; productName: string; qty: number; profitPercent: number; sellerName: string; unitPrice: number; total: number; profitTotal: number; sellerPays: number } | null>(null);
   const [quickProfit, setQuickProfit] = useState<Record<number, string>>({});
   const [quickErr, setQuickErr] = useState<string | null>(null);
   const [quickOk, setQuickOk] = useState<string | null>(null);
@@ -8478,7 +8478,14 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
           <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center" onClick={() => !quickSend.isPending && setQuickConfirm(null)}>
           <div role="alertdialog" aria-modal="true" aria-label="Confirm send order" className="w-full max-w-md rounded-2xl border-2 border-[var(--gold)] bg-[var(--surface)] p-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <p className="font-display text-base font-extrabold text-[var(--text)]">Confirm this order?</p>
-            <p className="mt-1 text-sm text-[var(--dim)]">{quickConfirm.productName} · Qty {quickConfirm.qty} · Profit {quickConfirm.profitPercent}% · Seller: {quickConfirm.sellerName}</p>
+            <p className="mt-1 text-sm text-[var(--dim)]">{quickConfirm.productName} · Seller: {quickConfirm.sellerName}</p>
+            <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 rounded-xl bg-[var(--surface-alt)] px-3 py-2 text-sm">
+              <span className="text-[var(--dim)]">Unit price</span><span className="text-right font-bold text-[var(--text)]">{fmt(quickConfirm.unitPrice)} each</span>
+              <span className="text-[var(--dim)]">Qty</span><span className="text-right font-bold text-[var(--text)]">× {quickConfirm.qty}</span>
+              <span className="font-semibold text-[var(--text)]">Total</span><span className="text-right font-extrabold text-[var(--text)]">{fmt(quickConfirm.total)}</span>
+              <span className="text-[var(--dim)]">Profit ({quickConfirm.profitPercent}%)</span><span className="text-right font-bold text-[var(--accent)]">{fmt(quickConfirm.profitTotal)}</span>
+              <span className="text-[var(--dim)]">Seller pays</span><span className="text-right font-bold text-[var(--text)]">{fmt(quickConfirm.sellerPays)}</span>
+            </div>
             <div className="mt-2.5 flex flex-wrap gap-2">
               <button type="button" disabled={quickSend.isPending} onClick={() => { const c = quickConfirm; quickSend.mutate({ productId: c.productId, qty: c.qty, profitPercent: c.profitPercent }); }} className={goldBtn + " px-4 py-2 text-sm disabled:opacity-50"}>{quickSend.isPending ? t("qs.sending") : "Confirm Send"}</button>
               <button type="button" disabled={quickSend.isPending} onClick={() => setQuickConfirm(null)} className={ghostBtn + " px-4 py-2 text-sm"}>{t("adm.cancel")}</button>
@@ -8504,7 +8511,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <div key={r.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
                   <div className="min-w-0 flex-1 basis-40">
                     <p className="line-clamp-1 text-sm font-semibold text-[var(--text)]">{r.productName}</p>
-                    <p className="text-xs text-[var(--dim)]">{fmt(sellPrice)} · {t("qs.stock")}: {r.stock} · <span className="font-bold text-[var(--accent)]">Profit {fmt(profitAmt * (qtyValid ? qtyN : 1))}</span></p>
+                    <p className="text-xs text-[var(--dim)]">{fmt(sellPrice)} each · {t("qs.stock")}: {r.stock} · <span className="font-bold text-[var(--accent)]">Profit {fmt(profitAmt * (qtyValid ? qtyN : 1))}</span></p>
+                    {(qtyValid ? qtyN : 1) > 1 && <p className="text-xs font-bold text-[var(--text)]">Qty {qtyN} · Total {fmt(sellPrice * qtyN)} · Seller pays {fmt(r.basePrice * qtyN)}</p>}
                   </div>
                   <label className="flex items-center gap-1.5 text-xs font-semibold text-[var(--dim)]">
                     {t("qs.qty")}
@@ -8528,7 +8536,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                     type="button"
                     aria-label={`Send order of ${r.productName} to ${seller.storeName ?? seller.name}`}
                     disabled={!qtyValid || !profitValid || quickSend.isPending}
-                    onClick={() => { setQuickErr(null); setQuickOk(null); setQuickConfirm({ productId: r.productId, productName: r.productName, qty: qtyN, profitPercent: profitN, sellerName: seller.storeName ?? seller.name }); }}
+                    onClick={() => { setQuickErr(null); setQuickOk(null); setQuickConfirm({ productId: r.productId, productName: r.productName, qty: qtyN, profitPercent: profitN, sellerName: seller.storeName ?? seller.name, unitPrice: sellPrice, total: sellPrice * qtyN, profitTotal: profitAmt * qtyN, sellerPays: r.basePrice * qtyN }); }}
                     className={goldBtn + " px-3 py-2 text-xs"}
                   >
                     {sending ? t("qs.sending") : t("qs.sendBtn")}
