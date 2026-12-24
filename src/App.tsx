@@ -7761,6 +7761,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const [supportTab, setSupportTab] = useState<"live" | "tickets" | "resets">("live");
   const [prodTab, setProdTab] = useState<"list" | "tools">("list");
   const [walletTab, setWalletTab] = useState<"wallets" | "requests">("wallets");
+  const [walletReqFilter, setWalletReqFilter] = useState<"all" | "deposits" | "withdrawals">("all");
 
   const [editing, setEditing] = useState<Product | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -10402,15 +10403,80 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               )}
             </div>
             </>)}
-            {walletTab === "requests" && (<div className="mt-3">
-            {(walletRequests.data?.requests ?? []).some((r) => r.type === "deposit" && r.status === "pending") && (
-              <button type="button" disabled={deletePendingDeposits.isPending} onClick={(e) => { const b = e.currentTarget; if (b.dataset.armed === "1") { deletePendingDeposits.mutate(); } else { b.dataset.armed = "1"; b.textContent = "Confirm remove all? No notification will be sent"; } }} className="mb-3 rounded-lg bg-rose-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
-                {deletePendingDeposits.isPending ? "Removing…" : "Remove all pending deposit requests"}
-              </button>
-            )}
-            {payOk && <p role="status" className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900">✓ {payOk}</p>}
-            {(walletRequests.data?.requests ?? []).length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noWalletRequests")}</p> : <div className="mt-3 flex flex-col gap-2">{[...(walletRequests.data?.requests ?? [])].sort((a, b) => { const an = newWalletIdSet.has(a.id) ? 1 : 0; const bn = newWalletIdSet.has(b.id) ? 1 : 0; if (an !== bn) return bn - an; return (b.createdAt ?? "").localeCompare(a.createdAt ?? ""); }).map((r) => (<div key={r.id} onClick={() => { if (newWalletIdSet.has(r.id)) markSeen.mutate({ kind: "wallet", refId: r.id }); }} className={`rounded-xl border bg-[var(--surface)] p-3 ${newWalletIdSet.has(r.id) ? "border-[var(--gold)] ring-2 ring-[var(--gold)]/60" : "border-[var(--border)]"}`}><div className="flex flex-wrap items-center gap-2"><span aria-hidden>{r.type === "deposit" ? "⬇️" : r.type === "admin_credit" ? "💰" : r.type === "admin_withdraw" ? "🏦" : "⬆️"}</span><strong>{r.type === "deposit" ? t("w.typeDeposit") : r.type === "admin_credit" ? t("w.typeAdminCredit") : r.type === "admin_withdraw" ? t("wp.typeAdminWithdrawRow") : t("w.typeWithdraw")} · {fmtExact(r.amount)}</strong><StatusBadge status={r.status} />{newWalletIdSet.has(r.id) && <NewBadge />}<span className="ml-auto text-xs text-[var(--dim)]">{new Date(r.createdAt).toLocaleString()}</span></div><p className="mt-1 text-sm text-[var(--dim)]">{r.sellerName}{r.storeName ? ` · ${r.storeName}` : ""} · {r.method}{r.reference ? ` · ${r.reference}` : ""}{r.details ? ` · ${r.details}` : ""}{r.note ? ` · ${r.note}` : ""}{r.hasScreenshot ? ` · 📷 ${t("dep.shotAttached")}` : ""}</p>{r.hasScreenshot && <div className="mt-1.5"><DepositScreenshotView txId={r.id} adminId={user.id} /></div>}{r.status === "paid" && <p className="mt-1 text-sm font-semibold text-[var(--success-text-soft)]">✓ {t("status.paid")}{r.paidAt ? ` · ${t("wp.paidOn")}: ${new Date(r.paidAt).toLocaleString()}` : ""}{r.paymentReference ? ` · ${t("wp.paymentRefWord")}: ${r.paymentReference}` : ""}</p>}{r.status === "pending" && r.type === "withdraw" && <div className="mt-2 flex flex-wrap gap-2"><button type="button" aria-label={`Pay and withdraw wallet request ${r.id}`} disabled={payWithdraw.isPending} onClick={(e) => { e.stopPropagation(); setPayTargetId(payTargetId === r.id ? null : r.id); setPayErr(null); setPayOk(null); setPayRef(""); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">💸 {t("wp.payBtn")}</button><button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); setRejectTargetId(rejectTargetId === r.id ? null : r.id); setRejectReasonText(r.type === "withdraw" && (r.pendingOrderCount ?? 0) > 0 ? "Order pending — complete your pending order first" : ""); }} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></div>}{r.status === "pending" && r.type !== "withdraw" && <div className="mt-2 flex gap-2"><button type="button" aria-label={`Approve wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); reviewWallet.mutate({ txId: r.id, decision: "approve" }); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✓ {t("adm.approve")}</button><button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); setRejectTargetId(rejectTargetId === r.id ? null : r.id); setRejectReasonText(r.type === "withdraw" && (r.pendingOrderCount ?? 0) > 0 ? "Order pending — complete your pending order first" : ""); }} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></div>}{payTargetId === r.id && r.status === "pending" && r.type === "withdraw" && <div onClick={(e) => e.stopPropagation()}><PayWithdrawPanel request={r} paymentRef={payRef} onPaymentRefChange={setPayRef} busy={payWithdraw.isPending} error={payErr} onConfirm={() => payWithdraw.mutate({ txId: r.id, paymentReference: payRef })} onCancel={() => { setPayTargetId(null); setPayErr(null); }} /></div>}</div>))}</div>}
-            </div>)}
+            {walletTab === "requests" && (() => {
+              const allReqs = walletRequests.data?.requests ?? [];
+              const isDep = (r: WalletRequest) => r.type === "deposit" || r.type === "admin_credit";
+              const isWd = (r: WalletRequest) => r.type === "withdraw" || r.type === "admin_withdraw";
+              const pendDep = allReqs.filter((r) => isDep(r) && r.status === "pending");
+              const pendWd = allReqs.filter((r) => isWd(r) && r.status === "pending");
+              const filtered = allReqs.filter((r) => walletReqFilter === "all" ? true : walletReqFilter === "deposits" ? isDep(r) : isWd(r));
+              const sorted = [...filtered].sort((a, b) => { const ap = a.status === "pending" ? 0 : 1; const bp = b.status === "pending" ? 0 : 1; if (ap !== bp) return ap - bp; const an = newWalletIdSet.has(a.id) ? 1 : 0; const bn = newWalletIdSet.has(b.id) ? 1 : 0; if (an !== bn) return bn - an; return (b.createdAt ?? "").localeCompare(a.createdAt ?? ""); });
+              const groups = [
+                { key: "pending", title: "Pending — action needed", rows: sorted.filter((r) => r.status === "pending") },
+                { key: "history", title: "History", rows: sorted.filter((r) => r.status !== "pending") },
+              ].filter((g) => g.rows.length > 0);
+              const shortDate = (v: string) => new Date(v).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+              const trunc = (v: string) => v.length > 28 ? `${v.slice(0, 14)}…${v.slice(-8)}` : v;
+              return (<div className="mt-3">
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => setWalletReqFilter("deposits")} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-left">
+                    <p className="text-xs font-bold text-[var(--dim)]">⬇ Pending deposits</p>
+                    <p className="font-display text-base font-extrabold text-[var(--text)]">{pendDep.length} · {fmtExact(pendDep.reduce((a, r) => a + r.amount, 0))}</p>
+                  </button>
+                  <button type="button" onClick={() => setWalletReqFilter("withdrawals")} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-left">
+                    <p className="text-xs font-bold text-[var(--dim)]">⬆ Pending withdrawals</p>
+                    <p className="font-display text-base font-extrabold text-[var(--text)]">{pendWd.length} · {fmtExact(pendWd.reduce((a, r) => a + r.amount, 0))}</p>
+                  </button>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Filter wallet requests">
+                  {([
+                    { id: "all" as const, label: "All", count: allReqs.length, pend: pendDep.length + pendWd.length },
+                    { id: "deposits" as const, label: "Deposits", count: allReqs.filter(isDep).length, pend: pendDep.length },
+                    { id: "withdrawals" as const, label: "Withdrawals", count: allReqs.filter(isWd).length, pend: pendWd.length },
+                  ]).map((tb) => (
+                    <button key={tb.id} type="button" aria-pressed={walletReqFilter === tb.id} onClick={() => setWalletReqFilter(tb.id)} className={`relative rounded-full px-4 py-1.5 text-sm font-bold transition ${walletReqFilter === tb.id ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow" : "border border-[var(--border)] bg-[var(--surface)] text-[var(--dim)]"}`}>
+                      {tb.label} ({tb.count})
+                      {tb.pend > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--alert)] px-1 text-[11px] font-extrabold text-[var(--alert-ink)] shadow">{tb.pend}</span>}
+                    </button>
+                  ))}
+                </div>
+                {walletReqFilter !== "withdrawals" && pendDep.some((r) => r.type === "deposit") && (
+                  <button type="button" disabled={deletePendingDeposits.isPending} onClick={(e) => { const b = e.currentTarget; if (b.dataset.armed === "1") { deletePendingDeposits.mutate(); } else { b.dataset.armed = "1"; b.textContent = "Confirm remove all? No notification will be sent"; } }} className="mt-2 rounded-lg bg-rose-600 px-3 py-1.5 text-[13px] font-bold text-white disabled:opacity-50">
+                    {deletePendingDeposits.isPending ? "Removing…" : "Remove all pending deposit requests"}
+                  </button>
+                )}
+                {payOk && <p role="status" className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900">✓ {payOk}</p>}
+                {sorted.length === 0 ? <p className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 text-sm text-[var(--dim)]">{t("adm.noWalletRequests")}</p> : groups.map((g) => (
+                  <div key={g.key} className="mt-3">
+                    <h4 className="text-[13px] font-extrabold uppercase tracking-wide text-[var(--dim)]">{g.title} ({g.rows.length})</h4>
+                    <div className="mt-1.5 flex flex-col gap-1.5">
+                      {g.rows.map((r) => (
+                        <div key={r.id} onClick={() => { if (newWalletIdSet.has(r.id)) markSeen.mutate({ kind: "wallet", refId: r.id }); }} className={`rounded-xl border bg-[var(--surface)] px-3 py-2.5 ${newWalletIdSet.has(r.id) ? "border-[var(--gold)] ring-2 ring-[var(--gold)]/60" : "border-[var(--border)]"}`}>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span aria-hidden className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold ${isDep(r) ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{isDep(r) ? "⬇" : "⬆"}</span>
+                            <strong className="text-sm text-[var(--text)]">{r.type === "deposit" ? t("w.typeDeposit") : r.type === "admin_credit" ? t("w.typeAdminCredit") : r.type === "admin_withdraw" ? t("wp.typeAdminWithdrawRow") : t("w.typeWithdraw")} · {fmtExact(r.amount)}</strong>
+                            <StatusBadge status={r.status} />
+                            {newWalletIdSet.has(r.id) && <NewBadge />}
+                            <span className="ml-auto shrink-0 text-xs text-[var(--dim)]">{shortDate(r.createdAt)}</span>
+                          </div>
+                          <p className="mt-1 truncate text-[13px] text-[var(--dim)]" title={`${r.sellerName}${r.storeName ? ` · ${r.storeName}` : ""} · ${r.method}${r.reference ? ` · ${r.reference}` : ""}${r.details ? ` · ${r.details}` : ""}`}>
+                            <span className="font-semibold text-[var(--text)]">{r.storeName ?? r.sellerName}</span>{r.storeName ? ` · ${r.sellerName}` : ""} · {r.method}{r.reference ? ` · ${trunc(r.reference)}` : ""}{r.details ? ` · ${trunc(r.details)}` : ""}{r.hasScreenshot ? ` · 📷 ${t("dep.shotAttached")}` : ""}
+                          </p>
+                          {r.hasScreenshot && <div className="mt-1.5"><DepositScreenshotView txId={r.id} adminId={user.id} /></div>}
+                          {r.status === "paid" && <p className="mt-1 text-[13px] font-semibold text-[var(--success-text-soft)]">✓ {t("status.paid")}{r.paidAt ? ` · ${shortDate(r.paidAt)}` : ""}{r.paymentReference ? ` · ${t("wp.paymentRefWord")}: ${trunc(r.paymentReference)}` : ""}</p>}
+                          {r.status === "rejected" && r.note && <p className="mt-1.5 rounded-lg bg-rose-50 px-2.5 py-1.5 text-[13px] font-semibold text-rose-700">{r.note}</p>}
+                          {r.status === "pending" && r.type === "withdraw" && (r.pendingOrderCount ?? 0) > 0 && <p className="mt-1.5 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[13px] font-semibold text-amber-800">⚠ {r.pendingOrderCount} pending/shipped order{(r.pendingOrderCount ?? 0) > 1 ? "s" : ""} ({fmtExact(r.pendingOrderAmount ?? 0)}) — complete the order first, then withdraw.</p>}
+                          {r.status === "pending" && r.type === "withdraw" && <div className="mt-2 flex flex-wrap gap-2"><button type="button" aria-label={`Pay and withdraw wallet request ${r.id}`} disabled={payWithdraw.isPending} onClick={(e) => { e.stopPropagation(); setPayTargetId(payTargetId === r.id ? null : r.id); setPayErr(null); setPayOk(null); setPayRef(""); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">💸 {t("wp.payBtn")}</button><button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); setRejectTargetId(rejectTargetId === r.id ? null : r.id); setRejectReasonText((r.pendingOrderCount ?? 0) > 0 ? "Order pending — complete your pending order first" : ""); }} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></div>}
+                          {r.status === "pending" && r.type !== "withdraw" && <div className="mt-2 flex gap-2"><button type="button" aria-label={`Approve wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); reviewWallet.mutate({ txId: r.id, decision: "approve" }); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✓ {t("adm.approve")}</button><button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); setRejectTargetId(rejectTargetId === r.id ? null : r.id); setRejectReasonText(""); }} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></div>}
+                          {rejectTargetId === r.id && r.status === "pending" && <div onClick={(e) => e.stopPropagation()} className="mt-2 rounded-xl border border-rose-200 bg-rose-50 p-3"><p className="text-sm font-bold text-rose-800">Reject this {r.type === "withdraw" ? "withdrawal" : "deposit"} of {fmtExact(r.amount)}?</p><div className="mt-2 flex flex-wrap gap-2">{["Order pending — complete your pending order first", "Payment proof is not clear", "Details do not match"].map((q) => <button key={q} type="button" onClick={() => setRejectReasonText(q)} className="rounded-full border border-rose-300 bg-white px-3 py-1 text-xs font-semibold text-rose-700">{q}</button>)}</div><input value={rejectReasonText} onChange={(e) => setRejectReasonText(e.target.value)} placeholder="Reason for the seller (shown to them)" className="mt-2 w-full rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-sm text-[var(--text)]" aria-label="Rejection reason" /><div className="mt-2 flex gap-2"><button type="button" disabled={reviewWallet.isPending} onClick={() => reviewWallet.mutate({ txId: r.id, decision: "reject", reason: rejectReasonText.trim() || undefined })} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">{reviewWallet.isPending ? "Rejecting…" : "Confirm Reject"}</button><button type="button" onClick={() => setRejectTargetId(null)} className="rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-sm font-bold text-[var(--text)]">Cancel</button></div></div>}
+                          {payTargetId === r.id && r.status === "pending" && r.type === "withdraw" && <div onClick={(e) => e.stopPropagation()}><PayWithdrawPanel request={r} paymentRef={payRef} onPaymentRefChange={setPayRef} busy={payWithdraw.isPending} error={payErr} onConfirm={() => payWithdraw.mutate({ txId: r.id, paymentReference: payRef })} onCancel={() => { setPayTargetId(null); setPayErr(null); }} /></div>}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>);
+            })()}
           </div>)}
 
           {section === "support" && (<div>
