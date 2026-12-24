@@ -7686,6 +7686,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const [quickProfit, setQuickProfit] = useState<Record<number, string>>({});
   const [quickErr, setQuickErr] = useState<string | null>(null);
   const [quickOk, setQuickOk] = useState<string | null>(null);
+  useEffect(() => { if (!quickOk) return; const id = setTimeout(() => setQuickOk(null), 4000); return () => clearTimeout(id); }, [quickOk]);
   // Reminder notices (per order + one general notice per seller)
   const [noticeOpenOrderId, setNoticeOpenOrderId] = useState<number | null>(null);
   const [noticeDraft, setNoticeDraft] = useState<Record<number, string>>({});
@@ -8439,7 +8440,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         </h4>
         <p className="mt-1 text-sm text-[var(--dim)]">{t("qs.sub")}</p>
         {quickErr && <p role="alert" className="mt-3 text-sm font-semibold text-rose-600">⚠ {quickErr}</p>}
-        {quickOk && <div role="status" className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md rounded-xl bg-emerald-600 px-4 py-3 text-center text-sm font-bold text-white shadow-xl">✓ {quickOk}</div>}
+        {quickOk && <div role="status" className="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md items-center justify-center gap-3 rounded-xl bg-emerald-600 px-4 py-3 text-center text-sm font-bold text-white shadow-xl"><span>✓ {quickOk}</span><button type="button" aria-label="Dismiss" onClick={() => setQuickOk(null)} className="shrink-0 rounded-full bg-white/20 px-2 py-0.5">×</button></div>}
         {quickConfirm && (
           <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center" onClick={() => !quickSend.isPending && setQuickConfirm(null)}>
           <div role="alertdialog" aria-modal="true" aria-label="Confirm send order" className="w-full max-w-md rounded-2xl border-2 border-[var(--gold)] bg-[var(--surface)] p-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
