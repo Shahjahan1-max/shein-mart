@@ -7695,6 +7695,11 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const [noticeResult, setNoticeResult] = useState<{ key: string; ok: boolean; text: string } | null>(null);
   useEffect(() => { if (!noticeResult?.ok) return; const id = setTimeout(() => setNoticeResult(null), 4000); return () => clearTimeout(id); }, [noticeResult]);
   const [noticeConfirm, setNoticeConfirm] = useState<{ sellerId: number; sellerName: string; message: string; orderId?: number | null; key?: string } | null>(null);
+  // Approve / Return / Completed / Cancelled confirm — galti se click
+  // par order complete/cancel na ho, pehle bottom panel mein confirm.
+  const [orderActionConfirm, setOrderActionConfirm] = useState<{ orderId: number; sellerName: string; total: number; profit: number | null; action: "approve" | "return" | "status"; status?: (typeof ORDER_STATUSES)[number] } | null>(null);
+  const [orderActionOk, setOrderActionOk] = useState<string | null>(null);
+  useEffect(() => { if (!orderActionOk) return; const id = setTimeout(() => setOrderActionOk(null), 4000); return () => clearTimeout(id); }, [orderActionOk]);
   const [verifyMsg, setVerifyMsg] = useState<{ sellerId: number; ok: boolean; text: string } | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   // One-click price refresh (Products section)
@@ -7856,7 +7861,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const deleteTicket = useMutation({ mutationFn: (ticketId: number) => api.adminDeleteTicket({ adminId: user!.id, ticketId }), onSuccess: (r) => { if (!r.ok) { setTicketDeleteMsg(r.error ?? "Failed."); return; } setTicketDeleteMsg(t("adm.ticketDeletedOk")); setTicketDeleteId(null); queryClient.invalidateQueries({ queryKey: ["admin-overview"] }); queryClient.invalidateQueries({ queryKey: ["admin-activity"] }); }, onError: (e) => setTicketDeleteMsg(String(e)) });
   const deleteResetReq = useMutation({ mutationFn: (requestId: number) => api.adminDeletePasswordResetRequest({ adminId: user!.id, requestId }), onSuccess: (r) => { if (!r.ok) { setResetReqErr(r.error ?? "Failed."); return; } setResetReqOk(t("adm.resetDeletedOk")); setResetDeleteId(null); queryClient.invalidateQueries({ queryKey: ["password-reset-requests"] }); queryClient.invalidateQueries({ queryKey: ["admin-activity"] }); }, onError: (e) => setResetReqErr(String(e)) });
   const deleteChatThread = useMutation({ mutationFn: (uid: number) => api.adminDeleteChatThread({ adminId: user!.id, userId: uid }), onSuccess: (r) => { if (!r.ok) return; setSupportChatDeleteUser(null); setOpenChatUser(null); queryClient.invalidateQueries({ queryKey: ["chat-messages"] }); queryClient.invalidateQueries({ queryKey: ["admin-chats"] }); queryClient.invalidateQueries({ queryKey: ["admin-activity"] }); } });
-  const setStatus = useMutation({ mutationFn: (args: { orderId: number; status: (typeof ORDER_STATUSES)[number] }) => api.updateOrderStatus({ adminId: user!.id, ...args }), onSuccess: (_r, args) => { queryClient.invalidateQueries({ queryKey: ["admin-overview"] }); queryClient.invalidateQueries({ queryKey: ["admin-seller-orders"] }); queryClient.invalidateQueries({ queryKey: ["seller-dashboard"] }); queryClient.invalidateQueries({ queryKey: ["buyer-orders"] }); queryClient.invalidateQueries({ queryKey: ["seller-finance"] }); queryClient.invalidateQueries({ queryKey: ["wallet"] }); markSeen.mutate({ kind: "order", refId: args.orderId }); } });
+  const setStatus = useMutation({ mutationFn: (args: { orderId: number; status: (typeof ORDER_STATUSES)[number] }) => api.updateOrderStatus({ adminId: user!.id, ...args }), onSuccess: (_r, args) => { setOrderActionConfirm(null); if (args.status === "Delivered" || args.status === "Cancelled") setOrderActionOk(`Order #${args.orderId} marked ${args.status}.`); queryClient.invalidateQueries({ queryKey: ["admin-overview"] }); queryClient.invalidateQueries({ queryKey: ["admin-seller-orders"] }); queryClient.invalidateQueries({ queryKey: ["seller-dashboard"] }); queryClient.invalidateQueries({ queryKey: ["buyer-orders"] }); queryClient.invalidateQueries({ queryKey: ["seller-finance"] }); queryClient.invalidateQueries({ queryKey: ["wallet"] }); markSeen.mutate({ kind: "order", refId: args.orderId }); } });
   // Shipment review: Approve completes a shipped order (seller is
   // notified); Return sends it back to the seller's Pending.
   const [reviewErr, setReviewErr] = useState<string | null>(null);
@@ -7865,6 +7870,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     onSuccess: (r, args) => {
       if (!r.ok) { setReviewErr(r.error ?? "Failed."); return; }
       setReviewErr(null);
+      setOrderActionConfirm(null);
+      setOrderActionOk(args.decision === "approve" ? `Order #${args.orderId} approved and completed.` : `Order #${args.orderId} returned to Pending.`);
       queryClient.invalidateQueries({ queryKey: ["admin-overview"] });
       queryClient.invalidateQueries({ queryKey: ["admin-seller-orders"] });
       queryClient.invalidateQueries({ queryKey: ["seller-dashboard"] });
@@ -9277,7 +9284,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         ) : (
           <div className="mt-1 flex flex-wrap items-center gap-2 px-1 pb-1">
             <label htmlFor={`status-${o.id}`} className="text-xs font-medium text-[var(--dim)]">{t("adm.statusWord")}</label>
-            <select id={`status-${o.id}`} value={o.status} aria-label={`Change status of order ${o.id}`} onChange={(e) => setStatus.mutate({ orderId: o.id, status: e.target.value as (typeof ORDER_STATUSES)[number] })} className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-sm">{ORDER_STATUSES.map((s) => (<option key={s}>{s}</option>))}</select>
+            <select id={`status-${o.id}`} value={o.status} aria-label={`Change status of order ${o.id}`} onChange={(e) => { const st = e.target.value as (typeof ORDER_STATUSES)[number]; if (st === "Delivered" || st === "Cancelled") { e.stopPropagation(); setOrderActionOk(null); setOrderActionConfirm({ orderId: o.id, sellerName: shopName, total: o.total, profit: info?.profit ?? null, action: "status", status: st }); } else setStatus.mutate({ orderId: o.id, status: st }); }} className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-sm">{ORDER_STATUSES.map((s) => (<option key={s}>{s}</option>))}</select>
             {canNotice && (
               <button type="button" aria-label={`Send notice for order ${o.id} to ${shopName}`} aria-expanded={noticeOpenOrderId === o.id} onClick={(e) => { e.stopPropagation(); setNoticeResult(null); setNoticeOpenOrderId(noticeOpenOrderId === o.id ? null : o.id); }} className="ml-auto rounded-full border border-[var(--gold)]/70 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text)]">⚠ Send Notice</button>
             )}
@@ -9305,8 +9312,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         {o.status === "Shipped" && (
           <div className="mt-2 flex flex-wrap items-center gap-2 px-1 pb-1">
             <span className="rounded-full bg-[var(--amber-bg)] px-2 py-1 text-[11px] font-bold text-[var(--text)]">⏳ {t("sord.waitingApproval")}</span>
-            <button type="button" aria-label={`Approve shipment and complete order ${o.id}`} disabled={reviewShip.isPending} onClick={(e) => { e.stopPropagation(); reviewShip.mutate({ orderId: o.id, decision: "approve" }); }} className={goldBtn + " px-3 py-1.5 text-xs"}>✅ {t("sord.approveBtn")}</button>
-            <button type="button" aria-label={`Return order ${o.id} to pending`} disabled={reviewShip.isPending} onClick={(e) => { e.stopPropagation(); reviewShip.mutate({ orderId: o.id, decision: "return" }); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>↩ {t("sord.returnPending")}</button>
+            <button type="button" aria-label={`Approve shipment and complete order ${o.id}`} disabled={reviewShip.isPending} onClick={(e) => { e.stopPropagation(); setOrderActionOk(null); setOrderActionConfirm({ orderId: o.id, sellerName: shopName, total: o.total, profit: info?.profit ?? null, action: "approve" }); }} className={goldBtn + " px-3 py-1.5 text-xs"}>✅ {t("sord.approveBtn")}</button>
+            <button type="button" aria-label={`Return order ${o.id} to pending`} disabled={reviewShip.isPending} onClick={(e) => { e.stopPropagation(); setOrderActionOk(null); setOrderActionConfirm({ orderId: o.id, sellerName: shopName, total: o.total, profit: info?.profit ?? null, action: "return" }); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>↩ {t("sord.returnPending")}</button>
           </div>
         )}
       </div>
@@ -10327,6 +10334,24 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   </div>
                 )}
                 <button type="button" aria-label={t("aord.viewAll")} onClick={() => { setOrdersCardFilter(null); setOrdersShowAll(true); }} className="mt-4 text-sm font-bold text-[var(--accent)]">{t("aord.viewAll")} ({ov.orders.length}) →</button>
+              </div>
+            )}
+            {orderActionOk && <div role="status" className="fixed inset-x-4 bottom-24 z-50 mx-auto flex max-w-md items-center justify-center gap-3 rounded-xl bg-emerald-600 px-4 py-3 text-center text-sm font-bold text-white shadow-xl"><span>✓ {orderActionOk}</span><button type="button" aria-label="Dismiss" onClick={() => setOrderActionOk(null)} className="shrink-0 rounded-full bg-white/20 px-2 py-0.5">×</button></div>}
+            {orderActionConfirm && (
+              <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center" onClick={() => !reviewShip.isPending && !setStatus.isPending && setOrderActionConfirm(null)}>
+                <div role="alertdialog" aria-modal="true" aria-label="Confirm order action" className="w-full max-w-md rounded-2xl border-2 border-[var(--gold)] bg-[var(--surface)] p-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                  <p className="font-display text-base font-extrabold text-[var(--text)]">{orderActionConfirm.action === "approve" ? "Approve and complete this order?" : orderActionConfirm.action === "return" ? "Return this order to Pending?" : `Mark this order ${orderActionConfirm.status}?`}</p>
+                  <div className="mt-2 flex flex-col gap-1.5 rounded-lg bg-[var(--surface-alt)] px-3 py-2 text-sm text-[var(--text)]">
+                    <p className="flex justify-between gap-3"><span className="text-[var(--dim)]">Order</span><strong>#{orderActionConfirm.orderId}</strong></p>
+                    <p className="flex justify-between gap-3"><span className="text-[var(--dim)]">Seller</span><strong className="truncate">{orderActionConfirm.sellerName}</strong></p>
+                    <p className="flex justify-between gap-3"><span className="text-[var(--dim)]">Amount</span><strong>{fmt(orderActionConfirm.total)}</strong></p>
+                    {orderActionConfirm.profit != null && <p className="flex justify-between gap-3"><span className="text-[var(--dim)]">{t("fin.profit")}</span><strong className="text-emerald-600">{fmt(orderActionConfirm.profit)}</strong></p>}
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button type="button" disabled={reviewShip.isPending || setStatus.isPending} onClick={() => { if (orderActionConfirm.action === "status") setStatus.mutate({ orderId: orderActionConfirm.orderId, status: orderActionConfirm.status! }); else reviewShip.mutate({ orderId: orderActionConfirm.orderId, decision: orderActionConfirm.action }); }} className={goldBtn + " px-4 py-2 text-sm disabled:opacity-50"}>{reviewShip.isPending || setStatus.isPending ? "Sending…" : orderActionConfirm.action === "approve" ? "Confirm Approve" : orderActionConfirm.action === "return" ? "Confirm Return" : `Confirm ${orderActionConfirm.status}`}</button>
+                    <button type="button" disabled={reviewShip.isPending || setStatus.isPending} onClick={() => setOrderActionConfirm(null)} className={ghostBtn + " px-4 py-2 text-sm"}>{t("adm.cancel")}</button>
+                  </div>
+                </div>
               </div>
             )}
             {noticeConfirm && noticeConfirm.orderId != null && (
