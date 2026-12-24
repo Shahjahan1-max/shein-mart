@@ -65,6 +65,7 @@ function clearSessionAndReload() {
   }
 }
 
+// adminPayWithdrawal + reviewWalletRequest are idempotent server-side, so they retry safely.
 // Actions that must NEVER auto-retry after a network failure: the request
 // may already have executed server-side while its response was lost, and
 // running one twice would duplicate an order, a payment, a message, a
@@ -76,8 +77,8 @@ function clearSessionAndReload() {
 const NO_RETRY_ACTIONS = new Set([
   "placeOrder", "adminQuickSendSellerOrder",
   "requestDeposit", "requestWithdraw",
-  "adminCreditSeller", "adminDirectWithdraw", "adminPayWithdrawal", "sellerPayOrderFromWallet",
-  "updateOrderStatus", "adminReviewShippedOrder", "adminReviewOrderPayment", "cancelBuyerOrder", "reviewWalletRequest", "adminDeletePendingDeposits",
+  "adminCreditSeller", "adminDirectWithdraw", "sellerPayOrderFromWallet",
+  "updateOrderStatus", "adminReviewShippedOrder", "adminReviewOrderPayment", "cancelBuyerOrder", "adminDeletePendingDeposits",
   "register", "registerSeller", "convertBuyerToSeller", "reviewSeller",
   "adminDeleteAccount", "adminDeleteProduct", "adminDeleteChatThread", "adminDeleteTicket", "adminDeleteExternalProduct", "adminDeletePasswordResetRequest",
   "adminImportBackup",
