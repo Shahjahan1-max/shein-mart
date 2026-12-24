@@ -563,6 +563,30 @@ function Chip({
   );
 }
 
+
+function CopyableValue({ value, label }: { value: string; label?: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => { if (!copied) return; const id = setTimeout(() => setCopied(false), 2000); return () => clearTimeout(id); }, [copied]);
+  return (
+    <span className="mt-1 flex items-start gap-2">
+      <span className="min-w-0 flex-1 break-all font-mono text-[12px] leading-snug text-[var(--text)]">{label ? `${label}: ` : ""}{value}</span>
+      <button type="button" aria-label={`Copy ${label ?? "value"}`} onClick={async (e) => { e.stopPropagation(); try { await navigator.clipboard.writeText(value); setCopied(true); } catch { /* clipboard unavailable */ } }} className="shrink-0 rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold text-[var(--text)]">{copied ? "✓ Copied" : "Copy"}</button>
+    </span>
+  );
+}
+function WalletRefLines({ reference, details }: { reference?: string | null; details?: string | null }) {
+  const parts = [reference, details].filter(Boolean) as string[];
+  if (!parts.length) return null;
+  return (<>{parts.map((p, i) => {
+    const m = p.match(/0x[a-fA-F0-9]{20,}/);
+    if (m) {
+      const rest = p.replace(m[0], "").replace(/^[\s·\-—:]+|[\s·\-—:]+$/g, "");
+      return (<span key={i} className="block"><CopyableValue value={m[0]} label="Address" />{rest && <span className="mt-0.5 block text-[12px] text-[var(--dim)]">{rest}</span>}</span>);
+    }
+    return p.length > 24 ? <CopyableValue key={i} value={p} /> : <span key={i} className="block text-[12px] text-[var(--dim)]">{p}</span>;
+  })}</>);
+}
+
 function StatusBadge({ status }: { status: string }) {
   const { lang } = useUi();
   const colors: Record<string, string> = {
@@ -9972,7 +9996,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                           <StatusBadge status={r.status} />
                           <span className="ml-auto text-xs text-[var(--dim)]">{new Date(r.createdAt).toLocaleString()}</span>
                         </div>
-                        <p className="mt-1 text-sm text-[var(--dim)]">{r.method}{r.reference ? ` · ${r.reference}` : ""}{r.details ? ` · ${r.details}` : ""}{r.note ? ` · ${r.note}` : ""}{r.hasScreenshot ? ` · 📷 ${t("dep.shotAttached")}` : ""}</p>
+                        <p className="mt-1 text-sm text-[var(--dim)]">{r.method}{r.note ? ` · ${r.note}` : ""}{r.hasScreenshot ? ` · 📷 ${t("dep.shotAttached")}` : ""}<WalletRefLines reference={r.reference} details={r.details} /></p>
                         {r.hasScreenshot && <div className="mt-1.5"><DepositScreenshotView txId={r.id} adminId={user.id} /></div>}
                         {r.status === "paid" && (
                           <p className="mt-1 text-sm font-semibold text-[var(--success-text-soft)]">✓ {t("status.paid")}{r.paidAt ? ` · ${t("wp.paidOn")}: ${new Date(r.paidAt).toLocaleString()}` : ""}{r.paymentReference ? ` · ${t("wp.paymentRefWord")}: ${r.paymentReference}` : ""}</p>
@@ -10416,9 +10440,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 { key: "history", title: "History", rows: sorted.filter((r) => r.status !== "pending") },
               ].filter((g) => g.rows.length > 0);
               const shortDate = (v: string) => new Date(v).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-              const trunc = (v: string) => v.length > 28 ? `${v.slice(0, 14)}…${v.slice(-8)}` : v;
-              return (<div className="mt-3">
-                <div className="grid grid-cols-2 gap-2">
+              return (<div className="mt-2">
+                <div className="grid grid-cols-2 gap-1.5">
                   <button type="button" onClick={() => setWalletReqFilter("deposits")} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-left">
                     <p className="text-xs font-bold text-[var(--dim)]">⬇ Pending deposits</p>
                     <p className="font-display text-base font-extrabold text-[var(--text)]">{pendDep.length} · {fmtExact(pendDep.reduce((a, r) => a + r.amount, 0))}</p>
@@ -10447,7 +10470,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 )}
                 {payOk && <p role="status" className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900">✓ {payOk}</p>}
                 {sorted.length === 0 ? <p className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 text-sm text-[var(--dim)]">{t("adm.noWalletRequests")}</p> : groups.map((g) => (
-                  <div key={g.key} className="mt-3">
+                  <div key={g.key} className="mt-2">
                     <h4 className="text-[13px] font-extrabold uppercase tracking-wide text-[var(--dim)]">{g.title} ({g.rows.length})</h4>
                     <div className="mt-1.5 flex flex-col gap-1.5">
                       {g.rows.map((r) => (
@@ -10459,11 +10482,12 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                             {newWalletIdSet.has(r.id) && <NewBadge />}
                             <span className="ml-auto shrink-0 text-xs text-[var(--dim)]">{shortDate(r.createdAt)}</span>
                           </div>
-                          <p className="mt-1 truncate text-[13px] text-[var(--dim)]" title={`${r.sellerName}${r.storeName ? ` · ${r.storeName}` : ""} · ${r.method}${r.reference ? ` · ${r.reference}` : ""}${r.details ? ` · ${r.details}` : ""}`}>
-                            <span className="font-semibold text-[var(--text)]">{r.storeName ?? r.sellerName}</span>{r.storeName ? ` · ${r.sellerName}` : ""} · {r.method}{r.reference ? ` · ${trunc(r.reference)}` : ""}{r.details ? ` · ${trunc(r.details)}` : ""}{r.hasScreenshot ? ` · 📷 ${t("dep.shotAttached")}` : ""}
+                          <p className="mt-1 text-[13px] text-[var(--dim)]">
+                            <span className="font-semibold text-[var(--text)]">{r.storeName ?? r.sellerName}</span>{r.storeName ? ` · ${r.sellerName}` : ""} · {r.method}{r.hasScreenshot ? ` · 📷 ${t("dep.shotAttached")}` : ""}
+                            <WalletRefLines reference={r.reference} details={r.details} />
                           </p>
                           {r.hasScreenshot && <div className="mt-1.5"><DepositScreenshotView txId={r.id} adminId={user.id} /></div>}
-                          {r.status === "paid" && <p className="mt-1 text-[13px] font-semibold text-[var(--success-text-soft)]">✓ {t("status.paid")}{r.paidAt ? ` · ${shortDate(r.paidAt)}` : ""}{r.paymentReference ? ` · ${t("wp.paymentRefWord")}: ${trunc(r.paymentReference)}` : ""}</p>}
+                          {r.status === "paid" && <p className="mt-1 text-[13px] font-semibold text-[var(--success-text-soft)]">✓ {t("status.paid")}{r.paidAt ? ` · ${shortDate(r.paidAt)}` : ""}{r.paymentReference ? <WalletRefLines reference={r.paymentReference} /> : ""}</p>}
                           {r.status === "rejected" && r.note && <p className="mt-1.5 rounded-lg bg-rose-50 px-2.5 py-1.5 text-[13px] font-semibold text-rose-700">{r.note}</p>}
                           {r.status === "pending" && r.type === "withdraw" && (r.pendingOrderCount ?? 0) > 0 && <p className="mt-1.5 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[13px] font-semibold text-amber-800">⚠ {r.pendingOrderCount} pending/shipped order{(r.pendingOrderCount ?? 0) > 1 ? "s" : ""} ({fmtExact(r.pendingOrderAmount ?? 0)}) — complete the order first, then withdraw.</p>}
                           {r.status === "pending" && r.type === "withdraw" && <div className="mt-2 flex flex-wrap gap-2"><button type="button" aria-label={`Pay and withdraw wallet request ${r.id}`} disabled={payWithdraw.isPending} onClick={(e) => { e.stopPropagation(); setPayTargetId(payTargetId === r.id ? null : r.id); setPayErr(null); setPayOk(null); setPayRef(""); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">💸 {t("wp.payBtn")}</button><button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); setRejectTargetId(rejectTargetId === r.id ? null : r.id); setRejectReasonText((r.pendingOrderCount ?? 0) > 0 ? "Order pending — complete your pending order first" : ""); }} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></div>}
