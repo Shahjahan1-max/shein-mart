@@ -3023,7 +3023,7 @@ function OrderCard({ order, hideItems, proofViewerId, reviewBuyerId, codActor, b
           {buyerView ? (
             <>{order.paymentMethod}</>
           ) : byCustomer ? (
-            <>{t("order.byCustomer")}</>
+            <>{order.paymentMethod}</>
           ) : (
             <>
               {order.customerName} · {order.city}
@@ -7692,7 +7692,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const [noticeGeneral, setNoticeGeneral] = useState("");
   const [showAllSellerOrders, setShowAllSellerOrders] = useState(false);
   const [noticeResult, setNoticeResult] = useState<{ key: string; ok: boolean; text: string } | null>(null);
-  const [noticeConfirm, setNoticeConfirm] = useState<{ sellerId: number; sellerName: string; message: string } | null>(null);
+  const [noticeConfirm, setNoticeConfirm] = useState<{ sellerId: number; sellerName: string; message: string; orderId?: number | null; key?: string } | null>(null);
   const [verifyMsg, setVerifyMsg] = useState<{ sellerId: number; ok: boolean; text: string } | null>(null);
   const [rejectReason, setRejectReason] = useState("");
   // One-click price refresh (Products section)
@@ -9243,26 +9243,62 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   // flat "view all" list both use it, so the actions and the data are
   // literally the same — an Approve here lands everywhere at once. In
   // the by-shop view the BUYER's name is shown explicitly on the row.
-  const renderAdminOrderRow = (o: Order, opts?: { showBuyer?: boolean }) => {
+  const renderAdminOrderRow = (o: Order, opts?: { showBuyer?: boolean; hideSellerStrip?: boolean }) => {
     const info = sellerInfoByOrder.get(o.id);
     const delInfo = deletedByOrder.get(o.id);
     const pend = o.status === "Pending" || o.status === "Confirmed";
     const isNewOrder = newOrderIdSet.has(o.id);
+    const shopName = info?.primaryStoreName?.trim() || info?.primarySellerName || info?.sellerNames || "Main Store";
+    const canNotice = (info?.primarySellerId ?? 0) > 0 && !info?.primaryDeleted;
+    const noticeKey = `order-${o.id}`;
     return (
-      <div key={o.id} onClick={() => { if (isNewOrder) markSeen.mutate({ kind: "order", refId: o.id }); }} className={pend ? "rounded-xl ring-2 ring-[var(--alert)]" : isNewOrder ? "rounded-xl ring-2 ring-[var(--gold)]" : ""}>
+      <div key={o.id} onClick={() => { if (isNewOrder) markSeen.mutate({ kind: "order", refId: o.id }); }} className={pend ? "rounded-xl ring-1 ring-[var(--alert)]/60" : isNewOrder ? "rounded-xl ring-2 ring-[var(--gold)]" : ""}>
         {o.paymentStatus === "pending" ? (
           <p className="rounded-t-xl bg-[var(--gold)] px-3 py-1.5 text-xs font-bold text-[var(--gold-ink)]">💳 {t("paygate.title")} — {t("paygate.under")}</p>
-        ) : pend && <p className="rounded-t-xl bg-[var(--alert)] px-3 py-1.5 text-xs font-bold text-[var(--alert-ink)]">● {t("sd.pendingShipment")} — {t("notif.pendingAlert")}</p>}
+        ) : pend && <p className="rounded-t-xl bg-[var(--alert-bg)] px-3 py-1.5 text-xs font-bold text-[var(--alert)]">● {t("sd.pendingShipment")} — {t("notif.pendingAlert")}</p>}
+        {!opts?.hideSellerStrip && (
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 px-3 pt-2 text-sm">
+            <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[11px] font-extrabold text-[var(--accent)]">{shopName.charAt(0).toUpperCase()}</span>
+            <strong className="font-display text-[var(--text)]">{shopName}</strong>
+            {info?.primarySellerName && info.primarySellerName !== shopName && <span className="text-xs text-[var(--dim)]">{info.primarySellerName}</span>}
+            {info && <span className="ml-auto text-xs text-[var(--dim)]">{t("fin.profit")}: <strong className="text-emerald-600">{fmt(info.profit)}</strong></span>}
+          </p>
+        )}
         {isNewOrder && <p className="flex items-center gap-2 px-1 pt-1.5"><NewBadge /><span className="text-xs font-bold text-[var(--text)]">{t("act.title")}</span></p>}
         <OrderCard order={o} codActor={{ role: "admin", id: user.id }} />
         {o.hasPaymentProof && <div className="px-1 pt-1.5"><OrderPaymentProofView orderId={o.id} adminId={user.id} /></div>}
         {opts?.showBuyer && <p className="px-1 pt-1 text-xs text-[var(--dim)]">{t("aord.buyerWord")}: <strong className="text-[var(--text)]">{o.customerName}</strong>{o.phone ? ` · ${o.phone}` : ""}</p>}
-        <p className="px-1 pt-1 text-xs text-[var(--dim)]">Seller: {info?.sellerNames ?? "Main Store"}{info ? ` · ${t("fin.profit")}: ${fmt(info.profit)}` : ""}{delInfo?.sellerDeleted ? ` · ⚠ ${t("del.sellerNote")}` : ""}{delInfo?.buyerDeleted ? ` · ⚠ ${t("del.buyerNote")}` : ""}</p>
+        {(delInfo?.sellerDeleted || delInfo?.buyerDeleted) && <p className="px-1 pt-1 text-xs text-[var(--dim)]">{delInfo?.sellerDeleted ? `⚠ ${t("del.sellerNote")}` : ""}{delInfo?.buyerDeleted ? ` · ⚠ ${t("del.buyerNote")}` : ""}</p>}
         {o.paymentStatus === "pending" ? (
           <div className="px-1 pb-1">{renderPaymentGate(o)}</div>
         ) : (
-          <div className="mt-1 flex items-center gap-2 px-1"><label htmlFor={`status-${o.id}`} className="text-xs font-medium text-[var(--dim)]">{t("adm.statusWord")}</label><select id={`status-${o.id}`} value={o.status} aria-label={`Change status of order ${o.id}`} onChange={(e) => setStatus.mutate({ orderId: o.id, status: e.target.value as (typeof ORDER_STATUSES)[number] })} className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-sm">{ORDER_STATUSES.map((s) => (<option key={s}>{s}</option>))}</select></div>
+          <div className="mt-1 flex flex-wrap items-center gap-2 px-1 pb-1">
+            <label htmlFor={`status-${o.id}`} className="text-xs font-medium text-[var(--dim)]">{t("adm.statusWord")}</label>
+            <select id={`status-${o.id}`} value={o.status} aria-label={`Change status of order ${o.id}`} onChange={(e) => setStatus.mutate({ orderId: o.id, status: e.target.value as (typeof ORDER_STATUSES)[number] })} className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-sm">{ORDER_STATUSES.map((s) => (<option key={s}>{s}</option>))}</select>
+            {canNotice && (
+              <button type="button" aria-label={`Send notice for order ${o.id} to ${shopName}`} aria-expanded={noticeOpenOrderId === o.id} onClick={(e) => { e.stopPropagation(); setNoticeResult(null); setNoticeOpenOrderId(noticeOpenOrderId === o.id ? null : o.id); }} className="ml-auto rounded-full border border-[var(--gold)]/70 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text)]">⚠ Send Notice</button>
+            )}
+          </div>
         )}
+        {canNotice && noticeOpenOrderId === o.id && (
+          <div className="mx-1 mb-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3" onClick={(e) => e.stopPropagation()}>
+            <p className="text-xs font-bold text-[var(--text)]">Notice to {shopName} — Order #{o.id}</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {([
+                ["⚠ Order late — deliver today", `Warning: Order #${o.id} is late. Please deliver / complete it today. If there is any problem, contact Customer Service now.`],
+                ["Pending order complete karein", `Notice: Order #${o.id} is still pending. Please complete it as soon as possible.`],
+                ["Withdraw se pehle order complete", `Notice: Please complete Order #${o.id} first. Withdrawal will be processed after the order is completed.`],
+              ] as Array<[string, string]>).map(([label, msg]) => (
+                <button key={label} type="button" onClick={() => { setNoticeResult(null); setNoticeConfirm({ sellerId: info!.primarySellerId, sellerName: shopName, message: msg, orderId: o.id, key: noticeKey }); }} className="rounded-full border border-[var(--gold)]/70 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text)]">{label}</button>
+              ))}
+            </div>
+            <textarea value={noticeDraft[o.id] ?? ""} onChange={(e) => setNoticeDraft({ ...noticeDraft, [o.id]: e.target.value })} rows={2} placeholder={t("notice.generalPh")} className={inputCls + " mt-2.5"} aria-label={`Custom notice for order ${o.id}`} />
+            <button type="button" disabled={sendNotice.isPending || (noticeDraft[o.id] ?? "").trim().length < 5} onClick={() => { setNoticeResult(null); setNoticeConfirm({ sellerId: info!.primarySellerId, sellerName: shopName, message: `Order #${o.id}: ${(noticeDraft[o.id] ?? "").trim()}`, orderId: o.id, key: noticeKey }); }} className={primaryBtn + " mt-2 px-3 py-2 text-xs disabled:opacity-50"}>{t("notice.send")}</button>
+          </div>
+        )}
+        {noticeResult?.key === noticeKey && (noticeResult.ok
+          ? <p role="status" className="mx-1 mb-1 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {noticeResult.text}</p>
+          : <p role="alert" className="mx-1 mb-1 text-sm font-semibold text-rose-600">⚠ {noticeResult.text}</p>)}
         {o.status === "Shipped" && (
           <div className="mt-2 flex flex-wrap items-center gap-2 px-1 pb-1">
             <span className="rounded-full bg-[var(--amber-bg)] px-2 py-1 text-[11px] font-bold text-[var(--text)]">⏳ {t("sord.waitingApproval")}</span>
@@ -9270,6 +9306,37 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             <button type="button" aria-label={`Return order ${o.id} to pending`} disabled={reviewShip.isPending} onClick={(e) => { e.stopPropagation(); reviewShip.mutate({ orderId: o.id, decision: "return" }); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>↩ {t("sord.returnPending")}</button>
           </div>
         )}
+      </div>
+    );
+  };
+  // Flat order lists (Pending / Shipment / Completed / All) grouped
+  // under a clear seller section header, so kis ka order hai is
+  // instant clear — never a mixed pile.
+  const renderOrdersGroupedBySeller = (list: Order[]) => {
+    const groups = ordersByShop
+      .map((g) => ({ g, orders: list.filter((o) => orderShopKey(o) === g.key) }))
+      .filter((x) => x.orders.length > 0);
+    const groupedIds = new Set(groups.flatMap((x) => x.orders.map((o) => o.id)));
+    const rest = list.filter((o) => !groupedIds.has(o.id));
+    return (
+      <div className="mt-3 flex flex-col gap-5">
+        {groups.map(({ g, orders }) => (
+          <section key={g.key} aria-label={g.shopName}>
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2">
+              <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] font-display text-sm font-extrabold text-[var(--accent)]">{g.shopName.charAt(0).toUpperCase()}</span>
+              <span className="min-w-0">
+                <strong className="block truncate font-display text-base leading-tight text-[var(--text)]">{g.shopName}</strong>
+                {g.sellerName && g.sellerName !== g.shopName && <span className="block truncate text-xs text-[var(--dim)]">{g.sellerName}</span>}
+              </span>
+              <span className="ml-auto flex flex-wrap gap-1.5">
+                {g.pending > 0 && <span className="rounded-full bg-[var(--alert-bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--alert)]">📦 {t("sord.secPending")}: {g.pending}</span>}
+                <span className="rounded-full bg-[var(--surface)] px-2.5 py-1 text-[11px] font-bold text-[var(--text)]">{orders.length} {orders.length === 1 ? "order" : "orders"}</span>
+              </span>
+            </div>
+            <div className="mt-2 flex flex-col gap-3">{orders.map((o) => renderAdminOrderRow(o, { hideSellerStrip: true }))}</div>
+          </section>
+        ))}
+        {rest.length > 0 && <div className="flex flex-col gap-3">{rest.map((o) => renderAdminOrderRow(o))}</div>}
       </div>
     );
   };
@@ -10131,9 +10198,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 </h4>
                 {ordersByCard[ordersCardFilter].length === 0 ? (
                   <p className="mt-2 text-sm text-[var(--dim)]">{t("sord.sectionEmpty")}</p>
-                ) : (
-                  <div className="mt-3 flex flex-col gap-3">{ordersByCard[ordersCardFilter].map((o) => renderAdminOrderRow(o))}</div>
-                )}
+                ) : renderOrdersGroupedBySeller(ordersByCard[ordersCardFilter])}
               </div>
             ) : selectedShopGroup && !ordersShowAll ? (
               <div className="mt-3">
@@ -10181,7 +10246,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                     {sec.list.length === 0 ? (
                       <p className="mt-2 text-sm text-[var(--dim)]">{t("sord.sectionEmpty")}</p>
                     ) : (
-                      <div className="mt-2 flex flex-col gap-3">{sec.list.map((o) => renderAdminOrderRow(o, { showBuyer: true }))}</div>
+                      <div className="mt-2 flex flex-col gap-3">{sec.list.map((o) => renderAdminOrderRow(o, { showBuyer: true, hideSellerStrip: true }))}</div>
                     )}
                   </div>
                 ))}
@@ -10191,7 +10256,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <div className="mt-3">
                 <button type="button" aria-label={t("aord.backToShops")} onClick={() => { setOrdersShowAll(false); setOrdersCardFilter(null); }} className={ghostBtn + " px-3 py-2 text-xs"}>{t("aord.backToShops")}</button>
                 <h4 className="mt-3 font-display font-bold text-[var(--text)]">{t("aord.allOrdersTitle")} ({ov.orders.length})</h4>
-                <div className="mt-3 flex flex-col gap-3">{ordersNewFirst.map((o) => renderAdminOrderRow(o))}</div>
+                {renderOrdersGroupedBySeller(ordersNewFirst)}
               </div>
             ) : (
               <div className="mt-3">
@@ -10243,6 +10308,19 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   </div>
                 )}
                 <button type="button" aria-label={t("aord.viewAll")} onClick={() => { setOrdersCardFilter(null); setOrdersShowAll(true); }} className="mt-4 text-sm font-bold text-[var(--accent)]">{t("aord.viewAll")} ({ov.orders.length}) →</button>
+              </div>
+            )}
+            {noticeConfirm && noticeConfirm.orderId != null && (
+              <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center" onClick={() => !sendNotice.isPending && setNoticeConfirm(null)}>
+                <div role="alertdialog" aria-modal="true" aria-label="Confirm send notice" className="w-full max-w-md rounded-2xl border-2 border-[var(--gold)] bg-[var(--surface)] p-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+                  <p className="font-display text-base font-extrabold text-[var(--text)]">Send this notice?</p>
+                  <p className="mt-1 text-xs font-semibold text-[var(--dim)]">Seller: {noticeConfirm.sellerName} · Order #{noticeConfirm.orderId}</p>
+                  <p className="mt-2 rounded-lg bg-[var(--surface-alt)] px-3 py-2 text-sm text-[var(--text)]">{noticeConfirm.message}</p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button type="button" disabled={sendNotice.isPending} onClick={() => sendNotice.mutate({ sellerId: noticeConfirm.sellerId, orderId: noticeConfirm.orderId ?? null, message: noticeConfirm.message, key: noticeConfirm.key ?? `order-${noticeConfirm.orderId}` })} className={goldBtn + " px-4 py-2 text-sm disabled:opacity-50"}>{sendNotice.isPending ? t("notice.sending") : "Confirm Send"}</button>
+                    <button type="button" disabled={sendNotice.isPending} onClick={() => setNoticeConfirm(null)} className={ghostBtn + " px-4 py-2 text-sm"}>{t("adm.cancel")}</button>
+                  </div>
+                </div>
               </div>
             )}
           </div>)}
