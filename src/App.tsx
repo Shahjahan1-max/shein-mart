@@ -9311,6 +9311,13 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         )}
         {isNewOrder && <p className="flex items-center gap-2 px-1 pt-1.5"><NewBadge /><span className="text-xs font-bold text-[var(--text)]">{t("act.title")}</span></p>}
         <OrderCard order={o} codActor={{ role: "admin", id: user.id }} />
+        {info && (
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 px-3 py-1.5 text-[13px] text-[var(--dim)]">
+            <span>Seller pays: <strong className="font-display text-[var(--text)]">{fmtExact(info.payable ?? Math.max(0, o.total - info.profit))}</strong></span>
+            <span>Profit: <strong className="font-display text-emerald-600">+{fmtExact(info.profit)}</strong></span>
+            {info.walletBalance != null && <span className="ml-auto">Wallet: <strong className="font-display text-[var(--accent)]">{fmtExact(info.walletBalance)}</strong></span>}
+          </p>
+        )}
         {o.hasPaymentProof && <div className="px-1 pt-1.5"><OrderPaymentProofView orderId={o.id} adminId={user.id} /></div>}
         {opts?.showBuyer && <p className="px-1 pt-1 text-xs text-[var(--dim)]">{t("aord.buyerWord")}: <strong className="text-[var(--text)]">{o.customerName}</strong>{o.phone ? ` · ${o.phone}` : ""}</p>}
         {(delInfo?.sellerDeleted || delInfo?.buyerDeleted) && <p className="px-1 pt-1 text-xs text-[var(--dim)]">{delInfo?.sellerDeleted ? `⚠ ${t("del.sellerNote")}` : ""}{delInfo?.buyerDeleted ? ` · ⚠ ${t("del.buyerNote")}` : ""}</p>}
