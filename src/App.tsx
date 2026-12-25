@@ -7609,6 +7609,11 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const [payTargetId, setPayTargetId] = useState<number | null>(null);
   const [rejectTargetId, setRejectTargetId] = useState<number | null>(null);
   const [rejectReasonText, setRejectReasonText] = useState("");
+  const [editDepId, setEditDepId] = useState<number | null>(null);
+  const [editDepAmount, setEditDepAmount] = useState("");
+  const [editDepConfirm, setEditDepConfirm] = useState(false);
+  const [editDepErr, setEditDepErr] = useState<string | null>(null);
+  const [editDepOk, setEditDepOk] = useState<string | null>(null);
   const [payRef, setPayRef] = useState("");
   const [payErr, setPayErr] = useState<string | null>(null);
   const [payOk, setPayOk] = useState<string | null>(null);
@@ -8150,6 +8155,52 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   });
   const deletePendingDeposits = useMutation({ mutationFn: () => api.adminDeletePendingDeposits({ adminId: user!.id }), onSuccess: () => invalidateAdmin() });
   const reviewWallet = useMutation({ mutationFn: (args: { txId: number; decision: "approve" | "reject"; reason?: string }) => api.reviewWalletRequest({ adminId: user!.id, ...args }), onSuccess: (_r, args) => { invalidateAdmin(); markSeen.mutate({ kind: "wallet", refId: args.txId }); setRejectTargetId(null); setRejectReasonText(""); } });
+  const editDepositAmount = useMutation({
+    mutationFn: (args: { txId: number; amountInr: number }) => api.adminUpdatePendingDepositAmount({ adminId: user!.id, ...args }),
+    onSuccess: (r) => {
+      if (!r.ok) { setEditDepErr(r.error ?? "Amount could not be updated."); return; }
+      invalidateAdmin(); setEditDepId(null); setEditDepConfirm(false); setEditDepErr(null);
+      setEditDepOk(`Deposit amount updated: ${fmtExact(r.oldAmount)} → ${fmtExact(r.newAmount)}. Approve will add the new amount.`);
+      window.setTimeout(() => setEditDepOk(null), 5000);
+    },
+    onError: (e) => setEditDepErr(String((e as Error).message ?? e)),
+  });
+  // Edit-amount panel for ONE pending deposit (screenshot amount may
+  // differ from what the seller typed). Inline $ input -> bottom
+  // confirm old -> new + seller -> save; Approve then uses new amount.
+  function renderEditDeposit(r: WalletRequest) {
+    if (r.status !== "pending" || r.type !== "deposit") return null;
+    if (editDepId !== r.id) return <button type="button" aria-label={`Edit deposit amount ${r.id}`} disabled={editDepositAmount.isPending} onClick={(e) => { e.stopPropagation(); setEditDepId(r.id); setEditDepAmount((r.amount / USD_RATE).toFixed(2)); setEditDepConfirm(false); setEditDepErr(null); setEditDepOk(null); }} className="rounded-lg border border-[var(--gold)] bg-[var(--surface)] px-3 py-1.5 text-sm font-bold text-[var(--text)] disabled:opacity-50">✎ Edit amount</button>;
+    const usd = parseFloat(editDepAmount); const inr = Number.isFinite(usd) ? Math.round(usd * USD_RATE) : 0; const valid = inr > 0 && inr !== r.amount;
+    return (<>
+      <div onClick={(e) => e.stopPropagation()} className="mt-2 w-full rounded-xl border border-[var(--gold)] bg-[var(--surface-alt)] p-3">
+        <p className="text-sm font-bold text-[var(--text)]">Edit deposit amount — screenshot ke hisab se</p>
+        <label className="mt-2 flex items-center gap-2 text-sm font-semibold text-[var(--dim)]">New amount $
+          <input type="number" min="0.01" step="0.01" inputMode="decimal" value={editDepAmount} onChange={(e) => { setEditDepAmount(e.target.value); setEditDepErr(null); }} className="w-32 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-bold text-[var(--text)]" aria-label="New deposit amount in dollars" />
+        </label>
+        {editDepErr && <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {editDepErr}</p>}
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button type="button" disabled={!valid || editDepositAmount.isPending} onClick={() => setEditDepConfirm(true)} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">Save amount</button>
+          <button type="button" disabled={editDepositAmount.isPending} onClick={() => { setEditDepId(null); setEditDepErr(null); }} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm font-bold text-[var(--text)]">Cancel</button>
+        </div>
+      </div>
+      {editDepConfirm && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 sm:items-center" onClick={() => !editDepositAmount.isPending && setEditDepConfirm(false)}>
+          <div role="alertdialog" aria-modal="true" aria-label="Confirm deposit amount change" className="w-full max-w-md rounded-2xl border-2 border-[var(--gold)] bg-[var(--surface)] p-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <p className="font-display text-base font-extrabold text-[var(--text)]">Change deposit amount?</p>
+            <p className="mt-1 text-sm text-[var(--dim)]">{r.storeName ?? r.sellerName} · {r.sellerName}</p>
+            <p className="mt-2 text-sm font-bold text-[var(--text)]">{fmtExact(r.amount)} → {fmtExact(inr)}</p>
+            <p className="mt-1 text-xs text-[var(--dim)]">Approve karne par naya amount wallet mein add hoga. Seller ko notice bhi jayega.</p>
+            {editDepErr && <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {editDepErr}</p>}
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" disabled={!valid || editDepositAmount.isPending} onClick={() => editDepositAmount.mutate({ txId: r.id, amountInr: inr })} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{editDepositAmount.isPending ? "Saving…" : "Confirm Save"}</button>
+              <button type="button" disabled={editDepositAmount.isPending} onClick={() => setEditDepConfirm(false)} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm font-bold text-[var(--text)]">Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>);
+  }
   const sendChat = useMutation({ mutationFn: () => api.adminReplyChat({ adminId: user!.id, userId: openChatUser!, message: chatDraft, ...(chatPendingAtt ? { attachment: chatPendingAtt } : {}) }), onSuccess: (r) => { if (!r.ok) { setChatAttErr(r.error ?? "The reply could not be sent. Please try again."); return; } setChatDraft(""); setChatPendingAtt(null); setChatAttErr(null); queryClient.invalidateQueries({ queryKey: ["chat-messages"] }); queryClient.invalidateQueries({ queryKey: ["admin-chats"] }); }, onError: (e) => setChatAttErr(String(e)) });
   // Opening a customer's chat thread in Support marks that chat seen.
   useEffect(() => { if (openChatUser !== null) markSeen.mutate({ kind: "chat", refId: openChatUser }); }, [openChatUser]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -10000,7 +10051,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 )}
               </form>
                 <h4 className="mt-5 font-display font-bold text-[var(--text)]">{t("adm.walletRequests")} ({(walletRequests.data?.requests ?? []).filter((r) => r.sellerId === selectedSeller.id && r.status === "pending").length} pending)</h4>
-                {payOk && <p role="status" className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900">✓ {payOk}</p>}
+                {payOk && <p role="status" className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900">✓ {payOk}</p>}{editDepOk && <p role="status" className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900"><span>✓ {editDepOk}</span><button type="button" aria-label="Dismiss" onClick={() => setEditDepOk(null)} className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5">×</button></p>}
                 {(walletRequests.data?.requests ?? []).filter((r) => r.sellerId === selectedSeller.id).length === 0 ? (
                   <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noWalletRequests")}</p>
                 ) : (
@@ -10025,8 +10076,9 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                           </div>
                         )}
                         {r.status === "pending" && r.type !== "withdraw" && (
-                          <div className="mt-2 flex gap-2">
-                            <button type="button" aria-label={`Approve wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={() => reviewWallet.mutate({ txId: r.id, decision: "approve" })} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✓ {t("adm.approve")}</button>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            <button type="button" aria-label={`Approve wallet request ${r.id}`} disabled={reviewWallet.isPending || editDepositAmount.isPending} onClick={() => reviewWallet.mutate({ txId: r.id, decision: "approve" })} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✓ {t("adm.approve")}</button>
+                            {renderEditDeposit(r)}
                             <button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={() => reviewWallet.mutate({ txId: r.id, decision: "reject" })} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button>
                           </div>
                         )}
@@ -10485,7 +10537,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                     {deletePendingDeposits.isPending ? "Removing…" : "Remove all pending deposit requests"}
                   </button>
                 )}
-                {payOk && <p role="status" className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900">✓ {payOk}</p>}
+                {payOk && <p role="status" className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900">✓ {payOk}</p>}{editDepOk && <p role="status" className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900"><span>✓ {editDepOk}</span><button type="button" aria-label="Dismiss" onClick={() => setEditDepOk(null)} className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5">×</button></p>}
                 {sorted.length === 0 ? <p className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 text-sm text-[var(--dim)]">{t("adm.noWalletRequests")}</p> : groups.map((g) => (
                   <div key={g.key} className="mt-2">
                     <h4 className="text-[13px] font-extrabold uppercase tracking-wide text-[var(--dim)]">{g.title} ({g.rows.length})</h4>
@@ -10508,7 +10560,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                           {r.status === "rejected" && r.note && <p className="mt-1.5 rounded-lg bg-rose-50 px-2.5 py-1.5 text-[13px] font-semibold text-rose-700">{r.note}</p>}
                           {r.status === "pending" && r.type === "withdraw" && (r.pendingOrderCount ?? 0) > 0 && <p className="mt-1.5 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[13px] font-semibold text-amber-800">⚠ {r.pendingOrderCount} pending/shipped order{(r.pendingOrderCount ?? 0) > 1 ? "s" : ""} ({fmtExact(r.pendingOrderAmount ?? 0)}) — complete the order first, then withdraw.</p>}
                           {r.status === "pending" && r.type === "withdraw" && <div className="mt-2 flex flex-wrap gap-2"><button type="button" aria-label={`Pay and withdraw wallet request ${r.id}`} disabled={payWithdraw.isPending} onClick={(e) => { e.stopPropagation(); setPayTargetId(payTargetId === r.id ? null : r.id); setPayErr(null); setPayOk(null); setPayRef(""); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">💸 {t("wp.payBtn")}</button><button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); setRejectTargetId(rejectTargetId === r.id ? null : r.id); setRejectReasonText((r.pendingOrderCount ?? 0) > 0 ? "Order pending — complete your pending order first" : ""); }} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></div>}
-                          {r.status === "pending" && r.type !== "withdraw" && <div className="mt-2 flex gap-2"><button type="button" aria-label={`Approve wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); reviewWallet.mutate({ txId: r.id, decision: "approve" }); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✓ {t("adm.approve")}</button><button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); setRejectTargetId(rejectTargetId === r.id ? null : r.id); setRejectReasonText(""); }} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></div>}
+                          {r.status === "pending" && r.type !== "withdraw" && <div className="mt-2 flex flex-wrap gap-2"><button type="button" aria-label={`Approve wallet request ${r.id}`} disabled={reviewWallet.isPending || editDepositAmount.isPending} onClick={(e) => { e.stopPropagation(); reviewWallet.mutate({ txId: r.id, decision: "approve" }); }} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✓ {t("adm.approve")}</button>{renderEditDeposit(r)}<button type="button" aria-label={`Reject wallet request ${r.id}`} disabled={reviewWallet.isPending} onClick={(e) => { e.stopPropagation(); setRejectTargetId(rejectTargetId === r.id ? null : r.id); setRejectReasonText(""); }} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></div>}
                           {rejectTargetId === r.id && r.status === "pending" && <div onClick={(e) => e.stopPropagation()} className="mt-2 rounded-xl border border-rose-200 bg-rose-50 p-3"><p className="text-sm font-bold text-rose-800">Reject this {r.type === "withdraw" ? "withdrawal" : "deposit"} of {fmtExact(r.amount)}?</p><div className="mt-2 flex flex-wrap gap-2">{["Order pending — complete your pending order first", "Payment proof is not clear", "Details do not match"].map((q) => <button key={q} type="button" onClick={() => setRejectReasonText(q)} className="rounded-full border border-rose-300 bg-white px-3 py-1 text-xs font-semibold text-rose-700">{q}</button>)}</div><input value={rejectReasonText} onChange={(e) => setRejectReasonText(e.target.value)} placeholder="Reason for the seller (shown to them)" className="mt-2 w-full rounded-lg border border-[var(--border)] bg-white px-3 py-2 text-sm text-[var(--text)]" aria-label="Rejection reason" /><div className="mt-2 flex gap-2"><button type="button" disabled={reviewWallet.isPending} onClick={() => reviewWallet.mutate({ txId: r.id, decision: "reject", reason: rejectReasonText.trim() || undefined })} className="rounded-lg bg-rose-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">{reviewWallet.isPending ? "Rejecting…" : "Confirm Reject"}</button><button type="button" onClick={() => setRejectTargetId(null)} className="rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-sm font-bold text-[var(--text)]">Cancel</button></div></div>}
                           {payTargetId === r.id && r.status === "pending" && r.type === "withdraw" && <div onClick={(e) => e.stopPropagation()}><PayWithdrawPanel request={r} paymentRef={payRef} onPaymentRefChange={setPayRef} busy={payWithdraw.isPending} error={payErr} onConfirm={() => payWithdraw.mutate({ txId: r.id, paymentReference: payRef })} onCancel={() => { setPayTargetId(null); setPayErr(null); }} /></div>}
                         </div>
