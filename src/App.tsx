@@ -5661,7 +5661,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                   </Field>
                 )}
                 {wdMethod === "USDT (Crypto)" && (
-                  <div className="rounded-xl border border-[var(--gold)]/60 bg-[var(--surface-alt)] p-3 sm:col-span-2">
+                  <div className="rounded-xl border border-[var(--gold)]/60 bg-[var(--surface-alt)] p-2.5 sm:col-span-2">
                     <p className="text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Saved withdraw address (USDT)</p>
                     {addrEditing || !wd.usdtAddress ? (<>
                       <input required value={addrEditing ? addrDraft : wd.usdtAddress} onChange={(e) => { if (addrEditing) setAddrDraft(e.target.value); else setWd({ ...wd, usdtAddress: e.target.value }); }} placeholder="0x…" className={inputCls + " mt-2 font-mono text-xs"} aria-label="USDT wallet address" />
@@ -5674,7 +5674,6 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                       <button type="button" onClick={() => { setAddrDraft(wd.usdtAddress); setAddrEditing(true); }} className="mt-2 rounded-lg border border-[var(--gold)] bg-[var(--surface)] px-3 py-1.5 text-sm font-bold text-[var(--text)]">✎ Change address</button>
                     </>)}
                     {addrMsg && <p className="mt-2 text-sm font-bold text-emerald-600">{addrMsg}</p>}
-                    <p className="mt-1 text-xs text-[var(--dim)]">Ye address save rahega, withdraw par yehi use hoga. Change karna ho to Change address se badal lo.</p>
                   </div>
                 )}
                 {wdMethod === "Bank Account" && (
