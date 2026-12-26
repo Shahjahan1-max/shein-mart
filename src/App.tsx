@@ -5335,6 +5335,10 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
     const saved = (wallet.data as any)?.savedUsdtAddress as string | undefined;
     if (saved) setWd((prev) => (prev.usdtAddress ? prev : { ...prev, usdtAddress: saved }));
   }, [wallet.data]);
+  const [addrEditing, setAddrEditing] = useState(false);
+  const [addrDraft, setAddrDraft] = useState("");
+  const [addrMsg, setAddrMsg] = useState<string | null>(null);
+  const saveAddr = useMutation({ mutationFn: (a: string) => api.saveWithdrawAddress({ sellerId: user.id, usdtAddress: a }), onSuccess: (r) => { if (!r.ok) { setErr(r.error ?? "Address could not be saved."); return; } setWd((prev) => ({ ...prev, usdtAddress: r.savedUsdtAddress })); setAddrEditing(false); setAddrMsg("✓ Withdraw address saved."); window.setTimeout(() => setAddrMsg(null), 4000); queryClient.invalidateQueries({ queryKey: ["wallet"] }); }, onError: (e) => setErr(String(e)) });
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [recFilter, setRecFilter] = useState<"all" | "completed" | "pending" | "deposits" | "withdrawals">("all");
@@ -5657,9 +5661,21 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                   </Field>
                 )}
                 {wdMethod === "USDT (Crypto)" && (
-                  <Field label={t("w.usdtAddress")}>
-                    <input required value={wd.usdtAddress} onChange={(e) => setWd({ ...wd, usdtAddress: e.target.value })} placeholder="0x…" className={inputCls} aria-label="USDT wallet address" />
-                  </Field>
+                  <div className="rounded-xl border border-[var(--gold)]/60 bg-[var(--surface-alt)] p-3 sm:col-span-2">
+                    <p className="text-xs font-bold uppercase tracking-wide text-[var(--dim)]">Saved withdraw address (USDT)</p>
+                    {addrEditing || !wd.usdtAddress ? (<>
+                      <input required value={addrEditing ? addrDraft : wd.usdtAddress} onChange={(e) => { if (addrEditing) setAddrDraft(e.target.value); else setWd({ ...wd, usdtAddress: e.target.value }); }} placeholder="0x…" className={inputCls + " mt-2 font-mono text-xs"} aria-label="USDT wallet address" />
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <button type="button" disabled={saveAddr.isPending} onClick={() => saveAddr.mutate((addrEditing ? addrDraft : wd.usdtAddress).trim())} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-bold text-white disabled:opacity-50">{saveAddr.isPending ? "Saving…" : "Save address"}</button>
+                        {addrEditing && <button type="button" onClick={() => setAddrEditing(false)} className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm font-bold text-[var(--text)]">Cancel</button>}
+                      </div>
+                    </>) : (<>
+                      <div className="mt-1.5"><CopyableValue value={wd.usdtAddress} label="Saved withdraw address" /></div>
+                      <button type="button" onClick={() => { setAddrDraft(wd.usdtAddress); setAddrEditing(true); }} className="mt-2 rounded-lg border border-[var(--gold)] bg-[var(--surface)] px-3 py-1.5 text-sm font-bold text-[var(--text)]">✎ Change address</button>
+                    </>)}
+                    {addrMsg && <p className="mt-2 text-sm font-bold text-emerald-600">{addrMsg}</p>}
+                    <p className="mt-1 text-xs text-[var(--dim)]">Ye address save rahega, withdraw par yehi use hoga. Change karna ho to Change address se badal lo.</p>
+                  </div>
                 )}
                 {wdMethod === "Bank Account" && (
                   <>
@@ -9776,7 +9792,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                     const what = ev.kind === "order" ? t("act.placedOrder") : ev.kind === "chat" ? t("act.sentChat") : ev.kind === "wallet" ? t("act.walletReq") : ev.kind === "ticket" ? t("act.openedTicket") : t("act.askedReset");
                     const hkey = `${ev.kind}:${ev.refId}`;
                     return (
-                      <div key={hkey} className={`rounded-xl border px-3 py-2.5 ${ev.isNew ? "border-[var(--gold)] bg-[var(--amber-bg)] ring-1 ring-[var(--gold)]/50" : "border-[var(--border)] bg-[var(--surface)]"}`}>
+                      <div key={hkey} className={`rounded-xl border px-3 py-2.5 ${ev.isNew ? "border-2 border-[var(--alert)] bg-[var(--alert-bg)] ring-2 ring-[var(--alert)]/40 shadow-md" : "border-[var(--border)] bg-[var(--surface)]"}`}>
                         <div className="flex flex-wrap items-center gap-2 text-sm">
                           <span aria-hidden>{icon}</span>
                           <strong className="text-[var(--text)]">{ev.customerName}</strong>
