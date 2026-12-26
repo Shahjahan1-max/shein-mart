@@ -7370,9 +7370,9 @@ function CustomerChatPanel({ adminId, userId, customerName }: { adminId: number;
         </div>
       )}
       {attErr && <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {attErr}</p>}
-      <form className="mt-2 flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (draft.trim() || pendingAtt) send.mutate(); }}>
+      <form className="mt-2 flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (draft.trim() || pendingAtt) send.mutate(); }}>
         <ChatAttachPicker pickerId={`admin-chat-attach-${userId}`} pending={pendingAtt} onPick={pickAttachment} onClear={() => setPendingAtt(null)} />
-        <input ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={t("adm.replyPh")} className={inputCls + " min-w-0 flex-1"} aria-label={`Reply to ${customerName}`} />
+        <input ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={t("adm.replyPh")} className={inputCls + " h-11 min-w-0 flex-1 rounded-full! px-4! shadow-sm"} aria-label={`Reply to ${customerName}`} />
         <button type="submit" aria-label={`Send reply to ${customerName}`} disabled={(!draft.trim() && !pendingAtt) || send.isPending} className={primaryBtn + " shrink-0"}>{t("adm.send")}</button>
       </form>
       {messages.length > 0 && !confirmingDelete && (
@@ -10717,10 +10717,10 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                             ))}
                           </div>
                           {chatAttErr && <p role="alert" className="mb-1.5 text-sm font-semibold text-rose-600">⚠ {chatAttErr}</p>}
-                          <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (chatDraft.trim() || chatPendingAtt) sendChat.mutate(); }}>
+                          <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (chatDraft.trim() || chatPendingAtt) sendChat.mutate(); }}>
                             <ChatAttachPicker pickerId={`support-chat-attach-${openThread.userId}`} pending={chatPendingAtt} onPick={pickSupportAttachment} onClear={() => setChatPendingAtt(null)} />
-                            <input ref={threadInputRef} value={chatDraft} onChange={(e) => setChatDraft(e.target.value)} placeholder={t("adm.replyPh")} className={inputCls + " min-w-0 flex-1 rounded-full! px-4! shadow-sm"} aria-label={`Reply to ${openThread.customerName}`} />
-                            <button type="submit" aria-label={`Send reply to ${openThread.customerName}`} disabled={(!chatDraft.trim() && !chatPendingAtt) || sendChat.isPending} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0b7a5e] text-white shadow-md transition enabled:hover:bg-[#096a51] enabled:hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-40">
+                            <input ref={threadInputRef} value={chatDraft} onChange={(e) => setChatDraft(e.target.value)} placeholder={t("adm.replyPh")} className={inputCls + " h-11 min-w-0 flex-1 rounded-full! px-4! shadow-sm"} aria-label={`Reply to ${openThread.customerName}`} />
+                            <button type="submit" aria-label={`Send reply to ${openThread.customerName}`} disabled={(!chatDraft.trim() && !chatPendingAtt) || sendChat.isPending} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0b7a5e] text-white shadow-md transition enabled:hover:bg-[#096a51] enabled:hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-40">
                               <SendIcon />
                             </button>
                           </form>
@@ -11206,13 +11206,13 @@ function ChatAttachPicker({
         htmlFor={pickerId}
         aria-label={t("sup.attach")}
         title={t("sup.attach")}
-        className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-lg shadow-sm transition hover:shadow"
+        className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--dim)] shadow-sm transition hover:border-[#0b7a5e]/40 hover:text-[#0b7a5e] hover:shadow"
       >
-        📎
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden><path d="m21.4 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>
       </label>
       {pending && (
-        <span className="flex min-w-0 max-w-44 items-center gap-1 rounded-lg bg-[var(--surface-alt)] px-2 py-1 text-xs font-semibold text-[var(--text)]">
-          <span className="truncate">📎 {pending.fileName}</span>
+        <span className="order-first flex w-full min-w-0 items-center gap-1 rounded-lg bg-[var(--surface-alt)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text)]">
+          <span className="min-w-0 flex-1 truncate">{pending.fileName}</span>
           <button type="button" aria-label={t("sup.removeAttachment")} onClick={onClear} className="shrink-0 px-1 font-bold text-rose-600">
             ✕
           </button>
@@ -11649,7 +11649,7 @@ function LiveChat({
               </p>
             )}
             <form
-              className="flex items-center gap-2"
+              className="flex flex-wrap items-center gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
                 if (draft.trim() || pendingAtt) send.mutate();
@@ -11661,14 +11661,14 @@ function LiveChat({
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder={t("sup.chatPh")}
-                className={inputCls + " min-w-0 flex-1 rounded-full! px-4! shadow-sm"}
+                className={inputCls + " h-11 min-w-0 flex-1 rounded-full! px-4! shadow-sm"}
                 aria-label="Type a message to Customer Service"
               />
               <button
                 type="submit"
                 aria-label="Send chat message"
                 disabled={(!draft.trim() && !pendingAtt) || send.isPending}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0b7a5e] text-white shadow-md transition enabled:hover:bg-[#096a51] enabled:hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#0b7a5e] text-white shadow-md transition enabled:hover:bg-[#096a51] enabled:hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <SendIcon />
               </button>

@@ -742,6 +742,8 @@ button:disabled:active {
 input[type="file"]{display:block;width:100%;padding:10px 12px;border:1.5px dashed var(--gold,#A97C2F);border-radius:12px;background:var(--surface-alt,#F3ECDD);color:var(--text);font-size:14px;cursor:pointer}
 input[type="file"]::file-selector-button{margin-right:12px;padding:8px 16px;border:none;border-radius:9px;background:var(--accent,#12263F);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
 input[type="file"]:hover{border-color:var(--accent,#12263F)}
+/* Chat attach picker: hidden file input must stay hidden (global file style above otherwise overrides Tailwind .hidden and squeezes the message box) */
+input[type="file"].hidden{display:none!important}
 
 /* Seller Application — professional phone-first form (scoped) */
 .seller-app-form label > span:first-child{margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--text)}
