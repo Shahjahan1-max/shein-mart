@@ -632,6 +632,30 @@ function VerifiedBadge({ className }: { className?: string }) {
    a seller whose application is approved — the same verification that
    shows the "Verified seller ✓" banner. Pending/rejected sellers and
    buyers (no verification flow) never get a pill. */
+/* Plan label + extra-commission chip shown with the seller wherever the
+   plan matters (Admin seller/wallet cards, seller dashboard). Paid plans
+   get a gold highlight; Free stays a quiet neutral pill. */
+function PlanBadge({ planId, bonusPct }: { planId?: string; bonusPct?: number }) {
+  const { t } = useUi();
+  const pid = planId === "growth" || planId === "business" ? planId : "free";
+  const pct = bonusPct ?? (pid === "growth" ? 5 : pid === "business" ? 10 : 0);
+  return (
+    <span className="inline-flex shrink-0 flex-wrap items-center gap-1">
+      <span className={pid === "free"
+        ? "inline-flex items-center rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold text-[var(--dim)]"
+        : "inline-flex items-center gap-1 rounded-full bg-[var(--gold)] px-2 py-0.5 text-[11px] font-extrabold text-white shadow-sm"}>
+        {pid !== "free" && <span className="flex [&>svg]:h-3 [&>svg]:w-3" aria-hidden>{aCrown}</span>}
+        {t(`plan.${pid}`)}
+      </span>
+      {pct > 0 && (
+        <span className="inline-flex items-center rounded-full border border-[var(--gold)] bg-[var(--amber-bg)] px-2 py-0.5 text-[11px] font-extrabold text-[var(--gold)]">
+          {t("plan.bonus").replace("{pct}", String(pct))}
+        </span>
+      )}
+    </span>
+  );
+}
+
 function VerifiedNamePill({ user }: { user: NonNullable<User> }) {
   if (user.role !== "seller" || user.verificationStatus !== "approved") return null;
   return <VerifiedBadge className="ml-2 align-middle" />;
@@ -6528,12 +6552,12 @@ function SellerView({
             <section aria-label={t("plan.yourPlan")} className="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--dim)]"><span className="flex text-[var(--gold)] [&>svg]:h-4 [&>svg]:w-4" aria-hidden>{aCrown}</span> {t("plan.yourPlan")} · <strong className="text-[var(--text)]">{t(`plan.${plan.planId}`)}</strong></p>
+                  <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--dim)]"><span className="flex text-[var(--gold)] [&>svg]:h-4 [&>svg]:w-4" aria-hidden>{aCrown}</span> {t("plan.yourPlan")} <PlanBadge planId={plan.planId} bonusPct={plan.commissionBonusPct} /></p>
                   <p className="mt-1 text-sm text-[var(--text)]">
                     {plan.productLimit === null
                       ? t("plan.usageUnlimited").replace("{used}", String(plan.productsUsed))
                       : t("plan.usage").replace("{used}", String(plan.productsUsed)).replace("{limit}", String(plan.productLimit))}
-                    {plan.commissionBonusPct > 0 && <> · <strong className="text-[var(--accent)]">{t("plan.bonus").replace("{pct}", String(plan.commissionBonusPct))}</strong></>}
+                    
                   </p>
                   {plan.expiresAt && <p className="mt-0.5 text-xs text-[var(--dim)]">{t("plan.expires").replace("{date}", new Date(plan.expiresAt).toLocaleDateString())}</p>}
                 </div>
@@ -9863,7 +9887,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               </div>
               {sellerSearch.trim() !== "" && sellerApps.length === 0 && apps.length > 0 && <p className="mt-2 text-sm text-[var(--dim)]">{t("aord.noShopMatch")}</p>}
               {apps.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noApplications")}</p> : <div className="mt-3 grid gap-3 xl:grid-cols-2 xl:items-start">{sellerApps.map((a) => (<div key={a.id} className={`rounded-xl border bg-[var(--surface)] p-4 ${a.verificationStatus === "pending" ? "border-2 border-[var(--gold)] shadow-[0_0_0_3px_var(--amber-bg)]" : "border-[var(--border)]"}`}>
-                <div className="flex flex-wrap items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><div className="min-w-0"><strong className="text-[var(--text)]">{a.storeName ?? a.name}</strong><p className="text-xs text-[var(--dim)]">{a.name} · {a.email ?? ""}{a.phone ? ` · ${fmtPhone(a.phone, a.country)}` : ""} · {a.city ?? ""}{a.state ? `, ${a.state}` : ""}</p></div>{a.verificationStatus === "approved" ? <VerifiedBadge /> : <StatusBadge status={a.verificationStatus} />}{awaitingChat.has(a.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">💬 {t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{t("adm.joined")}: {new Date(a.createdAt).toLocaleDateString()}</span></div>
+                <div className="flex flex-wrap items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><div className="min-w-0"><strong className="text-[var(--text)]">{a.storeName ?? a.name}</strong><p className="text-xs text-[var(--dim)]">{a.name} · {a.email ?? ""}{a.phone ? ` · ${fmtPhone(a.phone, a.country)}` : ""} · {a.city ?? ""}{a.state ? `, ${a.state}` : ""}</p></div>{a.verificationStatus === "approved" ? <VerifiedBadge /> : <StatusBadge status={a.verificationStatus} />}<PlanBadge planId={(a as any).planId} bonusPct={(a as any).planBonusPct} />{awaitingChat.has(a.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">💬 {t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{t("adm.joined")}: {new Date(a.createdAt).toLocaleDateString()}</span></div>
                 <div className="mt-3 grid grid-cols-2 gap-2 min-[520px]:grid-cols-5">
                   {[
                     { label: t("w.balance"), value: fmtExact(a.walletBalance), strong: true },
@@ -9893,7 +9917,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <div className="flex items-start gap-3">
                   <AdminSellerLogo adminId={user.id} sellerId={selectedSeller.id} hasFile={selectedSeller.hasLogoFile} fallbackText={selectedSeller.storeName ?? selectedSeller.name} />
                   <div className="min-w-0 flex-1">
-                    <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold leading-snug text-[var(--text)]">{selectedSeller.storeName ?? selectedSeller.name}{selectedSeller.verificationStatus === "approved" && <VerifiedBadge />}</h3>
+                    <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold leading-snug text-[var(--text)]">{selectedSeller.storeName ?? selectedSeller.name}{selectedSeller.verificationStatus === "approved" && <VerifiedBadge />}<PlanBadge planId={(selectedSeller as any).planId} bonusPct={(selectedSeller as any).planBonusPct} /></h3>
                     <p className="mt-0.5 break-words text-sm font-medium text-[var(--text)]">{selectedSeller.name}</p>
                   </div>
                 </div>
@@ -10510,7 +10534,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               {walletApps.length === 0 ? (
                 <p className="mt-2 text-sm text-[var(--dim)]">{t("aord.noShopMatch")}</p>
               ) : (
-                <div className="mt-2 grid gap-3 xl:grid-cols-2 xl:items-start">{walletApps.map((a) => { const grp = ordersByShop.find((g) => g.key === `shop-${a.id}`); const pendOrders = (grp?.orders ?? []).filter((o) => o.status === "Pending" || o.status === "Confirmed" || o.status === "Shipped"); const pendOnly = pendOrders.filter((o) => o.status !== "Shipped"); const shipOnly = pendOrders.filter((o) => o.status === "Shipped"); const pendAmt = pendOnly.reduce((n, o) => n + o.total, 0); const shipAmt = shipOnly.reduce((n, o) => n + o.total, 0); return (<div key={a.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3"><div className="flex flex-wrap items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><span className="min-w-0 flex-1"><strong className="block truncate">{a.storeName ?? a.name}</strong><span className="block truncate text-xs text-[var(--dim)]">{a.name}</span></span><button type="button" aria-label={`Send order to ${a.storeName ?? a.name}`} onClick={() => { setSection("sellers"); setSelectedSellerId(a.id); setSellerTab("orders"); setQuickQty({}); setQuickErr(null); setQuickOk(null); }} className={goldBtn + " shrink-0 px-3 py-1.5 text-xs"}>＋ Send Order</button></div><div className="mt-2"><FinanceSummary finance={finForApp(a)} compact /></div><button type="button" aria-label={`Pending orders of ${a.storeName ?? a.name}: ${pendOrders.length}`} onClick={() => { setOrdersShopKey(`shop-${a.id}`); setOrdersShowAll(false); setOrdersCardFilter(null); setSection("orders"); }} className="mt-2 flex w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-xl bg-[var(--amber-bg)] px-3 py-2 text-left text-sm"><span className="font-bold text-[var(--text)]">📦 Pending: {pendOnly.length} · {fmtExact(pendAmt)}</span><span className="text-xs font-semibold text-[var(--dim)]">Shipped: {shipOnly.length} · {fmtExact(shipAmt)}</span><span aria-hidden className="text-xs font-bold text-[var(--gold)]">→</span></button></div>); })}</div>
+                <div className="mt-2 grid gap-3 xl:grid-cols-2 xl:items-start">{walletApps.map((a) => { const grp = ordersByShop.find((g) => g.key === `shop-${a.id}`); const pendOrders = (grp?.orders ?? []).filter((o) => o.status === "Pending" || o.status === "Confirmed" || o.status === "Shipped"); const pendOnly = pendOrders.filter((o) => o.status !== "Shipped"); const shipOnly = pendOrders.filter((o) => o.status === "Shipped"); const pendAmt = pendOnly.reduce((n, o) => n + o.total, 0); const shipAmt = shipOnly.reduce((n, o) => n + o.total, 0); return (<div key={a.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3"><div className="flex flex-wrap items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><span className="min-w-0 flex-1"><strong className="block truncate">{a.storeName ?? a.name}</strong><span className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--dim)]"><span className="truncate">{a.name}</span><PlanBadge planId={(a as any).planId} bonusPct={(a as any).planBonusPct} /></span></span><button type="button" aria-label={`Send order to ${a.storeName ?? a.name}`} onClick={() => { setSection("sellers"); setSelectedSellerId(a.id); setSellerTab("orders"); setQuickQty({}); setQuickErr(null); setQuickOk(null); }} className={goldBtn + " shrink-0 px-3 py-1.5 text-xs"}>＋ Send Order</button></div><div className="mt-2"><FinanceSummary finance={finForApp(a)} compact /></div><button type="button" aria-label={`Pending orders of ${a.storeName ?? a.name}: ${pendOrders.length}`} onClick={() => { setOrdersShopKey(`shop-${a.id}`); setOrdersShowAll(false); setOrdersCardFilter(null); setSection("orders"); }} className="mt-2 flex w-full flex-wrap items-center gap-x-2 gap-y-0.5 rounded-xl bg-[var(--amber-bg)] px-3 py-2 text-left text-sm"><span className="font-bold text-[var(--text)]">📦 Pending: {pendOnly.length} · {fmtExact(pendAmt)}</span><span className="text-xs font-semibold text-[var(--dim)]">Shipped: {shipOnly.length} · {fmtExact(shipAmt)}</span><span aria-hidden className="text-xs font-bold text-[var(--gold)]">→</span></button></div>); })}</div>
               )}
             </div>
             </>)}
