@@ -9778,6 +9778,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-ink)] [&>svg]:h-5 [&>svg]:w-5" aria-hidden>{aChat}</span>
                 {t("act.title")}
                 {actCounts.total > 0 && <button type="button" aria-label={`${actCounts.total} ${t("act.newCount")}`} onClick={scrollToActivity} className="rounded-full bg-[var(--alert)] px-2.5 py-1 text-xs font-bold text-[var(--alert-ink)]">{actCounts.total} {t("act.newCount")} →</button>}
+                {actCounts.total > 0 && <button type="button" disabled={markSeen.isPending} onClick={() => { for (const ev of activity.data?.events ?? []) if (ev.isNew) markSeen.mutate({ kind: ev.kind, refId: ev.refId }); }} className="ml-auto rounded-full border border-[var(--border)] px-3 py-1 text-xs font-bold text-[var(--text)] disabled:opacity-50">✓ Mark all read</button>}
               </h3>
               <p className="mt-1 text-sm text-[var(--dim)]">{t("act.sub")}</p>
               {activity.isPending ? (
