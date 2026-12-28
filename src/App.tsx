@@ -2465,15 +2465,15 @@ function CheckoutView({
   type CoErr = { key: string; label: string; msg: string };
   function checkoutErrors(): CoErr[] {
     const errs: CoErr[] = [];
-    if (form.customerName.trim().length < 2)
+    if (form.customerName.trim().length === 0)
       errs.push({ key: "customerName", label: t("co.fullName"), msg: t("val.name") });
     if (!phoneValidForCountry(form.phone, country))
       errs.push({ key: "phone", label: t("co.mobile"), msg: form.phone.trim() ? t("val.phoneCountry") : t("val.phoneMissing") });
-    if (form.address.trim().length < 5)
+    if (form.address.trim().length === 0)
       errs.push({ key: "address", label: t("co.address"), msg: t("val.address") });
-    if (form.city.trim().length < 2)
+    if (form.city.trim().length === 0)
       errs.push({ key: "city", label: t("co.city"), msg: t("val.city") });
-    if (form.state.trim().length < 2)
+    if (form.state.trim().length === 0)
       errs.push({ key: "state", label: regionLabel, msg: t("val.region") });
     if (payWhen === "first" && prepaidMethods.length === 0)
       errs.push({ key: "payProof", label: t("co.payment"), msg: t("val.payNoMethod") });
@@ -8277,7 +8277,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     // seller's own language; any edited wording is saved exactly as typed.
     mutationFn: () => {
       const note = depForm.localDepositNote.trim();
-      const isDefault = note === t("dep.local") || note === "For a local deposit, please contact Customer Service to get the local account number or UPI ID.";
+      const isDefault = note === t("dep.local") || note === "For a local deposit, please contact Customer Service to get the local account number.";
       return api.updateDepositSettings({ adminId: user!.id, usdtDepositAddress: depForm.usdtDepositAddress, depositNetwork: depForm.depositNetwork, localDepositNote: isDefault ? "" : note });
     },
     onSuccess: (r) => {
@@ -11252,7 +11252,7 @@ const FAQS: Record<Lang, Array<{ q: string; a: string }>> = {
     },
     {
       q: "When and how do I get my profit / wallet money?",
-      a: "Profit from completed (delivered) orders is credited to your seller Wallet. From the Wallet in your Seller Dashboard you can request a withdrawal to your UPI ID or bank account — Customer Service approves it and pays you outside the website. Deposits into the wallet also need Customer Service approval.",
+      a: "Profit from completed (delivered) orders is credited to your seller Wallet. From the Wallet in your Seller Dashboard you can request a withdrawal to your bank account or USDT address — Customer Service approves it and pays you outside the website. Deposits into the wallet also need Customer Service approval.",
     },
     {
       q: "Can a product be returned or exchanged?",
@@ -11260,7 +11260,7 @@ const FAQS: Record<Lang, Array<{ q: string; a: string }>> = {
     },
     {
       q: "Which payment methods are accepted?",
-      a: "At checkout you choose how to pay: Pay on Delivery (cash when your order arrives), or Pay First with UPI, Bank Account or USDT — for Pay First, type your transaction reference or attach a screenshot of your payment as proof, and your order is delivered after that.",
+      a: "At checkout you choose how to pay: Pay on Delivery (cash when your order arrives), or Pay First with Bank Account or USDT — for Pay First, type your transaction reference or attach a screenshot of your payment as proof, and your order is delivered after that.",
     },
   ],
   hi: [
@@ -11278,7 +11278,7 @@ const FAQS: Record<Lang, Array<{ q: string; a: string }>> = {
     },
     {
       q: "मुनाफ़ा / वॉलेट का पैसा कब और कैसे मिलेगा?",
-      a: "पूर्ण (डिलीवर) ऑर्डर का मुनाफ़ा आपके विक्रेता वॉलेट में जुड़ता है। विक्रेता डैशबोर्ड के वॉलेट से आप अपनी UPI आईडी या बैंक खाते में निकासी का अनुरोध कर सकते हैं — ग्राहक सेवा मंज़ूरी देकर वेबसाइट के बाहर भुगतान करती है। वॉलेट में जमा के लिए भी ग्राहक सेवा की मंज़ूरी चाहिए।",
+      a: "पूर्ण (डिलीवर) ऑर्डर का मुनाफ़ा आपके विक्रेता वॉलेट में जुड़ता है। विक्रेता डैशबोर्ड के वॉलेट से आप अपने बैंक खाते या USDT पते पर निकासी का अनुरोध कर सकते हैं — ग्राहक सेवा मंज़ूरी देकर वेबसाइट के बाहर भुगतान करती है। वॉलेट में जमा के लिए भी ग्राहक सेवा की मंज़ूरी चाहिए।",
     },
     {
       q: "क्या प्रोडक्ट वापस / बदला जा सकता है?",
@@ -11286,7 +11286,7 @@ const FAQS: Record<Lang, Array<{ q: string; a: string }>> = {
     },
     {
       q: "भुगतान के कौन से तरीके हैं?",
-      a: "चेकआउट पर आप चुनते हैं कि भुगतान कैसे होगा: डिलीवरी पर भुगतान (ऑर्डर आने पर नकद), या UPI, बैंक खाते या USDT से पहले भुगतान — पहले भुगतान के लिए अपने भुगतान की reference ID लिखें या स्क्रीनशॉट लगाएँ, उसके बाद आपका ऑर्डर डिलीवर होगा।",
+      a: "चेकआउट पर आप चुनते हैं कि भुगतान कैसे होगा: डिलीवरी पर भुगतान (ऑर्डर आने पर नकद), या बैंक खाते या USDT से पहले भुगतान — पहले भुगतान के लिए अपने भुगतान की reference ID लिखें या स्क्रीनशॉट लगाएँ, उसके बाद आपका ऑर्डर डिलीवर होगा।",
     },
   ],
   ar: [
@@ -11304,7 +11304,7 @@ const FAQS: Record<Lang, Array<{ q: string; a: string }>> = {
     },
     {
       q: "متى وكيف أحصل على ربحي / أموال محفظتي؟",
-      a: "يُضاف ربح الطلبات المكتملة (التي تم توصيلها) إلى محفظة البائع الخاصة بك. من المحفظة في لوحة تحكم البائع يمكنك طلب سحب إلى معرّف UPI أو حسابك البنكي — توافق خدمة العملاء وتدفع لك خارج الموقع. تحتاج الإيداعات في المحفظة أيضًا إلى موافقة خدمة العملاء.",
+      a: "يُضاف ربح الطلبات المكتملة (التي تم توصيلها) إلى محفظة البائع الخاصة بك. من المحفظة في لوحة تحكم البائع يمكنك طلب سحب إلى حسابك البنكي أو عنوان USDT — توافق خدمة العملاء وتدفع لك خارج الموقع. تحتاج الإيداعات في المحفظة أيضًا إلى موافقة خدمة العملاء.",
     },
     {
       q: "هل يمكن إرجاع منتج أو استبداله؟",
@@ -11312,7 +11312,7 @@ const FAQS: Record<Lang, Array<{ q: string; a: string }>> = {
     },
     {
       q: "ما طرق الدفع المقبولة؟",
-      a: "عند إتمام الشراء تختار طريقة الدفع: الدفع عند الاستلام (نقدًا عند وصول طلبك)، أو الدفع أولاً عبر UPI أو الحساب البنكي أو USDT — للدفع أولاً اكتب رقم مرجع المعاملة أو أرفق لقطة شاشة لدفعتك كإثبات، ويتم توصيل طلبك بعد ذلك.",
+      a: "عند إتمام الشراء تختار طريقة الدفع: الدفع عند الاستلام (نقدًا عند وصول طلبك)، أو الدفع أولاً عبر الحساب البنكي أو USDT — للدفع أولاً اكتب رقم مرجع المعاملة أو أرفق لقطة شاشة لدفعتك كإثبات، ويتم توصيل طلبك بعد ذلك.",
     },
   ],
 };
@@ -12082,14 +12082,14 @@ function SupportView({
 }
 
 /* ------------------------------ Info pages -------------------------------- */
-/* About / Privacy / Terms / Returns. Plain English, factual only: no
+/* About / Privacy / Terms / Returns in English, Hindi and Arabic. Factual only: no
    personal details, no phone numbers, no addresses — contact is always
    the in-app Live Chat, which is the one support channel every account
    already has. */
 
 type InfoPageId = "about" | "privacy" | "terms" | "returns";
 
-const INFO_PAGES: Record<InfoPageId, { title: string; sections: { heading: string; body: string[] }[] }> = {
+const INFO_PAGES_EN: Record<InfoPageId, { title: string; sections: { heading: string; body: string[] }[] }> = {
   about: {
     title: "About sheinmart",
     sections: [
@@ -12109,7 +12109,7 @@ const INFO_PAGES: Record<InfoPageId, { title: string; sections: { heading: strin
       {
         heading: "Ordering and payment",
         body: [
-          "Buyers can pay Cash on Delivery, or pay first using UPI, bank transfer or USDT where enabled. Prepaid orders are checked by Customer Service before they are handed to the seller, so sellers only see verified orders.",
+          "Buyers can pay Cash on Delivery, or pay first using bank transfer or USDT where enabled. Prepaid orders are checked by Customer Service before they are handed to the seller, so sellers only see verified orders.",
         ],
       },
       {
@@ -12225,8 +12225,117 @@ const INFO_PAGES: Record<InfoPageId, { title: string; sections: { heading: strin
   },
 };
 
+const INFO_PAGES_HI: Record<InfoPageId, { title: string; sections: { heading: string; body: string[] }[] }> = {
+  about: {
+    title: "sheinmart के बारे में",
+    sections: [
+      { heading: "sheinmart क्या है?", body: ["sheinmart एक स्वतंत्र ऑनलाइन शॉपिंग मार्केटप्लेस है। खरीदार एक ही जगह कई विक्रेताओं के प्रोडक्ट देखते हैं, और विक्रेता मार्केटप्लेस के अंदर अपनी दुकान चलाते हैं।"] },
+      { heading: "यह कैसे काम करता है", body: ["दुकान मालिक एक मुख्य दुकान चलाता है। विक्रेता विक्रेता खाता खोलते हैं, मुख्य दुकान से प्रोडक्ट अपनी दुकान में जोड़ते हैं, और हर बिक्री पर तय मुनाफ़ा प्रतिशत कमाते हैं।", "खरीदार विक्रेता की दुकान से ऑर्डर करते हैं। दिखाए गए दाम में आधार दाम के ऊपर विक्रेता का मुनाफ़ा पहले से शामिल होता है।"] },
+      { heading: "ऑर्डर और भुगतान", body: ["खरीदार कैश ऑन डिलीवरी से भुगतान कर सकते हैं, या जहाँ उपलब्ध हो बैंक ट्रांसफर या USDT से पहले भुगतान कर सकते हैं। पहले भुगतान वाले ऑर्डर विक्रेता को देने से पहले कस्टमर सर्विस द्वारा जाँचे जाते हैं, ताकि विक्रेताओं को केवल वेरिफाई किए गए ऑर्डर दिखें।"] },
+      { heading: "वेरिफाई किए गए विक्रेता", body: ["नया विक्रेता खाता तब तक वेरिफिकेशन लंबित रहता है जब तक कस्टमर सर्विस आवेदन की जाँच न कर ले। केवल वेरिफाई किए गए विक्रेता ही प्रोडक्ट जोड़ और बेच सकते हैं।", "sheinmart का Amazon या SHEIN से कोई संबंध नहीं है।"] },
+    ],
+  },
+  privacy: {
+    title: "गोपनीयता नीति",
+    sections: [
+      { heading: "हम क्या जानकारी लेते हैं", body: ["रजिस्टर करते समय आपके द्वारा दी गई खाता जानकारी: आपका नाम, ईमेल पता या मोबाइल नंबर, और देश।", "ऑर्डर की जानकारी: डिलीवरी का नाम, फ़ोन नंबर, पता और शहर, जो आपका ऑर्डर पहुँचाने के लिए ज़रूरी है।", "Live Chat के ज़रिए कस्टमर सर्विस को भेजे गए आपके संदेश।", "यदि आप विक्रेता के रूप में आवेदन करते हैं: वेरिफिकेशन के लिए जमा की गई दुकान की जानकारी और दस्तावेज़।"] },
+      { heading: "इसका उपयोग कैसे होता है", body: ["आपका खाता चलाने, ऑर्डर प्रोसेस और डिलीवर करने, आपके ऑर्डर और वॉलेट दिखाने, और आपके सहायता संदेशों का जवाब देने के लिए।", "विक्रेता के दस्तावेज़ केवल विक्रेता खाते की वेरिफिकेशन के लिए उपयोग होते हैं और केवल कस्टमर सर्विस को दिखते हैं।"] },
+      { heading: "पासवर्ड", body: ["पासवर्ड हैश किए गए रूप में रखे जाते हैं और किसी को नहीं दिखाए जाते, कस्टमर सर्विस को भी नहीं। यदि आप पासवर्ड भूल जाएँ, तो Forgot Password तरीका अपनाएँ, जो Live Chat के ज़रिए कस्टमर सर्विस से संपर्क करता है।"] },
+      { heading: "हम क्या नहीं करते", body: ["हम आपकी व्यक्तिगत जानकारी तीसरे पक्ष को नहीं बेचते।", "आप अपने Account पेज से अपनी खाता जानकारी अपडेट कर सकते हैं। यदि आप अपना खाता हटवाना चाहते हैं, तो Live Chat के ज़रिए कस्टमर सर्विस से संपर्क करें।"] },
+    ],
+  },
+  terms: {
+    title: "उपयोग की शर्तें",
+    sections: [
+      { heading: "sheinmart का उपयोग", body: ["sheinmart का उपयोग करके आप इन शर्तों से सहमत होते हैं। इस पेज का वर्तमान संस्करण लागू होता है।"] },
+      { heading: "खरीदार", body: ["कृपया सही डिलीवरी जानकारी दें। कैश ऑन डिलीवरी ऑर्डर का भुगतान ऑर्डर आने पर किया जाता है।", "पहले भुगतान वाले ऑर्डर तब तक वेरिफिकेशन में रहते हैं जब तक कस्टमर सर्विस भुगतान की पुष्टि न कर दे। तभी ऑर्डर विक्रेता को दिया जाता है।"] },
+      { heading: "विक्रेता", body: ["बेचने से पहले विक्रेता खातों की वेरिफिकेशन कस्टमर सर्विस द्वारा होनी चाहिए। विक्रेताओं को अपने स्वीकार किए गए ऑर्डर भेजने होंगे।", "वॉलेट की कमाई दुकान के वॉलेट नियमों के अनुसार होती है: ऑर्डर भेजे जाने के दौरान ऑर्डर की लागत रोकी जाती है, और कस्टमर सर्विस द्वारा ऑर्डर पूरा करने पर पूरा ऑर्डर मूल्य विक्रेता के उपलब्ध बैलेंस में जुड़ जाता है।"] },
+      { heading: "खाते और लिस्टिंग", body: ["अपनी लॉगिन जानकारी सुरक्षित रखना आपकी ज़िम्मेदारी है। कस्टमर सर्विस उन खातों को हटा सकती है जो प्लेटफ़ॉर्म का दुरुपयोग करते हैं या गलत जानकारी जमा करते हैं।", "कुछ प्रोडक्ट फ़ोटो उसी श्रेणी की प्रतिनिधि फ़ोटो हैं।"] },
+    ],
+  },
+  returns: {
+    title: "रिटर्न और रिफंड",
+    sections: [
+      { heading: "ऑर्डर रद्द करना", body: ["जहाँ रद्द करने का विकल्प उपलब्ध हो, आप My Orders से ऑर्डर रद्द कर सकते हैं। रद्द किए गए ऑर्डर के आइटम स्टॉक में वापस आ जाते हैं।"] },
+      { heading: "पहले भुगतान वाले ऑर्डर", body: ["यदि पहले किए गए भुगतान की वेरिफिकेशन न हो, तो ऑर्डर रद्द कर दिया जाता है, आइटम स्टॉक में वापस आ जाते हैं, और आपको My Orders और Live Chat में सूचना मिलती है।", "यदि आपने रद्द किए गए पहले-भुगतान ऑर्डर के लिए पहले ही भुगतान भेज दिया है, तो Live Chat के ज़रिए कस्टमर सर्विस से संपर्क करें ताकि भुगतान का समाधान हो सके।"] },
+      { heading: "कैश ऑन डिलीवरी", body: ["आप भुगतान ऑर्डर आने पर करते हैं। डिलीवर किए गए ऑर्डर में कोई समस्या हो तो अपने ऑर्डर नंबर के साथ Live Chat के ज़रिए कस्टमर सर्विस से संपर्क करें।"] },
+      { heading: "खराब या गलत प्रोडक्ट", body: ["यदि प्रोडक्ट खराब या गलत आए, तो डिलीवरी के 7 दिनों के अंदर Live Chat के ज़रिए कस्टमर सर्विस से संपर्क करें। टीम एक्सचेंज या रिफंड की प्रक्रिया में आपका मार्गदर्शन करेगी।"] },
+      { heading: "समीक्षाएँ", body: ["ऑर्डर डिलीवर होने के बाद खरीदार मिले हुए प्रोडक्ट पर वेरिफाइड-खरीद समीक्षा दे सकते हैं।"] },
+    ],
+  },
+};
+
+const INFO_PAGES_AR: Record<InfoPageId, { title: string; sections: { heading: string; body: string[] }[] }> = {
+  about: {
+    title: "حول sheinmart",
+    sections: [
+      { heading: "ما هو sheinmart؟", body: ["sheinmart سوق تسوق إلكتروني مستقل. يتصفح المشترون منتجات العديد من البائعين في مكان واحد، ويدير البائعون متاجرهم الخاصة داخل السوق."] },
+      { heading: "كيف يعمل", body: ["يدير مالك المتجر متجرًا رئيسيًا واحدًا. يفتح البائعون حساب بائع، ويضيفون منتجات من المتجر الرئيسي إلى متجرهم، ويكسبون نسبة ربح محددة على كل عملية بيع.", "يطلب المشترون من متجر البائع. الأسعار المعروضة تشمل ربح البائع فوق السعر الأساسي."] },
+      { heading: "الطلب والدفع", body: ["يمكن للمشترين الدفع عند الاستلام، أو الدفع أولاً عبر التحويل البنكي أو USDT حيثما كان متاحًا. تتحقق خدمة العملاء من الطلبات المدفوعة مسبقًا قبل تسليمها إلى البائع، بحيث لا يرى البائعون إلا الطلبات الموثقة."] },
+      { heading: "بائعون موثقون", body: ["يبقى حساب البائع الجديد قيد التحقق حتى تفحص خدمة العملاء الطلب. البائعون الموثقون فقط يمكنهم إضافة المنتجات والبيع.", "sheinmart غير تابع لـ Amazon أو SHEIN."] },
+    ],
+  },
+  privacy: {
+    title: "سياسة الخصوصية",
+    sections: [
+      { heading: "ما الذي نجمعه", body: ["بيانات الحساب التي تقدمها عند التسجيل: اسمك وعنوان بريدك الإلكتروني أو رقم هاتفك المحمول ودولتك.", "بيانات الطلب: اسم التوصيل ورقم الهاتف والعنوان والمدينة، اللازمة لتوصيل طلبك.", "الرسائل التي ترسلها إلى خدمة العملاء عبر الدردشة المباشرة.", "إذا تقدمت كبائع: بيانات المتجر والوثائق التي تقدمها للتحقق."] },
+      { heading: "كيف تُستخدم", body: ["لتشغيل حسابك ومعالجة الطلبات وتوصيلها وعرض طلباتك ومحفظتك والرد على رسائل الدعم الخاصة بك.", "تُستخدم وثائق البائع فقط للتحقق من حساب البائع ولا تظهر إلا لخدمة العملاء."] },
+      { heading: "كلمات المرور", body: ["تُحفظ كلمات المرور بصورة مشفرة ولا تُعرض على أي شخص، بما في ذلك خدمة العملاء. إذا نسيت كلمة المرور، استخدم طريقة نسيت كلمة المرور، التي تتواصل مع خدمة العملاء عبر الدردشة المباشرة."] },
+      { heading: "ما لا نفعله", body: ["لا نبيع بياناتك الشخصية لأطراف ثالثة.", "يمكنك تحديث بيانات حسابك من صفحة حسابك. إذا أردت حذف حسابك، تواصل مع خدمة العملاء عبر الدردشة المباشرة."] },
+    ],
+  },
+  terms: {
+    title: "شروط الاستخدام",
+    sections: [
+      { heading: "استخدام sheinmart", body: ["باستخدامك sheinmart فأنت توافق على هذه الشروط. تنطبق النسخة الحالية من هذه الصفحة."] },
+      { heading: "المشترون", body: ["يرجى تقديم بيانات توصيل صحيحة. تُدفع طلبات الدفع عند الاستلام عند وصول الطلب.", "تبقى الطلبات المدفوعة مسبقًا قيد التحقق حتى تؤكد خدمة العملاء الدفع. عندها فقط يُسلَّم الطلب إلى البائع."] },
+      { heading: "البائعون", body: ["يجب أن تتحقق خدمة العملاء من حسابات البائعين قبل البيع. يجب على البائعين شحن الطلبات التي يقبلونها.", "تخضع أرباح المحفظة لقواعد محفظة المتجر: تُحجز تكلفة الطلب أثناء شحنه، وتُضاف قيمة الطلب كاملة إلى الرصيد المتاح للبائع عندما تكمل خدمة العملاء الطلب."] },
+      { heading: "الحسابات والقوائم", body: ["أنت مسؤول عن الحفاظ على بيانات تسجيل الدخول الخاصة بك. قد تحذف خدمة العملاء الحسابات التي تسيء استخدام المنصة أو تقدم معلومات خاطئة.", "بعض صور المنتجات صور تمثيلية من نفس الفئة."] },
+    ],
+  },
+  returns: {
+    title: "الإرجاع والاسترداد",
+    sections: [
+      { heading: "إلغاء طلب", body: ["يمكنك إلغاء طلب من طلباتي حيثما يتوفر خيار الإلغاء. تعود منتجات الطلبات الملغاة إلى المخزون."] },
+      { heading: "الطلبات المدفوعة مسبقًا", body: ["إذا لم يتم التحقق من دفعة مسبقة، يُلغى الطلب وتعود المنتجات إلى المخزون ويتم إشعارك في طلباتي والدردشة المباشرة.", "إذا كنت قد أرسلت دفعة لطلب مدفوع مسبقًا تم إلغاؤه، تواصل مع خدمة العملاء عبر الدردشة المباشرة حتى يمكن حل الدفعة."] },
+      { heading: "الدفع عند الاستلام", body: ["تدفع عند وصول الطلب. إذا كانت هناك مشكلة في طلب تم توصيله، تواصل مع خدمة العملاء عبر الدردشة المباشرة مع رقم طلبك."] },
+      { heading: "منتج تالف أو خاطئ", body: ["إذا وصل منتج تالفًا أو خاطئًا، تواصل مع خدمة العملاء خلال 7 أيام من التوصيل عبر الدردشة المباشرة. سيرشدك الفريق خلال الاستبدال أو الاسترداد."] },
+      { heading: "التقييمات", body: ["بعد توصيل الطلب، يمكن للمشترين ترك تقييم شراء موثق على المنتجات التي استلموها."] },
+    ],
+  },
+};
+
+const INFO_PAGES: Record<Lang, Record<InfoPageId, { title: string; sections: { heading: string; body: string[] }[] }>> = {
+  en: INFO_PAGES_EN,
+  hi: INFO_PAGES_HI,
+  ar: INFO_PAGES_AR,
+};
+
+const INFO_UI: Record<Lang, { back: string; questions: string; contact: string; openChat: string; who: string; operatedBy: string; reg: string; termsBiz: (n: string, a: string, r: string) => string; privacyBiz: (n: string, a: string) => string }> = {
+  en: {
+    back: "← Back to shop", questions: "Questions?", contact: "Contact Customer Service through Live Chat in the app.",
+    openChat: "Open Live Chat", who: "Who runs sheinmart?", operatedBy: "Operated by", reg: "Registration / NTN",
+    termsBiz: (n, a, r) => `This website is operated by ${n}${a ? `, ${a}` : ""}${r ? ` — Registration / NTN: ${r}` : ""}.`,
+    privacyBiz: (n, a) => `The data controller for this store is ${n}${a ? `, ${a}` : ""}.`,
+  },
+  hi: {
+    back: "← दुकान पर वापस", questions: "कोई सवाल?", contact: "ऐप में Live Chat के ज़रिए कस्टमर सर्विस से संपर्क करें।",
+    openChat: "Live Chat खोलें", who: "sheinmart कौन चलाता है?", operatedBy: "संचालक", reg: "पंजीकरण / NTN",
+    termsBiz: (n, a, r) => `यह वेबसाइट ${n}${a ? `, ${a}` : ""}${r ? ` — पंजीकरण / NTN: ${r}` : ""} द्वारा संचालित है।`,
+    privacyBiz: (n, a) => `इस दुकान का डेटा नियंत्रक ${n}${a ? `, ${a}` : ""} है।`,
+  },
+  ar: {
+    back: "← العودة إلى المتجر", questions: "أسئلة؟", contact: "تواصل مع خدمة العملاء عبر الدردشة المباشرة في التطبيق.",
+    openChat: "فتح الدردشة المباشرة", who: "من يدير sheinmart؟", operatedBy: "يديره", reg: "التسجيل / NTN",
+    termsBiz: (n, a, r) => `يدير هذا الموقع ${n}${a ? `، ${a}` : ""}${r ? ` — التسجيل / NTN: ${r}` : ""}.`,
+    privacyBiz: (n, a) => `المتحكم في بيانات هذا المتجر هو ${n}${a ? `، ${a}` : ""}.`,
+  },
+};
+
 function InfoPage({ page, onBack, onGoSupport }: { page: InfoPageId; onBack: () => void; onGoSupport: () => void }) {
-  const info = INFO_PAGES[page];
+  const { lang } = useUi();
+  const info = INFO_PAGES[lang][page];
+  const iu = INFO_UI[lang];
   // Business identity (Admin → Settings → Business Details): shown only
   // when the Admin has filled in real details; all start empty, so
   // nothing invented ever appears on these pages.
@@ -12237,13 +12346,13 @@ function InfoPage({ page, onBack, onGoSupport }: { page: InfoPageId; onBack: () 
   const hasBiz = bizName !== "" || bizAddress !== "" || bizRegNo !== "";
   return (
     <div className="mx-auto max-w-2xl px-1 py-2">
-      <button type="button" onClick={onBack} className="font-semibold text-[var(--accent)]">← Back to shop</button>
+      <button type="button" onClick={onBack} className="font-semibold text-[var(--accent)]">{iu.back}</button>
       <h1 className="mt-3 text-xl font-bold text-[var(--text)]">{info.title}</h1>
       {page === "terms" && bizName !== "" && (
-        <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">{`This website is operated by ${bizName}${bizAddress ? `, ${bizAddress}` : ""}${bizRegNo ? ` — Registration / NTN: ${bizRegNo}` : ""}.`}</p>
+        <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">{iu.termsBiz(bizName, bizAddress, bizRegNo)}</p>
       )}
       {page === "privacy" && bizName !== "" && (
-        <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">{`The data controller for this store is ${bizName}${bizAddress ? `, ${bizAddress}` : ""}.`}</p>
+        <p className="mt-3 text-sm leading-relaxed text-[var(--dim)]">{iu.privacyBiz(bizName, bizAddress)}</p>
       )}
       <div className="mt-4 space-y-4">
         {info.sections.map((s) => (
@@ -12256,16 +12365,16 @@ function InfoPage({ page, onBack, onGoSupport }: { page: InfoPageId; onBack: () 
         ))}
         {page === "about" && hasBiz && (
           <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-            <h2 className="font-bold text-[var(--text)]">Who runs sheinmart?</h2>
-            {bizName !== "" && (<p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">Operated by {bizName}</p>)}
+            <h2 className="font-bold text-[var(--text)]">{iu.who}</h2>
+            {bizName !== "" && (<p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">{iu.operatedBy} {bizName}</p>)}
             {bizAddress !== "" && (<p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">{bizAddress}</p>)}
-            {bizRegNo !== "" && (<p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">Registration / NTN: {bizRegNo}</p>)}
+            {bizRegNo !== "" && (<p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">{iu.reg}: {bizRegNo}</p>)}
           </section>
         )}
         <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <h2 className="font-bold text-[var(--text)]">Questions?</h2>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">Contact Customer Service through Live Chat in the app.</p>
-          <button type="button" onClick={onGoSupport} className="mt-3 rounded-lg bg-[var(--accent)] px-4 py-2 font-semibold text-[var(--accent-ink)]">Open Live Chat</button>
+          <h2 className="font-bold text-[var(--text)]">{iu.questions}</h2>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--dim)]">{iu.contact}</p>
+          <button type="button" onClick={onGoSupport} className="mt-3 rounded-lg bg-[var(--accent)] px-4 py-2 font-semibold text-[var(--accent-ink)]">{iu.openChat}</button>
         </section>
       </div>
     </div>

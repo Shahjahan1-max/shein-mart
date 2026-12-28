@@ -108,7 +108,7 @@ export const STR = {
   "shop.inStock": { en: "In stock", hi: "स्टॉक में उपलब्ध", ar: "متوفر في المخزون" },
   "shop.deliveryTitle": { en: "Delivery & Returns", hi: "डिलीवरी और रिटर्न", ar: "التوصيل والإرجاع" },
   "shop.codLine": { en: "Cash on Delivery available — pay when your order arrives.", hi: "कैश ऑन डिलीवरी उपलब्ध है — ऑर्डर मिलने पर भुगतान करें।", ar: "الدفع عند الاستلام متاح — ادفع عند وصول طلبك." },
-  "shop.prepaidLine": { en: "Prepaid options (UPI, Bank Transfer, USDT) are verified by Customer Service before dispatch.", hi: "प्रीपेड विकल्प (UPI, बैंक ट्रांसफर, USDT) डिस्पैच से पहले कस्टमर सर्विस द्वारा वेरिफाई किए जाते हैं।", ar: "تتحقق خدمة العملاء من خيارات الدفع المسبق (UPI، التحويل البنكي، USDT) قبل الشحن." },
+  "shop.prepaidLine": { en: "Prepaid options (Bank Transfer, USDT) are verified by Customer Service before dispatch.", hi: "प्रीपेड विकल्प (बैंक ट्रांसफर, USDT) डिस्पैच से पहले कस्टमर सर्विस द्वारा वेरिफाई किए जाते हैं।", ar: "تتحقق خدمة العملاء من خيارات الدفع المسبق (التحويل البنكي، USDT) قبل الشحن." },
   "shop.trackLine": { en: "Every order is tracked from placement to delivery in My Orders.", hi: "हर ऑर्डर प्लेसमेंट से डिलीवरी तक My Orders में ट्रैक होता है।", ar: "يتم تتبع كل طلب من تقديمه حتى توصيله في طلباتي." },
   "shop.returnLine": { en: "Returns or problems? Contact Customer Service from the Support tab.", hi: "रिटर्न या कोई समस्या हो तो Support टैब से कस्टमर सर्विस से संपर्क करें।", ar: "للإرجاع أو أي مشكلة، تواصل مع خدمة العملاء من تبويب الدعم." },
   "track.placed": { en: "Placed", hi: "ऑर्डर दिया गया", ar: "تم الطلب" },
@@ -167,8 +167,8 @@ export const STR = {
     hi: "हर विक्रेता अपने आवेदन के साथ व्यक्तिगत जानकारी, दुकान की जानकारी और एक पहचान दस्तावेज़ (आधार, राशन कार्ड, पैन, वोटर आईडी, पासपोर्ट या राष्ट्रीय पहचान पत्र) जमा करता है, और हमारी ग्राहक सेवा टीम विक्रेता के बिक्री शुरू करने से पहले यह सब जाँचती है।", ar: "يقدّم كل بائع بياناته الشخصية وبيانات متجره ووثيقة هوية (Aadhaar أو بطاقة التموين أو PAN أو بطاقة الناخب أو جواز السفر أو بطاقة الهوية الوطنية) مع طلبه، وتراجع خدمة العملاء لدينا كل ذلك قبل أن يبدأ البائع في البيع."},
   "trust.cod.t": { en: "Pay Your Way", hi: "अपने तरीके से भुगतान" , ar: "ادفع على طريقتك"},
   "trust.cod.d": {
-    en: "Pay in cash when your order arrives, or pay first with UPI, bank transfer or USDT — you choose at checkout.",
-    hi: "ऑर्डर आने पर नकद भुगतान करें, या UPI, बैंक ट्रांसफ़र या USDT से पहले भुगतान करें — चेकआउट पर आपकी पसंद।", ar: "ادفع نقدًا عند وصول طلبك، أو ادفع أولاً عبر UPI أو التحويل البنكي أو USDT — تختار عند إتمام الشراء."},
+    en: "Pay in cash when your order arrives, or pay first with bank transfer or USDT — you choose at checkout.",
+    hi: "ऑर्डर आने पर नकद भुगतान करें, या बैंक ट्रांसफ़र या USDT से पहले भुगतान करें — चेकआउट पर आपकी पसंद।", ar: "ادفع نقدًا عند وصول طلبك، أو ادفع أولاً عبر التحويل البنكي أو USDT — تختار عند إتمام الشراء."},
   "trust.live.t": { en: "Live support from Customer Service", hi: "ग्राहक सेवा से लाइव सहायता" , ar: "دعم مباشر من خدمة العملاء"},
   "trust.live.d": {
     en: "Chat directly with Customer Service inside the Support section and get a reply there. WhatsApp and email are also available.",
@@ -427,8 +427,8 @@ export const STR = {
     en: "Send USDT only on this network to this address:",
     hi: "USDT केवल इस नेटवर्क पर इस पते पर भेजें:", ar: "أرسل USDT فقط على هذه الشبكة إلى هذا العنوان:"},
   "co.payLocalNote": {
-    en: "For UPI / bank account details, please contact Customer Service in Live Chat — then attach your payment proof below.",
-    hi: "UPI / बैंक खाते की जानकारी के लिए Live Chat में Customer Service से संपर्क करें — फिर नीचे अपना भुगतान सबूत लगाएँ।", ar: "للحصول على تفاصيل UPI / الحساب البنكي، يرجى التواصل مع خدمة العملاء في الدردشة المباشرة — ثم أرفق إثبات الدفع أدناه."},
+    en: "For bank account details, please contact Customer Service in Live Chat — then attach your payment proof below.",
+    hi: "बैंक खाते की जानकारी के लिए Live Chat में Customer Service से संपर्क करें — फिर नीचे अपना भुगतान सबूत लगाएँ।", ar: "للحصول على تفاصيل الحساب البنكي، يرجى التواصل مع خدمة العملاء في الدردشة المباشرة — ثم أرفق إثبات الدفع أدناه."},
   "co.payUsdtSetup": {
     en: "USDT payment is being set up — please contact Customer Service in Live Chat to pay.",
     hi: "USDT भुगतान तैयार हो रहा है — भुगतान के लिए Live Chat में Customer Service से संपर्क करें।", ar: "جارٍ إعداد دفع USDT — يرجى التواصل مع خدمة العملاء في الدردشة المباشرة للدفع."},
@@ -724,8 +724,8 @@ export const STR = {
   "w.typeDeposit": { en: "Deposit", hi: "जमा" , ar: "إيداع"},
   "w.typeWithdraw": { en: "Withdraw", hi: "निकासी" , ar: "سحب"},
     "w.ledgerNote": {
-    en: "This wallet is an internal store ledger. Deposit and withdrawal requests are reviewed by Customer Service — the actual bank/UPI transfer happens outside this website, after approval. Your balance updates only after approval.",
-    hi: "यह वॉलेट स्टोर का आंतरिक खाता है। जमा और निकासी अनुरोधों की समीक्षा ग्राहक सेवा करती है — असली बैंक/UPI ट्रांसफर मंज़ूरी के बाद इस वेबसाइट के बाहर किया जाता है। बैलेंस मंज़ूरी के बाद ही बदलता है।", ar: "هذه المحفظة دفتر داخلي للمتجر. تراجع خدمة العملاء طلبات الإيداع والسحب — يتم التحويل البنكي/UPI الفعلي خارج هذا الموقع، بعد الموافقة. يتحدث رصيدك فقط بعد الموافقة."},
+    en: "This wallet is an internal store ledger. Deposit and withdrawal requests are reviewed by Customer Service — the actual bank transfer happens outside this website, after approval. Your balance updates only after approval.",
+    hi: "यह वॉलेट स्टोर का आंतरिक खाता है। जमा और निकासी अनुरोधों की समीक्षा ग्राहक सेवा करती है — असली बैंक ट्रांसफर मंज़ूरी के बाद इस वेबसाइट के बाहर किया जाता है। बैलेंस मंज़ूरी के बाद ही बदलता है।", ar: "هذه المحفظة دفتر داخلي للمتجر. تراجع خدمة العملاء طلبات الإيداع والسحب — يتم التحويل البنكي الفعلي خارج هذا الموقع، بعد الموافقة. يتحدث رصيدك فقط بعد الموافقة."},
   "w.sent": { en: "Request submitted — pending Customer Service approval.", hi: "अनुरोध भेजा गया — ग्राहक सेवा की मंज़ूरी लंबित।" , ar: "تم إرسال الطلب — بانتظار موافقة خدمة العملاء."},
   "w.exceeds": { en: "Amount cannot exceed your available balance.", hi: "राशि उपलब्ध बैलेंस से ज़्यादा नहीं हो सकती।" , ar: "لا يمكن أن يتجاوز المبلغ رصيدك المتاح."},
 
@@ -737,8 +737,8 @@ export const STR = {
   "dep.copied": { en: "Copied ✓", hi: "कॉपी हो गया ✓" , ar: "تم النسخ ✓"},
   "dep.sendOnly": { en: "⚠ Only USDT · {network}", hi: "⚠ केवल USDT · {network}" , ar: "⚠ USDT فقط · {network}"},
   "dep.local": {
-    en: "For a local deposit, please contact Customer Service to get the local account number or UPI ID.",
-    hi: "स्थानीय जमा के लिए, स्थानीय खाता नंबर या UPI आईडी पाने के लिए कृपया ग्राहक सेवा से संपर्क करें।", ar: "للإيداع المحلي، يرجى التواصل مع خدمة العملاء للحصول على رقم الحساب المحلي أو معرّف UPI."},
+    en: "For a local deposit, please contact Customer Service to get the local account number.",
+    hi: "स्थानीय जमा के लिए, स्थानीय खाता नंबर पाने के लिए कृपया ग्राहक सेवा से संपर्क करें।", ar: "للإيداع المحلي، يرجى التواصل مع خدمة العملاء للحصول على رقم الحساب المحلي."},
   "dep.contact": { en: "Contact Customer Service", hi: "ग्राहक सेवा से संपर्क करें" , ar: "تواصل مع خدمة العملاء"},
   "dep.localNoteField": { en: "Local Deposit Note", hi: "स्थानीय जमा नोट" , ar: "ملاحظة الإيداع المحلي"},
   "dep.localNoteHint": {
@@ -1036,7 +1036,7 @@ export const STR = {
   "foot.address": { en: "Business address", hi: "व्यवसाय का पता" , ar: "عنوان العمل"},
   "foot.contactSoon": { en: "Contact details coming soon — reach us anytime via Live Chat.", hi: "संपर्क विवरण जल्द आ रहा है — लाइव चैट से कभी भी संपर्क करें।" , ar: "تفاصيل الاتصال قريباً — تواصل معنا في أي وقت عبر الدردشة المباشرة."},
   "foot.rights": { en: "All rights reserved.", hi: "सर्वाधिकार सुरक्षित।" , ar: "جميع الحقوق محفوظة."},
-  "foot.payments": { en: "We accept Cash on Delivery, UPI, Bank Transfer and USDT.", hi: "हम कैश ऑन डिलीवरी, UPI, बैंक ट्रांसफर और USDT स्वीकार करते हैं।" , ar: "نقبل الدفع عند الاستلام وUPI والتحويل البنكي وUSDT."},
+  "foot.payments": { en: "We accept Cash on Delivery, Bank Transfer and USDT.", hi: "हम कैश ऑन डिलीवरी, बैंक ट्रांसफर और USDT स्वीकार करते हैं।" , ar: "نقبل الدفع عند الاستلام والتحويل البنكي وUSDT."},
 
   "adm.sec.overview": { en: "Dashboard Overview", hi: "डैशबोर्ड अवलोकन" , ar: "نظرة عامة على لوحة التحكم"},
       "adm.viewAll": { en: "View All", hi: "सभी देखें" , ar: "عرض الكل"},
