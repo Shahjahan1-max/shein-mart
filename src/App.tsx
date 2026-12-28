@@ -2163,7 +2163,7 @@ function ShopView({
           role="status"
           className="fixed inset-x-3 bottom-[4.75rem] z-50 mx-auto flex max-w-xl items-center gap-3 rounded-xl bg-[var(--accent)] px-4 py-3 text-[var(--accent-ink)] shadow-xl sm:bottom-6"
         >
-          <span aria-hidden className="text-lg leading-none">🛒</span>
+          <span aria-hidden className="flex leading-none">✓</span>
           <p className="min-w-0 flex-1 text-sm font-semibold leading-snug">
             <span className="line-clamp-1">{cartToast}</span>
             {t("shop.addedToCart")}
@@ -3652,20 +3652,20 @@ function SellerApplicationForm({ onDone, convertUser }: { onDone: (u?: NonNullab
               <FieldError msg={errFor("country")} />
             </Field>
             <Field label={t("sa.fullName")}>
-              <input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className={errInputCls(!!errFor("name"))} aria-label="Seller full name" />
+              <input autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className={errInputCls(!!errFor("name"))} aria-label="Seller full name" />
               <FieldError msg={errFor("name")} />
             </Field>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t("acc.emailOpt")}>
-                <input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} placeholder="name@gmail.com" className={errInputCls(!!errFor("email"))} aria-label="Seller email" />
+                <input type="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} placeholder="name@gmail.com" className={errInputCls(!!errFor("email"))} aria-label="Seller email" />
                 <FieldError msg={errFor("email")} />
               </Field>
               <Field label={t("sa.password")}>
-                <span className="flex gap-1"><input type={showSellerPw ? "text" : "password"} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} className={`${errInputCls(!!errFor("password"))} min-w-0 flex-1`} aria-label="Seller password" /><button type="button" aria-label="Show or hide password" onClick={() => setShowSellerPw(!showSellerPw)} className="shrink-0 rounded-lg border border-[var(--border)] px-2.5">{showSellerPw ? aEyeOff : aEye}</button></span>
+                <span className="flex gap-1"><input type={showSellerPw ? "text" : "password"} autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} className={`${errInputCls(!!errFor("password"))} min-w-0 flex-1`} aria-label="Seller password" /><button type="button" aria-label="Show or hide password" onClick={() => setShowSellerPw(!showSellerPw)} className="shrink-0 rounded-lg border border-[var(--border)] px-2.5">{showSellerPw ? aEyeOff : aEye}</button></span>
                 <FieldError msg={errFor("password")} />
               </Field>
               <Field label={t("sa.phone")}>
-                <span className="flex gap-1.5"><span aria-hidden className="flex shrink-0 items-center rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 text-sm font-bold text-[var(--text)]">{clientPhoneSpec(f.country) ? `+${clientPhoneSpec(f.country)!.dial}` : "+—"}</span><input inputMode="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder={phonePlaceholder(f.country)} className={`${errInputCls(!!errFor("phone"))} min-w-0 flex-1`} aria-label="Seller mobile number" /></span>
+                <span className="flex gap-1.5"><span aria-hidden className="flex shrink-0 items-center rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 text-sm font-bold text-[var(--text)]">{clientPhoneSpec(f.country) ? `+${clientPhoneSpec(f.country)!.dial}` : "+—"}</span><input inputMode="tel" autoComplete="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder={phonePlaceholder(f.country)} className={`${errInputCls(!!errFor("phone"))} min-w-0 flex-1`} aria-label="Seller mobile number" /></span>
                 <FieldError msg={errFor("phone")} />
               </Field>
               <Field label={t("sa.dob")}>
@@ -3933,9 +3933,9 @@ function ChangeMyPasswordPanel({ userId, onDone }: { userId: number; onDone?: ()
       <p className="mt-1 text-sm text-[var(--dim)]">{t("cp.sub")}</p>
       {touched && errs().length > 0 && <div className="mt-3"><ValidationSummary sectionLabel={t("cp.title")} items={errs().map((e) => ({ label: e.label, msg: e.msg }))} /></div>}
       <div className="mt-3 grid gap-3 sm:grid-cols-3">
-        <Field label={t("cp.current")}><input type="password" value={f.currentPassword} onChange={(e) => setF({ ...f, currentPassword: e.target.value })} className={errInputCls(!!errFor("currentPassword"))} aria-label="Your current password" /><FieldError msg={errFor("currentPassword")} /></Field>
-        <Field label={t("cp.new")}><input type="password" value={f.newPassword} onChange={(e) => setF({ ...f, newPassword: e.target.value })} className={errInputCls(!!errFor("newPassword"))} aria-label="Your new password" /><FieldError msg={errFor("newPassword")} /></Field>
-        <Field label={t("cp.confirm")}><input type="password" value={f.confirmPassword} onChange={(e) => setF({ ...f, confirmPassword: e.target.value })} className={errInputCls(!!errFor("confirmPassword"))} aria-label="Confirm your new password" /><FieldError msg={errFor("confirmPassword")} /></Field>
+        <Field label={t("cp.current")}><input type="password" autoComplete="current-password" value={f.currentPassword} onChange={(e) => setF({ ...f, currentPassword: e.target.value })} className={errInputCls(!!errFor("currentPassword"))} aria-label="Your current password" /><FieldError msg={errFor("currentPassword")} /></Field>
+        <Field label={t("cp.new")}><input type="password" autoComplete="new-password" value={f.newPassword} onChange={(e) => setF({ ...f, newPassword: e.target.value })} className={errInputCls(!!errFor("newPassword"))} aria-label="Your new password" /><FieldError msg={errFor("newPassword")} /></Field>
+        <Field label={t("cp.confirm")}><input type="password" autoComplete="new-password" value={f.confirmPassword} onChange={(e) => setF({ ...f, confirmPassword: e.target.value })} className={errInputCls(!!errFor("confirmPassword"))} aria-label="Confirm your new password" /><FieldError msg={errFor("confirmPassword")} /></Field>
       </div>
       {serverErr && <p role="alert" className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-rose-600">{aWarn} {serverErr}</p>}
       {ok && <p role="status" className="mt-2 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {ok}</p>}
@@ -5035,46 +5035,46 @@ function AccountView({
           )}
           {mode !== "login" && (
             <Field label={t("acc.name")}>
-              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={errInputCls(!!authErrFor("name"))} aria-label="Your name" />
+              <input autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={errInputCls(!!authErrFor("name"))} aria-label="Your name" />
               <FieldError msg={authErrFor("name")} />
             </Field>
           )}
           {mode === "admin" ? (
             <Field label={t("acc.email")}>
-              <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="name@gmail.com" className={errInputCls(!!authErrFor("email"))} aria-label="Email address" />
+              <input type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="name@gmail.com" className={errInputCls(!!authErrFor("email"))} aria-label="Email address" />
               <FieldError msg={authErrFor("email")} />
             </Field>
           ) : mode === "login" ? (
             method === "gmail" ? (
               <Field label={t("auth.identifierGmail")}>
-                <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="name@gmail.com" className={errInputCls(!!authErrFor("email"))} aria-label="Gmail or email address" />
+                <input type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="name@gmail.com" className={errInputCls(!!authErrFor("email"))} aria-label="Gmail or email address" />
                 <FieldError msg={authErrFor("email")} />
               </Field>
             ) : (
               <Field label={t("auth.identifierMobile")}>
-                <input inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="98XXX XXXXX / 03XX XXXXXXX" className={errInputCls(!!authErrFor("phone"))} aria-label="Mobile number" />
+                <input inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="98XXX XXXXX / 03XX XXXXXXX" className={errInputCls(!!authErrFor("phone"))} aria-label="Mobile number" />
                 <FieldError msg={authErrFor("phone")} />
               </Field>
             )
           ) : method === "gmail" ? (
             <>
               <Field label={t("auth.identifierGmail")}>
-                <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="name@gmail.com" className={errInputCls(!!authErrFor("email"))} aria-label="Gmail or email address" />
+                <input type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="name@gmail.com" className={errInputCls(!!authErrFor("email"))} aria-label="Gmail or email address" />
                 <FieldError msg={authErrFor("email")} />
               </Field>
               <Field label={t("acc.mobileOpt")}>
-                <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} inputMode="tel" placeholder={phonePlaceholder(form.country)} className={errInputCls(!!authErrFor("phone"))} aria-label="Mobile number optional" />
+                <input autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} inputMode="tel" placeholder={phonePlaceholder(form.country)} className={errInputCls(!!authErrFor("phone"))} aria-label="Mobile number optional" />
                 <FieldError msg={authErrFor("phone")} />
               </Field>
             </>
           ) : (
             <>
               <Field label={t("acc.mobileReq")}>
-                <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} inputMode="tel" placeholder={phonePlaceholder(form.country)} className={errInputCls(!!authErrFor("phone"))} aria-label="Mobile number" />
+                <input autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} inputMode="tel" placeholder={phonePlaceholder(form.country)} className={errInputCls(!!authErrFor("phone"))} aria-label="Mobile number" />
                 <FieldError msg={authErrFor("phone")} />
               </Field>
               <Field label={t("acc.emailOpt")}>
-                <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="name@gmail.com" className={errInputCls(!!authErrFor("email"))} aria-label="Gmail or email optional" />
+                <input type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="name@gmail.com" className={errInputCls(!!authErrFor("email"))} aria-label="Gmail or email optional" />
                 <FieldError msg={authErrFor("email")} />
               </Field>
             </>
@@ -5085,7 +5085,7 @@ function AccountView({
             </p>
           )}
           <Field label={t("acc.password")}>
-            <span className="flex gap-1"><input type={showAuthPw ? "text" : "password"} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className={`${errInputCls(!!authErrFor("password"))} min-w-0 flex-1`} aria-label="Password" /><button type="button" aria-label="Show or hide password" onClick={() => setShowAuthPw(!showAuthPw)} className="shrink-0 rounded-lg border border-[var(--border)] px-2.5">{showAuthPw ? aEyeOff : aEye}</button></span>
+            <span className="flex gap-1"><input type={showAuthPw ? "text" : "password"} autoComplete={mode === "login" || mode === "admin" ? "current-password" : "new-password"} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className={`${errInputCls(!!authErrFor("password"))} min-w-0 flex-1`} aria-label="Password" /><button type="button" aria-label="Show or hide password" onClick={() => setShowAuthPw(!showAuthPw)} className="shrink-0 rounded-lg border border-[var(--border)] px-2.5">{showAuthPw ? aEyeOff : aEye}</button></span>
             <FieldError msg={authErrFor("password")} />
           </Field>
           {mode === "login" && (
@@ -5108,7 +5108,7 @@ function AccountView({
                     <>
                       <div className="mt-2">
                         <Field label={t("fp.identifier")}>
-                          <input value={forgotId} onChange={(e) => setForgotId(e.target.value)} placeholder="name@gmail.com / mobile number" className={inputCls} aria-label="Gmail or mobile number for password reset" />
+                          <input autoComplete="username" value={forgotId} onChange={(e) => setForgotId(e.target.value)} placeholder="name@gmail.com / mobile number" className={inputCls} aria-label="Gmail or mobile number for password reset" />
                         </Field>
                         {forgotErr && <p role="alert" className="mt-1 flex items-center gap-1 text-xs font-semibold text-rose-600">{aWarn} {forgotErr}</p>}
                       </div>
@@ -5119,17 +5119,17 @@ function AccountView({
                         <p className="mt-1 text-[11px] leading-snug text-[var(--dim)]">{t("fp.storeHelp")}</p>
                       </div>
                       <div className="mt-2">
-                        <Field label="New Password (choose your own)">
-                          <input type="password" value={forgotNewPw} onChange={(e) => setForgotNewPw(e.target.value)} className={inputCls} aria-label="New password for password reset" />
+                        <Field label={t("fp.newPw")}>
+                          <input type="password" autoComplete="new-password" value={forgotNewPw} onChange={(e) => setForgotNewPw(e.target.value)} className={inputCls} aria-label="New password for password reset" />
                         </Field>
                       </div>
                       <div className="mt-2">
-                        <Field label="Confirm New Password">
-                          <input type="password" value={forgotNewPw2} onChange={(e) => setForgotNewPw2(e.target.value)} className={inputCls} aria-label="Confirm new password for password reset" />
+                        <Field label={t("fp.confirmPw")}>
+                          <input type="password" autoComplete="new-password" value={forgotNewPw2} onChange={(e) => setForgotNewPw2(e.target.value)} className={inputCls} aria-label="Confirm new password for password reset" />
                         </Field>
-                        <p className="mt-1 text-[11px] leading-snug text-[var(--dim)]">After approval, sign in with this password.</p>
+                        <p className="mt-1 text-[11px] leading-snug text-[var(--dim)]">{t("fp.afterApproval")}</p>
                       </div>
-                      <button type="button" disabled={forgotMut.isPending} onClick={() => { const v = forgotId.trim(); const okId = v.includes("@") ? isEmailOk(v) : phoneValidForCountry(v, null); if (!okId) { setForgotErr(t("fp.identifierMissing")); return; } if (!forgotNewPw || forgotNewPw.length < 8) { setForgotErr("New Password must be at least 8 characters."); return; } if (forgotNewPw !== forgotNewPw2) { setForgotErr("New Password and Confirm Password do not match."); return; } setForgotErr(null); forgotMut.mutate(); }} className={primaryBtn + " mt-2 w-full py-2 text-[13px]"}>{t("fp.submit")}</button>
+                      <button type="button" disabled={forgotMut.isPending} onClick={() => { const v = forgotId.trim(); const okId = v.includes("@") ? isEmailOk(v) : phoneValidForCountry(v, null); if (!okId) { setForgotErr(t("fp.identifierMissing")); return; } if (!forgotNewPw || forgotNewPw.length < 8) { setForgotErr(t("fp.pwShort")); return; } if (forgotNewPw !== forgotNewPw2) { setForgotErr(t("fp.pwMismatch")); return; } setForgotErr(null); forgotMut.mutate(); }} className={primaryBtn + " mt-2 w-full py-2 text-[13px]"}>{t("fp.submit")}</button>
                     </>
                   )}
                 </div>
@@ -5535,7 +5535,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                 <p className="text-sm font-bold text-[var(--text)]">⏸ {!depositsOn ? t("dep.off") : t("pm.depUnavailable")}</p>
                 {onGoSupport && (
                   <button type="button" onClick={onGoSupport} className={primaryBtn + " mt-3"}>
-                    💬 {t("dep.contact")}
+                    {t("dep.contact")}
                   </button>
                 )}
               </div>
@@ -5579,7 +5579,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                       <p className="min-w-0 flex-1 text-sm font-medium leading-relaxed text-[var(--text)]">{(settingsQ.data?.localDepositNote ?? "").trim() ? settingsQ.data!.localDepositNote : t("dep.local")}</p>
                       {onGoSupport && (
                         <button type="button" onClick={onGoSupport} className={ghostBtn + " shrink-0 self-start px-3 py-1.5 text-[13px] sm:self-auto"}>
-                          💬 {t("dep.contact")}
+                          {t("dep.contact")}
                         </button>
                       )}
                     </div>
@@ -5617,7 +5617,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                     <p className="mt-1 text-[11px] leading-snug text-[var(--dim)]">{t("dep.shotHint")}</p>
                     {depShot && (
                       <span className="mt-1.5 flex w-fit max-w-full items-center gap-1 rounded-lg bg-[var(--surface-alt)] px-2 py-1 text-xs font-semibold text-[var(--text)]">
-                        <span className="truncate">📷 {depShot.fileName} — {t("dep.shotAttached")}</span>
+                        <span className="truncate">{depShot.fileName} — {t("dep.shotAttached")}</span>
                         <button type="button" aria-label="Remove payment screenshot" onClick={() => setDepShot(null)} className="shrink-0 px-1 font-bold text-rose-600">
                           ✕
                         </button>
@@ -5643,7 +5643,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
               <p className="text-sm font-bold text-[var(--text)]">⏸ {t("pm.wdUnavailable")}</p>
               {onGoSupport && (
                 <button type="button" onClick={onGoSupport} className={primaryBtn + " mt-3"}>
-                  💬 {t("dep.contact")}
+                  {t("dep.contact")}
                 </button>
               )}
             </div>
@@ -6391,7 +6391,7 @@ function SellerView({
             onClick={onGoSupport}
             className="w-full rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--accent-strong)]"
           >
-            💬 {t("verif.contactSupport")}
+            {t("verif.contactSupport")}
           </button>
         )}
       </div>
@@ -6811,7 +6811,7 @@ function SellerView({
           <p className="text-sm text-[var(--dim)]">{t("plan.sub")}</p>
           {plan && (
             <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-sm">
-              <span className="text-sm text-[var(--text)]">👛 {t("plan.walletBalance")}: <strong>{fmtExact(plan.availableBalance)}</strong></span>
+              <span className="text-sm text-[var(--text)]">{t("plan.walletBalance")}: <strong>{fmtExact(plan.availableBalance)}</strong></span>
               <span className="text-sm text-[var(--text)]">{plan.productLimit === null ? t("plan.usageUnlimited").replace("{used}", String(plan.productsUsed)) : t("plan.usage").replace("{used}", String(plan.productsUsed)).replace("{limit}", String(plan.productLimit))}</span>
               {plan.expiresAt && <span className="text-sm text-[var(--dim)]">{t("plan.expires").replace("{date}", new Date(plan.expiresAt).toLocaleDateString())}</span>}
               <button type="button" onClick={() => setTab("wallet")} className="ml-auto text-sm font-bold text-[var(--accent)]">{t("seller.goWallet")} →</button>
@@ -6838,8 +6838,8 @@ function SellerView({
                   </p>
                   {c.priceUsd > 0 && <p className="mt-0.5 text-xs text-[var(--dim)]">{t("plan.walletPrice").replace("{inr}", fmtExact(c.priceInr))}</p>}
                   <ul className="mt-3 flex flex-col gap-1.5 text-sm text-[var(--text)]">
-                    <li>📦 {c.limit === null ? t("plan.unlimited") : `${c.limit} ${t("plan.products")}`}</li>
-                    <li>💰 {c.bonus === 0 ? t("plan.bonusNone") : t("plan.bonus").replace("{pct}", String(c.bonus))}</li>
+                    <li>{c.limit === null ? t("plan.unlimited") : `${c.limit} ${t("plan.products")}`}</li>
+                    <li>{c.bonus === 0 ? t("plan.bonusNone") : t("plan.bonus").replace("{pct}", String(c.bonus))}</li>
                     <li>📅 {c.priceUsd === 0 ? t("plan.noExpiry") : t("plan.validity")}</li>
                   </ul>
                   <div className="mt-4">
@@ -6859,7 +6859,7 @@ function SellerView({
                       {buyResult.kind === "insufficient" && (
                         <>
                           <p className="mt-1.5">{t("plan.shortfall").replace("{amount}", fmtExact(buyResult.shortfall))}</p>
-                          <button type="button" onClick={() => { setWalletDepositPrefill({ amountInr: buyResult.shortfall, note: t("plan.depNote") }); setTab("wallet"); }} className="mt-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)]">💰 {t("sord.depositHere").replace("{amount}", fmtExact(buyResult.shortfall))}</button>
+                          <button type="button" onClick={() => { setWalletDepositPrefill({ amountInr: buyResult.shortfall, note: t("plan.depNote") }); setTab("wallet"); }} className="mt-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)]">{t("sord.depositHere").replace("{amount}", fmtExact(buyResult.shortfall))}</button>
                         </>
                       )}
                     </div>
@@ -7519,7 +7519,7 @@ function CustomerChatPanel({ adminId, userId, customerName }: { adminId: number;
   return (
     <div ref={panelRef} className="mt-4 scroll-mt-[calc(var(--header-h,3.5rem)+1rem)] rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
       <h4 className="flex flex-wrap items-center gap-2 font-display font-bold text-[var(--text)]">
-        💬 {t("chat.withCustomer")} — {customerName}
+        {t("chat.withCustomer")} — {customerName}
         {lastMsg?.sender === "customer" && <span className="rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">{t("chat.waiting")}</span>}
       </h4>
       {deletedMsg && <p role="status" className="mt-2 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {deletedMsg}</p>}
@@ -7539,7 +7539,7 @@ function CustomerChatPanel({ adminId, userId, customerName }: { adminId: number;
         <button type="submit" aria-label={`Send reply to ${customerName}`} disabled={(!draft.trim() && !pendingAtt) || send.isPending} className={primaryBtn + " shrink-0"}>{t("adm.send")}</button>
       </form>
       {messages.length > 0 && !confirmingDelete && (
-        <button type="button" aria-label={`Delete chat conversation with ${customerName}`} onClick={() => { setConfirmingDelete(true); setDeleteErr(null); setDeletedMsg(null); }} className="mt-3 text-sm font-bold text-rose-600">🗑 {t("chat.deleteBtn")}</button>
+        <button type="button" aria-label={`Delete chat conversation with ${customerName}`} onClick={() => { setConfirmingDelete(true); setDeleteErr(null); setDeletedMsg(null); }} className="mt-3 text-sm font-bold text-rose-600">{t("chat.deleteBtn")}</button>
       )}
       {confirmingDelete && (
         <div className="mt-3 rounded-xl border-2 border-rose-300 bg-[var(--danger-bg)] p-3">
@@ -7633,7 +7633,7 @@ function OrderPaymentProofView({ orderId, adminId }: { orderId: number; adminId:
         <div className="flex flex-col gap-2">
           <img src={url} alt={name} className="max-h-64 w-auto max-w-full rounded-lg border border-[var(--border)] object-contain" />
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-semibold text-[var(--dim)]">📷 {name}{q.data?.size ? ` · ${formatBytes(q.data.size)}` : ""}</span>
+            <span className="font-semibold text-[var(--dim)]">{name}{q.data?.size ? ` · ${formatBytes(q.data.size)}` : ""}</span>
             <a href={url} download={name} target="_blank" rel="noreferrer" aria-label={`${t("adm.download")}: ${name}`} className="font-bold text-[var(--accent)]">
               {t("adm.download")}
             </a>
@@ -7680,7 +7680,7 @@ function DepositScreenshotView({ txId, adminId }: { txId: number; adminId: numbe
         <div className="flex flex-col gap-2">
           <img src={url} alt={name} className="max-h-64 w-auto max-w-full rounded-lg border border-[var(--border)] object-contain" />
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-semibold text-[var(--dim)]">📷 {name}{q.data?.size ? ` · ${formatBytes(q.data.size)}` : ""}</span>
+            <span className="font-semibold text-[var(--dim)]">{name}{q.data?.size ? ` · ${formatBytes(q.data.size)}` : ""}</span>
             <a href={url} download={name} target="_blank" rel="noreferrer" aria-label={`${t("adm.download")}: ${name}`} className="font-bold text-[var(--accent)]">
               {t("adm.download")}
             </a>
@@ -7778,6 +7778,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const [visitAddMsg, setVisitAddMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [viewer, setViewer] = useState<{ sellerId: number; kind: DocKind; label: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ id: number; role: "seller" | "buyer"; title: string; detail: string } | null>(null);
+  const [reviewConfirm, setReviewConfirm] = useState<{ sellerId: number; decision: "approved" | "rejected"; name: string; storeName?: string | null; reason?: string; detail: boolean } | null>(null);
   const [deleteMsg, setDeleteMsg] = useState<string | null>(null);
   const [creditAmount, setCreditAmount] = useState("");
   const [creditNote, setCreditNote] = useState("Manual credit");
@@ -8119,7 +8120,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   // tab, so the gate works identically everywhere the order appears.
   const renderPaymentGate = (o: Order) => (
     <div className="mt-2 rounded-xl bg-[var(--amber-bg)] px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
-      <p className="text-xs font-bold text-[var(--text)]">💳 {t("paygate.title")}</p>
+      <p className="text-xs font-bold text-[var(--text)]">{t("paygate.title")}</p>
       <p className="mt-0.5 text-xs text-[var(--dim)]">{t("paygate.adminNote")}</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button type="button" aria-label={`Verify payment for order ${o.id}`} disabled={reviewPayment.isPending} onClick={() => reviewPayment.mutate({ orderId: o.id, decision: "verify" })} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50">✓ {t("paygate.verifyBtn")}</button>
@@ -8321,7 +8322,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     onError: (e) => setDepServerErr(String(e)),
   });
   const reply = useMutation({ mutationFn: (ticketId: number) => api.replyTicket({ adminId: user!.id, ticketId, reply: replyDraft[ticketId] ?? "", status: "Answered" }), onSuccess: (_r, ticketId) => { queryClient.invalidateQueries({ queryKey: ["admin-overview"] }); markSeen.mutate({ kind: "ticket", refId: ticketId }); } });
-  const review = useMutation({ mutationFn: (args: { sellerId: number; decision: "approved" | "rejected" }) => api.reviewSeller({ adminId: user!.id, ...args }), onSuccess: invalidateAdmin });
+  const review = useMutation({ mutationFn: (args: { sellerId: number; decision: "approved" | "rejected" }) => api.reviewSeller({ adminId: user!.id, ...args }), onSuccess: () => { invalidateAdmin(); setReviewConfirm(null); } });
   const reviewDetail = useMutation({
     mutationFn: (args: { sellerId: number; decision: "approved" | "rejected"; reason?: string }) => api.reviewSeller({ adminId: user!.id, ...args }),
     onSuccess: (_res, args) => {
@@ -8329,6 +8330,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
       queryClient.invalidateQueries({ queryKey: ["seller-notices"] });
       setVerifyMsg({ sellerId: args.sellerId, ok: true, text: args.decision === "approved" ? t("adm.verifyOk") : t("adm.rejectOk") });
       setRejectReason("");
+      setReviewConfirm(null);
     },
     onError: (e) => setVerifyMsg({ sellerId: selectedSellerId ?? 0, ok: false, text: String((e as Error).message ?? e) }),
   });
@@ -8537,10 +8539,10 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         <button type="button" aria-label={`Set a new password for ${target.name}`} aria-expanded={directPwOpen === target.id} onClick={() => setDirectPwOpen(directPwOpen === target.id ? null : target.id)} className="font-display text-sm font-bold text-[var(--accent)]">{t("adm.setPwOpen")}</button>
         {directPwOpen === target.id && (
           <form className="mt-3" onSubmit={(e) => { e.preventDefault(); if (!d.newPassword) { setDirectPwResult({ userId: target.id, ok: false, text: t("cp.val.newMissing") }); return; } if (d.newPassword.length < 8) { setDirectPwResult({ userId: target.id, ok: false, text: t("adm.val.newPwShort") }); return; } if (d.newPassword !== d.confirmPassword) { setDirectPwResult({ userId: target.id, ok: false, text: t("cp.val.mismatch") }); return; } setUserPw.mutate(target.id); }}>
-            <h4 className="font-display font-bold text-[var(--text)]">🔑 {t("adm.setPwTitle")} — {target.name}</h4>
+            <h4 className="font-display font-bold text-[var(--text)]">{t("adm.setPwTitle")} — {target.name}</h4>
             <p className="mt-1 text-xs leading-snug text-[var(--dim)]">{t("adm.setPwSub")}</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <Field label={t("cp.new")}><span className="flex gap-1"><input type={showTypedPw ? "text" : "password"} value={d.newPassword} onChange={(e) => setDirectPwDraft({ ...directPwDraft, [target.id]: { ...d, newPassword: e.target.value } })} className={inputCls} aria-label={`New password for ${target.name}`} /><button type="button" aria-label="Show or hide the new password while typing" onClick={() => setShowTypedPw(!showTypedPw)} className="shrink-0 rounded-lg border border-[var(--border)] px-2.5">{showTypedPw ? "🙈" : "👁️"}</button></span></Field>
+              <Field label={t("cp.new")}><span className="flex gap-1"><input type={showTypedPw ? "text" : "password"} value={d.newPassword} onChange={(e) => setDirectPwDraft({ ...directPwDraft, [target.id]: { ...d, newPassword: e.target.value } })} className={inputCls} aria-label={`New password for ${target.name}`} /><button type="button" aria-label="Show or hide the new password while typing" onClick={() => setShowTypedPw(!showTypedPw)} className="shrink-0 rounded-lg border border-[var(--border)] px-2.5">{showTypedPw ? aEyeOff : aEye}</button></span></Field>
               <Field label={t("cp.confirm")}><input type={showTypedPw ? "text" : "password"} value={d.confirmPassword} onChange={(e) => setDirectPwDraft({ ...directPwDraft, [target.id]: { ...d, confirmPassword: e.target.value } })} className={inputCls} aria-label={`Confirm new password for ${target.name}`} /></Field>
             </div>
             {res && (res.ok ? <p role="status" className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900">✓ {res.text}</p> : <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {res.text}</p>)}
@@ -8648,7 +8650,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 {bulkServerErr && <p role="alert" className="mt-3 text-sm font-semibold text-rose-600">⚠ {bulkServerErr}</p>}
                 {bulkApplied && <p role="status" className="mt-3 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {bulkApplied}</p>}
                 <div className="mt-4 flex flex-wrap gap-2">
-                  <button type="submit" disabled={previewBulk.isPending} className={primaryBtn}>{previewBulk.isPending ? t("bulk.previewing") : `👁 ${t("bulk.previewBtn")}`}</button>
+                  <button type="submit" disabled={previewBulk.isPending} className={primaryBtn}>{previewBulk.isPending ? t("bulk.previewing") : `${t("bulk.previewBtn")}`}</button>
                 </div>
               </form>
               {bulkPreview && (
@@ -8868,7 +8870,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     const uses = f.ledger.filter((e) => e.direction === "debit" && (e.status === "completed" || e.status === "paid" || (e.kind === "order_payment_held" && e.status === "pending")));
     return (
       <section aria-label={t("stmt.title")} className="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-        <h4 className="font-display font-bold text-[var(--text)]">🧾 {t("stmt.title")}</h4>
+        <h4 className="font-display font-bold text-[var(--text)]">{t("stmt.title")}</h4>
         <div className="mt-3 grid grid-cols-3 gap-3">
           <div className="rounded-xl bg-[var(--surface-alt)] p-3 text-center">
             <p className="font-display text-base font-extrabold text-[var(--text)] sm:text-lg">{fmtExact(f.totalCreditsCompleted)}</p>
@@ -9153,7 +9155,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
           {themeMsg && <p role="status" className="mt-3 rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {themeMsg}</p>}
         </section>
         <section aria-label={t("theme.title")} className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-          <h4 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-[var(--text)]">🎨 {t("theme.title")}</h4>
+          <h4 className="flex flex-wrap items-center gap-2 font-display text-base font-bold text-[var(--text)]">{t("theme.title")}</h4>
           <p className="mt-1 text-sm text-[var(--dim)]">{t("theme.sub")}</p>
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" role="radiogroup" aria-label={t("theme.title")}>
             {schemes.map((s) => (
@@ -9275,7 +9277,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     const canManage = resetRequests.data?.viewerCanManageOthers ?? false;
     return (
       <div className="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-        <h4 className="flex flex-wrap items-center gap-2 font-display font-bold text-[var(--text)]">🔑 {t(titleKey)} ({list.filter((r) => r.status === "pending").length} pending)
+        <h4 className="flex flex-wrap items-center gap-2 font-display font-bold text-[var(--text)]">{t(titleKey)} ({list.filter((r) => r.status === "pending").length} pending)
           {list.filter((r) => r.status === "pending").length > 0 && <span className="rounded-full bg-[var(--alert)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert-ink)]">{list.filter((r) => r.status === "pending").length}</span>}
         </h4>
         <p className="mt-1 text-xs leading-snug text-[var(--dim)]">{t("adm.resetRequestsSub")}</p>
@@ -9302,7 +9304,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                     <p className="mt-2 rounded-lg bg-[var(--surface-alt)] px-2 py-1.5 text-xs text-[var(--dim)]">You do not have permission to do this.</p>
                   ) : resetOpenId === r.id ? (
                     <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                      <Field label={t("cp.new")}><span className="flex gap-1"><input type={showTypedPw ? "text" : "password"} value={draft.newPassword} onChange={(e) => setResetPwDraft({ ...resetPwDraft, [r.id]: { ...draft, newPassword: e.target.value } })} className={inputCls} aria-label={`New password for ${r.name}`} /><button type="button" aria-label="Show or hide the new password while typing" onClick={() => setShowTypedPw(!showTypedPw)} className="shrink-0 rounded-lg border border-[var(--border)] px-2.5">{showTypedPw ? "🙈" : "👁️"}</button></span></Field>
+                      <Field label={t("cp.new")}><span className="flex gap-1"><input type={showTypedPw ? "text" : "password"} value={draft.newPassword} onChange={(e) => setResetPwDraft({ ...resetPwDraft, [r.id]: { ...draft, newPassword: e.target.value } })} className={inputCls} aria-label={`New password for ${r.name}`} /><button type="button" aria-label="Show or hide the new password while typing" onClick={() => setShowTypedPw(!showTypedPw)} className="shrink-0 rounded-lg border border-[var(--border)] px-2.5">{showTypedPw ? aEyeOff : aEye}</button></span></Field>
                       <Field label={t("cp.confirm")}><input type="password" value={draft.confirmPassword} onChange={(e) => setResetPwDraft({ ...resetPwDraft, [r.id]: { ...draft, confirmPassword: e.target.value } })} className={inputCls} aria-label={`Confirm new password for ${r.name}`} /></Field>
                       <div className="flex flex-wrap gap-2 sm:col-span-2">
                         <button type="button" aria-label={`Complete password reset for ${r.name}`} disabled={completeReset.isPending} onClick={() => { if (!draft.newPassword || draft.newPassword.length < 8) { setResetReqErr(t("adm.val.newPwShort")); return; } if (draft.confirmPassword !== draft.newPassword) { setResetReqErr(t("adm.val.confirmMismatch")); return; } setResetReqErr(null); completeReset.mutate({ requestId: r.id, newPassword: draft.newPassword }); }} className={primaryBtn + " px-3 py-1.5 text-xs"}>{t("adm.resetPwAction")}</button>
@@ -9316,7 +9318,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                       <button type="button" aria-label={`Set a different password for ${r.name}`} onClick={() => { setResetOpenId(r.id); setResetReqErr(null); setResetReqOk(null); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>Set different password</button>
                     </div>
                   ) : (
-                    <button type="button" aria-label={`Reset password for ${r.name}`} onClick={() => { setResetOpenId(r.id); setResetReqErr(null); setResetReqOk(null); }} className={primaryBtn + " mt-2 px-3 py-1.5 text-xs"}>🔑 {t("adm.resetPwAction")}</button>
+                    <button type="button" aria-label={`Reset password for ${r.name}`} onClick={() => { setResetOpenId(r.id); setResetReqErr(null); setResetReqOk(null); }} className={primaryBtn + " mt-2 px-3 py-1.5 text-xs"}>{t("adm.resetPwAction")}</button>
                   ))}
                   {resetDeleteId === r.id ? (
                     <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -9325,7 +9327,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                       <button type="button" aria-label={`Cancel delete reset request for ${r.name}`} onClick={() => setResetDeleteId(null)} className="text-xs font-semibold text-[var(--dim)]">{t("adm.cancel")}</button>
                     </div>
                   ) : (
-                    <button type="button" aria-label={`Delete reset request record for ${r.name}`} onClick={() => { setResetDeleteId(r.id); setResetReqErr(null); setResetReqOk(null); }} className="mt-2 block text-xs font-bold text-rose-600">🗑 {t("adm.deleteReset")}</button>
+                    <button type="button" aria-label={`Delete reset request record for ${r.name}`} onClick={() => { setResetDeleteId(r.id); setResetReqErr(null); setResetReqOk(null); }} className="mt-2 block text-xs font-bold text-rose-600">{t("adm.deleteReset")}</button>
                   )}
                 </div>
               );
@@ -9529,7 +9531,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
     return (
       <div key={o.id} onClick={() => { if (isNewOrder) markSeen.mutate({ kind: "order", refId: o.id }); }} className={pend ? "rounded-xl ring-1 ring-[var(--alert)]/60" : isNewOrder ? "rounded-xl ring-2 ring-[var(--gold)]" : ""}>
         {o.paymentStatus === "pending" ? (
-          <p className="rounded-t-xl bg-[var(--gold)] px-3 py-1.5 text-xs font-bold text-[var(--gold-ink)]">💳 {t("paygate.title")} — {t("paygate.under")}</p>
+          <p className="rounded-t-xl bg-[var(--gold)] px-3 py-1.5 text-xs font-bold text-[var(--gold-ink)]">{t("paygate.title")} — {t("paygate.under")}</p>
         ) : pend && <p className="rounded-t-xl bg-[var(--alert-bg)] px-3 py-1.5 text-xs font-bold text-[var(--alert)]">● {t("sd.pendingShipment")} — {t("notif.pendingAlert")}</p>}
         {!opts?.hideSellerStrip && (
           <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 px-3 pt-2 text-sm">
@@ -9999,7 +10001,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               ].map((s) => (<button key={s.label} type="button" aria-label={`${s.label}: ${s.value}`} onClick={() => setSection(s.go)} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-center"><p className="font-display text-lg font-extrabold text-[var(--text)]">{s.value}</p><p className="mt-0.5 text-xs text-[var(--dim)]">{s.label} →</p></button>))}
             </div>
             <h4 className="mt-6 font-display font-bold text-[var(--text)]">{t("adm.recentActivity")}</h4>
-            {(ov.recentNotifications ?? []).length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("act.none")}</p> : <div className="mt-2 flex flex-col gap-2">{(ov.recentNotifications ?? []).map((n) => (<div key={n.id} className="flex flex-wrap gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><span aria-hidden>🔔</span><strong>{n.sellerName}</strong><span className="text-[var(--dim)]">Order #{n.orderId} · {n.productName} · {fmtExact(n.amount)}</span><span className="ml-auto text-xs text-[var(--dim)]">{new Date(n.createdAt).toLocaleString()}</span></div>))}</div>}
+            {(ov.recentNotifications ?? []).length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("act.none")}</p> : <div className="mt-2 flex flex-col gap-2">{(ov.recentNotifications ?? []).map((n) => (<div key={n.id} className="flex flex-wrap gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><strong>{n.sellerName}</strong><span className="text-[var(--dim)]">Order #{n.orderId} · {n.productName} · {fmtExact(n.amount)}</span><span className="ml-auto text-xs text-[var(--dim)]">{new Date(n.createdAt).toLocaleString()}</span></div>))}</div>}
           </div>)}
 
           {section === "sellers" && (<div>
@@ -10026,7 +10028,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               </div>
               {sellerSearch.trim() !== "" && sellerApps.length === 0 && apps.length > 0 && <p className="mt-2 text-sm text-[var(--dim)]">{t("aord.noShopMatch")}</p>}
               {apps.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noApplications")}</p> : <div className="mt-3 grid gap-3 xl:grid-cols-2 xl:items-start">{sellerApps.map((a) => (<div key={a.id} className={`rounded-xl border bg-[var(--surface)] p-4 ${a.verificationStatus === "pending" ? "border-2 border-[var(--gold)] shadow-[0_0_0_3px_var(--amber-bg)]" : "border-[var(--border)]"}`}>
-                <div className="flex flex-wrap items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><div className="min-w-0"><strong className="text-[var(--text)]">{a.storeName ?? a.name}</strong><p className="text-xs text-[var(--dim)]">{a.name} · {a.email ?? ""}{a.phone ? ` · ${fmtPhone(a.phone, a.country)}` : ""} · {a.city ?? ""}{a.state ? `, ${a.state}` : ""}</p></div>{a.verificationStatus === "approved" ? <VerifiedBadge /> : <StatusBadge status={a.verificationStatus} />}<PlanBadge planId={(a as any).planId} bonusPct={(a as any).planBonusPct} />{awaitingChat.has(a.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">💬 {t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{t("adm.joined")}: {new Date(a.createdAt).toLocaleDateString()}</span></div>
+                <div className="flex flex-wrap items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><div className="min-w-0"><strong className="text-[var(--text)]">{a.storeName ?? a.name}</strong><p className="text-xs text-[var(--dim)]">{a.name} · {a.email ?? ""}{a.phone ? ` · ${fmtPhone(a.phone, a.country)}` : ""} · {a.city ?? ""}{a.state ? `, ${a.state}` : ""}</p></div>{a.verificationStatus === "approved" ? <VerifiedBadge /> : <StatusBadge status={a.verificationStatus} />}<PlanBadge planId={(a as any).planId} bonusPct={(a as any).planBonusPct} />{awaitingChat.has(a.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">{t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{t("adm.joined")}: {new Date(a.createdAt).toLocaleDateString()}</span></div>
                 <div className="mt-3 grid grid-cols-2 gap-2 min-[520px]:grid-cols-5">
                   {[
                     { label: t("w.balance"), value: fmtExact(a.walletBalance), strong: true },
@@ -10043,8 +10045,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" aria-label={`View seller ${a.name}`} onClick={() => { setSelectedSellerId(a.id); setSellerTab(a.verificationStatus === "Approved" ? "orders" : "personal"); setCreditOk(null); setCreditErr(null); setQuickQty({}); setQuickErr(null); setQuickOk(null); setNoticeResult(null); setNoticeOpenOrderId(null); setNoticeGeneral(""); setVerifyMsg(null); setRejectReason(""); }} className={primaryBtn + " px-3 py-2 text-xs"}>{t("adm.viewSeller")}</button>
-                  {a.verificationStatus === "pending" && <><button type="button" aria-label={`Approve seller ${a.name}`} disabled={review.isPending} onClick={() => { if (window.confirm(t("adm.confirmApprove"))) review.mutate({ sellerId: a.id, decision: "approved" }); }} className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">✓ {t("adm.approve")}</button><button type="button" aria-label={`Reject seller ${a.name}`} disabled={review.isPending} onClick={() => { if (window.confirm(t("adm.confirmReject"))) review.mutate({ sellerId: a.id, decision: "rejected" }); }} className="rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></>}
-                  <button type="button" aria-label={`Delete seller account ${a.name}`} onClick={() => setDeleteTarget({ id: a.id, role: "seller", title: a.name, detail: `${a.storeName ?? ""} · ${a.email ?? ""} · ${a.phone ? `${fmtPhone(a.phone, a.country)}` : ""}` })} className="rounded-lg border border-rose-300 px-3 py-2 text-xs font-bold text-rose-600">🗑 {t("del.sellerBtn")}</button>
+                  {a.verificationStatus === "pending" && <><button type="button" aria-label={`Approve seller ${a.name}`} disabled={review.isPending} onClick={() => setReviewConfirm({ sellerId: a.id, decision: "approved", name: a.name, storeName: a.storeName, detail: false })} className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">✓ {t("adm.approve")}</button><button type="button" aria-label={`Reject seller ${a.name}`} disabled={review.isPending} onClick={() => setReviewConfirm({ sellerId: a.id, decision: "rejected", name: a.name, storeName: a.storeName, detail: false })} className="rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></>}
+                  <button type="button" aria-label={`Delete seller account ${a.name}`} onClick={() => setDeleteTarget({ id: a.id, role: "seller", title: a.name, detail: `${a.storeName ?? ""} · ${a.email ?? ""} · ${a.phone ? `${fmtPhone(a.phone, a.country)}` : ""}` })} className="rounded-lg border border-rose-300 px-3 py-2 text-xs font-bold text-rose-600">{t("del.sellerBtn")}</button>
                 </div>
               </div>))}</div>}
             </>) : (<>
@@ -10140,20 +10142,20 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 {ratingMsg && ratingMsg.sellerId === selectedSeller.id && <p role="status" className={`mt-2 text-sm font-semibold ${ratingMsg.ok ? "text-[var(--success-text-soft)]" : "text-rose-600"}`}>{ratingMsg.text}</p>}
               </div>
               <div className={`mt-5 rounded-xl border-2 p-4 ${selectedSeller.verificationStatus === "pending" ? "border-[var(--gold)] bg-[var(--amber-bg)]" : selectedSeller.verificationStatus === "approved" ? "border-emerald-500 bg-[var(--success-bg)]" : "border-rose-400 bg-[var(--danger-bg)]"}`}>
-                <h4 className="font-display font-bold text-[var(--text)]">🛡 {t("adm.verifyTitle")}</h4>
+                <h4 className="font-display font-bold text-[var(--text)]">{t("adm.verifyTitle")}</h4>
                 {selectedSeller.verificationStatus === "approved" ? (
                   <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-[var(--text)]">{t("adm.nowVerified")} <VerifiedBadge /></p>
                 ) : selectedSeller.verificationStatus === "rejected" ? (
                   <>
                     <p className="mt-1 text-sm text-[var(--text)]">{t("adm.rejectedState")}</p>
-                    <button type="button" aria-label={`Approve seller ${selectedSeller.name} now`} disabled={reviewDetail.isPending} onClick={() => reviewDetail.mutate({ sellerId: selectedSeller.id, decision: "approved" })} className="mt-3 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{t("adm.verifyBtn")}</button>
+                    <button type="button" aria-label={`Approve seller ${selectedSeller.name} now`} disabled={reviewDetail.isPending} onClick={() => setReviewConfirm({ sellerId: selectedSeller.id, decision: "approved", name: selectedSeller.name, storeName: selectedSeller.storeName, detail: true })} className="mt-3 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{t("adm.verifyBtn")}</button>
                   </>
                 ) : (
                   <>
                     <p className="mt-1 text-sm text-[var(--text)]">{t("adm.verifySub")}</p>
                     <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                      <button type="button" aria-label={`Verify and approve seller ${selectedSeller.name}`} disabled={reviewDetail.isPending} onClick={() => reviewDetail.mutate({ sellerId: selectedSeller.id, decision: "approved" })} className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{t("adm.verifyBtn")}</button>
-                      <button type="button" aria-label={`Reject seller ${selectedSeller.name}`} disabled={reviewDetail.isPending} onClick={() => reviewDetail.mutate({ sellerId: selectedSeller.id, decision: "rejected", reason: rejectReason.trim() || undefined })} className="rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{t("adm.rejectBtn")}</button>
+                      <button type="button" aria-label={`Verify and approve seller ${selectedSeller.name}`} disabled={reviewDetail.isPending} onClick={() => setReviewConfirm({ sellerId: selectedSeller.id, decision: "approved", name: selectedSeller.name, storeName: selectedSeller.storeName, detail: true })} className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{t("adm.verifyBtn")}</button>
+                      <button type="button" aria-label={`Reject seller ${selectedSeller.name}`} disabled={reviewDetail.isPending} onClick={() => setReviewConfirm({ sellerId: selectedSeller.id, decision: "rejected", name: selectedSeller.name, storeName: selectedSeller.storeName, reason: rejectReason.trim() || undefined, detail: true })} className="rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">{t("adm.rejectBtn")}</button>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-1.5">{["Documents are not clear. Please upload clear photos and apply again.", "Details do not match the documents. Please check and apply again.", "Required information is incomplete. Please complete all fields and apply again."].map((q) => <button key={q} type="button" onClick={() => setRejectReason(q)} className="rounded-full border border-rose-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-700">{q}</button>)}</div>
                     <textarea aria-label={t("adm.rejectReasonPh")} value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} rows={2} placeholder={t("adm.rejectReasonPh")} className="mt-2 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--text)]" />
@@ -10163,7 +10165,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               </div>
                             {renderSetUserPassword({ id: selectedSeller.id, name: selectedSeller.name })}
               <div className="mt-5 rounded-xl border border-rose-300 bg-[var(--danger-bg)] p-4">
-                <button type="button" aria-label={`Delete seller account ${selectedSeller.name}`} onClick={() => setDeleteTarget({ id: selectedSeller.id, role: "seller", title: selectedSeller.name, detail: `${selectedSeller.storeName ?? ""} · ${selectedSeller.email ?? ""} · ${selectedSeller.phone ? `${fmtPhone(selectedSeller.phone, selectedSeller.country)}` : ""}` })} className="rounded-lg bg-rose-600 px-4 py-2 font-display text-sm font-bold text-white">🗑 {t("del.sellerBtn")}</button>
+                <button type="button" aria-label={`Delete seller account ${selectedSeller.name}`} onClick={() => setDeleteTarget({ id: selectedSeller.id, role: "seller", title: selectedSeller.name, detail: `${selectedSeller.storeName ?? ""} · ${selectedSeller.email ?? ""} · ${selectedSeller.phone ? `${fmtPhone(selectedSeller.phone, selectedSeller.country)}` : ""}` })} className="rounded-lg bg-rose-600 px-4 py-2 font-display text-sm font-bold text-white">{t("del.sellerBtn")}</button>
               </div>
               </div>)}
               {sellerTab === "orders" && (<div role="tabpanel">
@@ -10195,7 +10197,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               {renderWalletStatement()}
               {sellerFinance.data ? <FinanceOrdersLedger finance={sellerFinance.data} /> : <p className="mt-2 text-sm text-[var(--dim)]">{t("common.loading")}</p>}
               <form className="mt-5 rounded-xl border-2 border-[var(--accent)]/25 bg-[var(--surface)] p-4" onSubmit={(e) => { e.preventDefault(); setCreditOk(null); const amt = parseFloat(creditAmount) || 0; if (!(amt > 0)) { setCreditErr("Amount must be more than zero — please enter a valid amount."); return; } setCreditErr(null); credit.mutate(); }}>
-                <h4 className="font-display font-bold text-[var(--text)]">💰 {t("adm.addAmount")}</h4>
+                <h4 className="font-display font-bold text-[var(--text)]">{t("adm.addAmount")}</h4>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <Field label={`${t("w.amount")} (${currency === "INR" ? "₹" : currency === "USD" ? "$" : "₮"})`}><input type="number" min={0} step="any" value={creditAmount} onChange={(e) => setCreditAmount(e.target.value)} className={inputCls} aria-label="Amount to add to seller wallet" /></Field>
                   <Field label={t("adm.addAmountNote")}><input value={creditNote} onChange={(e) => setCreditNote(e.target.value)} className={inputCls} aria-label="Reason for adding amount" /></Field>
@@ -10332,7 +10334,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 </div>
                 {renderSetUserPassword({ id: selectedBuyer.id, name: selectedBuyer.name })}
                 <div className="mt-5 rounded-xl border border-rose-300 bg-[var(--danger-bg)] p-4">
-                  <button type="button" aria-label={`Delete buyer account ${selectedBuyer.name}`} onClick={() => setDeleteTarget({ id: selectedBuyer.id, role: "buyer", title: selectedBuyer.name, detail: `${selectedBuyer.email ?? ""} · ${selectedBuyer.phone ? `${fmtPhone(selectedBuyer.phone, selectedBuyer.country)}` : ""}` })} className="rounded-lg bg-rose-600 px-4 py-2 font-display text-sm font-bold text-white">🗑 {t("del.buyerBtn")}</button>
+                  <button type="button" aria-label={`Delete buyer account ${selectedBuyer.name}`} onClick={() => setDeleteTarget({ id: selectedBuyer.id, role: "buyer", title: selectedBuyer.name, detail: `${selectedBuyer.email ?? ""} · ${selectedBuyer.phone ? `${fmtPhone(selectedBuyer.phone, selectedBuyer.country)}` : ""}` })} className="rounded-lg bg-rose-600 px-4 py-2 font-display text-sm font-bold text-white">{t("del.buyerBtn")}</button>
                 </div>
               </div>)}
               {buyerTab === "orders" && (<div role="tabpanel">
@@ -10368,16 +10370,16 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             </div>
             {userSearch.trim() !== "" && userList.length === 0 && ov.users.length > 0 && <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noUserMatch")}</p>}
             <div className="mt-3 grid gap-2 xl:grid-cols-2 xl:items-start">{userList.map((u) => { const st = buyerStatById.get(u.id); return (<div key={u.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 text-sm">
-              <div className="flex flex-wrap items-center gap-2"><strong className="text-[var(--text)]">{u.name}</strong><span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-xs font-semibold capitalize">{u.role}</span>{u.role === "seller" && <StatusBadge status={u.verificationStatus} />}{awaitingChat.has(u.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">💬 {t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{u.email ?? ""}{u.phone ? ` · ${fmtPhone(u.phone, u.country)}` : ""}</span></div>
+              <div className="flex flex-wrap items-center gap-2"><strong className="text-[var(--text)]">{u.name}</strong><span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-xs font-semibold capitalize">{u.role}</span>{u.role === "seller" && <StatusBadge status={u.verificationStatus} />}{awaitingChat.has(u.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">{t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{u.email ?? ""}{u.phone ? ` · ${fmtPhone(u.phone, u.country)}` : ""}</span></div>
               {u.storeName && <p className="mt-1 text-xs text-[var(--dim)]">{t("acc.storeWord")}: {u.storeName}</p>}
               {u.role === "buyer" && <p className="mt-1 text-xs text-[var(--dim)]">{t("adm.buyerOrders")}: {st?.orderCount ?? 0} · {t("adm.buyerSpent")}: {fmt(st?.totalSpent ?? 0)}</p>}
               <div className="mt-2 flex flex-wrap gap-2">
                 {u.role === "buyer" && <button type="button" aria-label={`View buyer ${u.name}`} onClick={() => { setSelectedBuyerId(u.id); setBuyerTab("personal"); }} className={primaryBtn + " px-3 py-1.5 text-xs"}>{t("adm.viewBuyer")}</button>}
-                {u.role === "buyer" && <button type="button" aria-label={`Open chat with ${u.name}`} onClick={() => { setSelectedBuyerId(u.id); setBuyerTab("chat"); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>💬 {t("chat.openBtn")}{awaitingChat.has(u.id) ? " ●" : ""}</button>}
-                {u.role === "seller" && <button type="button" aria-label={`Open chat with ${u.name}`} onClick={() => { setSection("sellers"); setSelectedSellerId(u.id); setSellerTab("chat"); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>💬 {t("chat.openBtn")}{awaitingChat.has(u.id) ? " ●" : ""}</button>}
+                {u.role === "buyer" && <button type="button" aria-label={`Open chat with ${u.name}`} onClick={() => { setSelectedBuyerId(u.id); setBuyerTab("chat"); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>{t("chat.openBtn")}{awaitingChat.has(u.id) ? " ●" : ""}</button>}
+                {u.role === "seller" && <button type="button" aria-label={`Open chat with ${u.name}`} onClick={() => { setSection("sellers"); setSelectedSellerId(u.id); setSellerTab("chat"); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>{t("chat.openBtn")}{awaitingChat.has(u.id) ? " ●" : ""}</button>}
                 {u.role === "seller" && <button type="button" aria-label={`Open seller ${u.name}`} onClick={() => { setSection("sellers"); setSelectedSellerId(u.id); setSellerTab("personal"); setQuickQty({}); setQuickErr(null); setQuickOk(null); setNoticeResult(null); setNoticeOpenOrderId(null); }} className={primaryBtn + " px-3 py-1.5 text-xs"}>{t("adm.viewSeller")}</button>}
-                {u.role === "buyer" && <button type="button" aria-label={`Delete buyer account ${u.name}`} onClick={() => setDeleteTarget({ id: u.id, role: "buyer", title: u.name, detail: `${u.email ?? ""} · ${u.phone ? `${fmtPhone(u.phone, u.country)}` : ""}` })} className="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-bold text-rose-600">🗑 {t("del.buyerBtn")}</button>}
-                {u.role === "seller" && <button type="button" aria-label={`Delete seller account ${u.name}`} onClick={() => { const a = apps.find((x) => x.id === u.id); setDeleteTarget({ id: u.id, role: "seller", title: u.name, detail: `${a?.storeName ?? u.storeName ?? ""} · ${u.email ?? ""} · ${u.phone ? `${fmtPhone(u.phone, u.country)}` : ""}` }); }} className="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-bold text-rose-600">🗑 {t("del.sellerBtn")}</button>}
+                {u.role === "buyer" && <button type="button" aria-label={`Delete buyer account ${u.name}`} onClick={() => setDeleteTarget({ id: u.id, role: "buyer", title: u.name, detail: `${u.email ?? ""} · ${u.phone ? `${fmtPhone(u.phone, u.country)}` : ""}` })} className="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-bold text-rose-600">{t("del.buyerBtn")}</button>}
+                {u.role === "seller" && <button type="button" aria-label={`Delete seller account ${u.name}`} onClick={() => { const a = apps.find((x) => x.id === u.id); setDeleteTarget({ id: u.id, role: "seller", title: u.name, detail: `${a?.storeName ?? u.storeName ?? ""} · ${u.email ?? ""} · ${u.phone ? `${fmtPhone(u.phone, u.country)}` : ""}` }); }} className="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-bold text-rose-600">{t("del.sellerBtn")}</button>}
               </div>
             </div>); })}</div>
             </>)}
@@ -10761,7 +10763,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <h3 className="font-display text-lg font-extrabold text-[var(--text)]">{t("adm.supportCenter")}</h3>
               <div className="flex flex-wrap gap-1.5 sm:ml-auto" role="group" aria-label={t("adm.supportCenter")}>
                 {([
-                  { id: "live" as const, label: `💬 ${t("adm.liveChats")}`, badge: (chatThreads.data?.threads ?? []).filter((x) => x.awaitingReply).length },
+                  { id: "live" as const, label: `${t("adm.liveChats")}`, badge: (chatThreads.data?.threads ?? []).filter((x) => x.awaitingReply).length },
                   { id: "tickets" as const, label: `🎫 ${t("adm.tickets")}`, badge: ov.tickets.filter((tk) => tk.status === "Open").length },
                   { id: "resets" as const, label: `🔑 ${t("adm.resetRequests")}`, badge: (resetRequests.data?.requests ?? []).filter((r) => r.status === "pending").length },
                 ]).map((tb) => (
@@ -10856,7 +10858,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                             </p>
                             <p className="truncate text-xs text-[var(--dim)]">{openThread.customerEmail} · {openThread.messageCount}</p>
                           </div>
-                          <button type="button" aria-label={`Delete chat conversation with ${openThread.customerName}`} onClick={() => setSupportChatDeleteUser(supportChatDeleteUser === openThread.userId ? null : openThread.userId)} className="shrink-0 rounded-full px-2.5 py-1.5 text-xs font-bold text-rose-600 transition hover:bg-[var(--danger-bg)]">🗑 {t("chat.deleteBtn")}</button>
+                          <button type="button" aria-label={`Delete chat conversation with ${openThread.customerName}`} onClick={() => setSupportChatDeleteUser(supportChatDeleteUser === openThread.userId ? null : openThread.userId)} className="shrink-0 rounded-full px-2.5 py-1.5 text-xs font-bold text-rose-600 transition hover:bg-[var(--danger-bg)]">{t("chat.deleteBtn")}</button>
                         </div>
                         {supportChatDeleteUser === openThread.userId && (
                           <div className="mx-4 mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-rose-300 bg-[var(--danger-bg)] px-3 py-2">
@@ -10908,7 +10910,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <button type="button" aria-label={`Cancel delete ticket ${tk.id}`} onClick={() => setTicketDeleteId(null)} className="text-xs font-semibold text-[var(--dim)]">{t("adm.cancel")}</button>
               </div>
             ) : (
-              <button type="button" aria-label={`Delete ticket ${tk.id}`} onClick={() => { setTicketDeleteId(tk.id); setTicketDeleteMsg(null); }} className="mt-2 text-xs font-bold text-rose-600">🗑 {t("adm.deleteTicket")}</button>
+              <button type="button" aria-label={`Delete ticket ${tk.id}`} onClick={() => { setTicketDeleteId(tk.id); setTicketDeleteMsg(null); }} className="mt-2 text-xs font-bold text-rose-600">{t("adm.deleteTicket")}</button>
             )}
             </div>))}</div>}
             </div>)}
@@ -11004,7 +11006,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <DepositAddressCard address={depForm.usdtDepositAddress} network={depForm.depositNetwork} />
                 <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
                   <p className="text-sm font-medium text-[var(--text)]">{depForm.localDepositNote.trim() ? depForm.localDepositNote : t("dep.local")}</p>
-                  <span className={ghostBtn + " mt-2 inline-block px-3 py-2 text-[13px]"}>💬 {t("dep.contact")}</span>
+                  <span className={ghostBtn + " mt-2 inline-block px-3 py-2 text-[13px]"}>{t("dep.contact")}</span>
                 </div>
               </div>
             </div>
@@ -11046,7 +11048,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
              server-side); USDT OFF also hides the Deposit Address
              card/QR. Existing requests and balances are untouched. */}
             <div className="mt-6 rounded-2xl border-2 border-[var(--gold)]/60 bg-[var(--surface)] p-4">
-              <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">💳 {t("pm.title")}</h3>
+              <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">{t("pm.title")}</h3>
               <p className="mt-1 text-sm text-[var(--dim)]">{t("pm.sub")}</p>
               <div className="mt-3 flex flex-col gap-2">
                 <SwitchRow label={t("pm.upi")} checked={pmForm.upiEnabled} onToggle={() => { setPmForm({ ...pmForm, upiEnabled: !pmForm.upiEnabled }); setPmOk(null); }} switchLabel="UPI payment method ON or OFF" />
@@ -11105,8 +11107,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                         <p className="mt-0.5 text-xs text-[var(--dim)]">{a.email ?? ""}{a.createdByEmail ? ` · ${t("adm.createdBy")}: ${a.createdByEmail}` : ""}</p>
                         {canManage && (
                           <div className="mt-2 flex flex-wrap gap-2">
-                            <button type="button" aria-label={`Reset password for admin ${a.email ?? a.name}`} onClick={() => { setResetTargetId(resetTargetId === a.id ? null : a.id); setResetForm({ newPassword: "", confirmPassword: "", actorPassword: "" }); setResetTouched(false); setResetServerErr(null); setResetOk(null); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>🔑 {t("adm.resetPwFor")}</button>
-                            <button type="button" aria-label={`Remove admin ${a.email ?? a.name}`} onClick={() => { setRemoveTarget({ id: a.id, name: a.name, email: a.email ?? "" }); setRemovePassword(""); setRemoveTouched(false); setRemoveServerErr(null); setRemoveOk(null); }} className="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-bold text-rose-600">🗑 {t("adm.removeAdminBtn")}</button>
+                            <button type="button" aria-label={`Reset password for admin ${a.email ?? a.name}`} onClick={() => { setResetTargetId(resetTargetId === a.id ? null : a.id); setResetForm({ newPassword: "", confirmPassword: "", actorPassword: "" }); setResetTouched(false); setResetServerErr(null); setResetOk(null); }} className={ghostBtn + " px-3 py-1.5 text-xs"}>{t("adm.resetPwFor")}</button>
+                            <button type="button" aria-label={`Remove admin ${a.email ?? a.name}`} onClick={() => { setRemoveTarget({ id: a.id, name: a.name, email: a.email ?? "" }); setRemovePassword(""); setRemoveTouched(false); setRemoveServerErr(null); setRemoveOk(null); }} className="rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-bold text-rose-600">{t("adm.removeAdminBtn")}</button>
                           </div>
                         )}
                         {canManage && resetTargetId === a.id && (
@@ -11139,7 +11141,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 </form>
 
                 <form className="flex flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4" noValidate onSubmit={(e) => { e.preventDefault(); setPwTouched(true); setPwServerErr(null); if (pwErrors().length > 0) return; changePw.mutate(); }}>
-                  <div><h4 className="font-display font-bold text-[var(--text)]">🔑 {t("adm.changePassword")}</h4><p className="mt-0.5 text-xs text-[var(--dim)]">{t("adm.changePasswordSub")}</p></div>
+                  <div><h4 className="font-display font-bold text-[var(--text)]">{t("adm.changePassword")}</h4><p className="mt-0.5 text-xs text-[var(--dim)]">{t("adm.changePasswordSub")}</p></div>
                   {pwTouched && pwErrors().length > 0 && <ValidationSummary sectionLabel={t("adm.changePassword")} items={pwErrors().map((e) => ({ label: e.label, msg: e.msg }))} />}
                   <Field label={t("adm.currentPassword")}><input type="password" value={pwForm.currentPassword} onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })} className={errInputCls(!!(pwTouched && pwErrors().find((x) => x.key === "currentPassword")))} aria-label="Your current password" /><FieldError msg={pwTouched ? pwErrors().find((x) => x.key === "currentPassword")?.msg : undefined} /></Field>
                   <Field label={t("adm.newPassword")}><input type="password" value={pwForm.newPassword} onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })} className={errInputCls(!!(pwTouched && pwErrors().find((x) => x.key === "newPassword")))} aria-label="Your new password" /><FieldError msg={pwTouched ? pwErrors().find((x) => x.key === "newPassword")?.msg : undefined} /></Field>
@@ -11198,6 +11200,19 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
           <div className="mt-4 flex flex-col gap-2">
             <button type="button" aria-label={t("adm.removeAdminConfirm")} disabled={removeAdmin.isPending} onClick={() => { setRemoveTouched(true); if (!removePassword) return; removeAdmin.mutate(); }} className="rounded-lg bg-rose-600 px-4 py-2.5 font-display text-sm font-bold text-white disabled:opacity-50">{t("adm.removeAdminConfirm")}</button>
             <button type="button" aria-label={t("del.cancel")} onClick={() => setRemoveTarget(null)} className={ghostBtn}>{t("del.cancel")}</button>
+          </div>
+        </div>
+      </div>)}
+
+      {reviewConfirm && (<div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-3 sm:items-center" onClick={() => !(review.isPending || reviewDetail.isPending) && setReviewConfirm(null)}>
+        <div role="alertdialog" aria-modal="true" aria-label={reviewConfirm.decision === "approved" ? t("adm.confirmApprove") : t("adm.confirmReject")} className="w-full max-w-md rounded-2xl border-2 border-[var(--gold)] bg-[var(--surface)] p-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <p className="font-display text-base font-extrabold text-[var(--text)]">{reviewConfirm.decision === "approved" ? t("adm.confirmApprove") : t("adm.confirmReject")}</p>
+          <p className="mt-1 text-sm text-[var(--dim)]">{reviewConfirm.storeName ? `${reviewConfirm.storeName} · ` : ""}{reviewConfirm.name}</p>
+          {reviewConfirm.decision === "rejected" && reviewConfirm.reason && <p className="mt-2 rounded-lg bg-[var(--danger-bg)] px-3 py-2 text-sm text-[var(--danger-text)]">{reviewConfirm.reason}</p>}
+          {((reviewConfirm.detail ? reviewDetail.error : review.error) as Error | null) && <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {String(((reviewConfirm.detail ? reviewDetail.error : review.error) as Error).message ?? (reviewConfirm.detail ? reviewDetail.error : review.error))}</p>}
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" disabled={review.isPending || reviewDetail.isPending} onClick={() => { const c = reviewConfirm; if (c.detail) reviewDetail.mutate({ sellerId: c.sellerId, decision: c.decision, reason: c.reason }); else review.mutate({ sellerId: c.sellerId, decision: c.decision }); }} className={(reviewConfirm.decision === "approved" ? "bg-emerald-600" : "bg-rose-600") + " rounded-lg px-4 py-2 text-sm font-bold text-white disabled:opacity-50"}>{(review.isPending || reviewDetail.isPending) ? t("qs.sending") : reviewConfirm.decision === "approved" ? `✓ ${t("adm.approve")}` : `✕ ${t("adm.reject")}`}</button>
+            <button type="button" disabled={review.isPending || reviewDetail.isPending} onClick={() => setReviewConfirm(null)} className={ghostBtn + " px-4 py-2 text-sm"}>{t("adm.cancel")}</button>
           </div>
         </div>
       </div>)}
@@ -11933,7 +11948,7 @@ function SupportView({
           pills for the channels the Admin has switched on. */}
       <div className="mt-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-sm" role="tablist" aria-label={t("sup.title")}>
         {([
-          { id: "live" as const, label: `💬 ${t("sup.tabLive")}`, badge: chatUnread },
+          { id: "live" as const, label: `${t("sup.tabLive")}`, badge: chatUnread },
           { id: "tickets" as const, label: `🎫 ${t("sup.tabTickets")}`, badge: 0 },
           { id: "faq" as const, label: `❓ ${t("sup.tabFaq")}`, badge: 0 },
         ]).map((tb) => (
@@ -12332,6 +12347,7 @@ export function App() {
   // hamburger menu can show a real "Install App" button that triggers it.
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [isInstalled, setIsInstalled] = useState(false);
+  const [installHelp, setInstallHelp] = useState(false);
   const [convertIntentUserId, setConvertIntentUserId] = useState<number | null>(null);
   // Drawer Categories section: collapsed by default, expands on tap.
   const [drawerCatsOpen, setDrawerCatsOpen] = useState(false);
@@ -13355,8 +13371,8 @@ const NAV: NavItem[] =
                   {dHome} <span>{ui.t("menu.home")}</span>
                 </button>
                 {!isInstalled && (
-                  <button type="button" onClick={async () => { if (installPrompt) { const p = installPrompt; setInstallPrompt(null); setDrawerOpen(false); try { await p.prompt(); } catch {} } else { alert(ui.t("menu.installAppHelp")); } }} className={drawerRowCls + " border border-[var(--gold)] bg-[var(--accent-soft)]"}>
-                    <span aria-hidden className="flex leading-none">📲</span>
+                  <button type="button" onClick={async () => { if (installPrompt) { const p = installPrompt; setInstallPrompt(null); setDrawerOpen(false); try { await p.prompt(); } catch {} } else { setDrawerOpen(false); setInstallHelp(true); } }} className={drawerRowCls + " border border-[var(--gold)] bg-[var(--accent-soft)]"}>
+                    <span aria-hidden className="flex leading-none text-[var(--accent)]"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M4 19h16" /></svg></span>
                     <span className="min-w-0 flex-1 text-left"><span className="block text-sm font-bold">{ui.t("menu.installApp")}</span><span className="block text-xs font-medium text-[var(--dim)]">{ui.t("menu.installAppSub")}</span></span>
                   </button>
                 )}
@@ -13514,7 +13530,7 @@ const NAV: NavItem[] =
         <main className={`mx-auto ${containerW} px-3 pt-3 min-[400px]:px-4 lg:px-6 lg:pt-5 ${(layoutDesign === "menu" || layoutDesign === "minimal") ? "pb-10" : "pb-28 sm:pb-24"}`}>
           {user && user.mustChangePassword && user.role !== "admin" && (
             <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border-2 border-amber-400 bg-[var(--amber-bg)] px-4 py-3">
-              <p className="min-w-0 flex-1 text-sm font-bold text-[var(--text)]">🔑 {ui.t("cp.tempNotice")}</p>
+              <p className="min-w-0 flex-1 text-sm font-bold text-[var(--text)]">{ui.t("cp.tempNotice")}</p>
               <button type="button" onClick={() => (user.role === "seller" ? goSellerTab("my") : setView("account"))} className={primaryBtn + " px-3 py-2 text-[13px]"}>{ui.t("cp.tempBtn")}</button>
             </div>
           )}
@@ -13704,6 +13720,14 @@ const NAV: NavItem[] =
             pendingShipment={sellerPending}
             walletUnread={walletUnread}
           />
+        )}
+
+        {installHelp && (
+          <div className="fixed inset-x-4 bottom-24 z-[70] mx-auto max-w-md rounded-2xl border-2 border-[var(--gold)] bg-[var(--surface)] p-4 shadow-2xl" role="alertdialog" aria-modal="false" aria-label={ui.t("menu.installApp")}>
+            <p className="font-display text-base font-extrabold text-[var(--text)]">{ui.t("menu.installApp")}</p>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--dim)]">{ui.t("menu.installAppHelp")}</p>
+            <button type="button" onClick={() => setInstallHelp(false)} className="mt-3 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--accent-ink)]">{ui.t("menu.gotIt")}</button>
+          </div>
         )}
 
         {showBackToTop && (
