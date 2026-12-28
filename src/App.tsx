@@ -656,6 +656,57 @@ function PlanBadge({ planId, bonusPct }: { planId?: string; bonusPct?: number })
   );
 }
 
+// Seller account freeze (2026-12-28): professional badge + live countdown.
+function fmtCountdown(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = total % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
+}
+function useNowTick(active: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [active]);
+  return now;
+}
+function FreezeBadge({ frozen, deadlineAt }: { frozen?: boolean; deadlineAt?: string | null }) {
+  const { t } = useUi();
+  const now = useNowTick(!!deadlineAt && !frozen);
+  if (frozen) return <span className="inline-flex shrink-0 items-center rounded-full bg-sky-700 px-2 py-0.5 text-[11px] font-extrabold text-white shadow-sm">{t("freeze.badge")}</span>;
+  if (deadlineAt) return <span className="inline-flex shrink-0 items-center rounded-full bg-rose-600 px-2 py-0.5 text-[11px] font-extrabold text-white shadow-sm">{t("freeze.timerBadge").replace("{time}", fmtCountdown(new Date(deadlineAt).getTime() - now))}</span>;
+  return null;
+}
+function SellerFreezeBanner({ freeze, onGoOrders, onGoSupport }: { freeze: any; onGoOrders?: () => void; onGoSupport?: () => void }) {
+  const { t } = useUi();
+  const deadlineAt = freeze?.freezeDeadlineAt ?? null;
+  const now = useNowTick(!!deadlineAt && !freeze?.accountFrozen);
+  if (!freeze?.accountFrozen && !deadlineAt) return null;
+  const frozen = !!freeze.accountFrozen;
+  return (
+    <div role="alert" className={`overflow-hidden rounded-2xl border-2 shadow-sm ${frozen ? "border-sky-600 bg-sky-50" : "border-rose-500 bg-rose-50"}`}>
+      <div className={`flex flex-wrap items-center gap-2 px-4 py-2.5 text-white ${frozen ? "bg-sky-700" : "bg-rose-600"}`}>
+        <p className="min-w-0 flex-1 font-display text-sm font-extrabold">{frozen ? t("freeze.sellerTitle") : t("freeze.warnTitle")}</p>
+        {!frozen && deadlineAt && <span className="shrink-0 rounded-full bg-white px-2.5 py-1 font-display text-sm font-extrabold tabular-nums text-rose-700">⏳ {t("freeze.timeLeft")}: {fmtCountdown(new Date(deadlineAt).getTime() - now)}</span>}
+        {frozen && <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-extrabold text-sky-800">{t("freeze.badge")}</span>}
+      </div>
+      <div className="px-4 py-3">
+        <p className="text-sm leading-relaxed text-[var(--text)]">{frozen ? t("freeze.sellerWhat") : t("freeze.warnWhat")}</p>
+        {(frozen ? freeze.freezeReason : freeze.freezeWarningReason) ? <p className="mt-1.5 text-sm text-[var(--text)]"><strong>{t("freeze.reasonLabel")}:</strong> {frozen ? freeze.freezeReason : freeze.freezeWarningReason}</p> : null}
+        {!frozen && deadlineAt && <p className="mt-1 text-xs font-semibold text-[var(--dim)]">{new Date(deadlineAt).toLocaleString()}</p>}
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          {onGoOrders && <button type="button" onClick={onGoOrders} className={primaryBtn + " px-3.5 py-2 text-xs"}>{t("snotice.goWallet")}</button>}
+          {onGoSupport && <button type="button" onClick={onGoSupport} className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-bold text-[var(--accent)]">{t("verif.contactSupport")}</button>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function VerifiedNamePill({ user }: { user: NonNullable<User> }) {
   if (user.role !== "seller" || user.verificationStatus !== "approved") return null;
   return <VerifiedBadge className="ml-2 align-middle" />;
@@ -1562,6 +1613,7 @@ function ShopView({
       onNeedAuth();
       return;
     }
+    if ((user as any).accountFrozen) { flash(t("freeze.planFrozen")); return; }
     addToMyStore.mutate(p);
   }
 
@@ -6024,16 +6076,16 @@ function SellerView({
   const sessionRefresh = useQuery({
     queryKey: ["my-session", user?.id],
     queryFn: () => api.refreshMySession({}),
-    enabled: isSeller && !verified,
-    refetchInterval: 15000, refetchIntervalInBackground: false,
+    enabled: isSeller,
+    refetchInterval: verified ? 60000 : 15000, refetchIntervalInBackground: false,
   });
   useEffect(() => {
     const fresh = sessionRefresh.data?.user;
-    if (fresh && user && fresh.verificationStatus !== user.verificationStatus) {
+    if (fresh && user && (fresh.verificationStatus !== user.verificationStatus || fresh.accountFrozen !== (user as any).accountFrozen || fresh.freezeDeadlineAt !== ((user as any).freezeDeadlineAt ?? null))) {
       // refreshMySession returns status fields only (never email/phone),
       // so merge them into the account we already hold instead of
       // replacing it — replacing would wipe the account's own details.
-      onUserUpdated?.({ ...user, verificationStatus: fresh.verificationStatus, mustChangePassword: fresh.mustChangePassword });
+      onUserUpdated?.({ ...user, verificationStatus: fresh.verificationStatus, mustChangePassword: fresh.mustChangePassword, accountFrozen: fresh.accountFrozen, freezeReason: fresh.freezeReason, frozenAt: fresh.frozenAt, freezeDeadlineAt: fresh.freezeDeadlineAt, freezeDeadlineOrderId: fresh.freezeDeadlineOrderId, freezeWarningReason: fresh.freezeWarningReason } as any);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionRefresh.data]);
@@ -6252,6 +6304,7 @@ function SellerView({
             r.reason === "already_have" ? t("plan.alreadyHave")
             : r.reason === "already_business" ? t("plan.alreadyBusiness")
             : r.reason === "plan_disabled" ? t("plan.planDisabled")
+            : r.reason === "account_frozen" ? t("freeze.planFrozen")
             : r.reason === "pending_verification" ? t("plan.pendingVerification")
             : t("plan.planDisabled"),
         });
@@ -6495,6 +6548,9 @@ function SellerView({
       <div className="min-w-0 flex-1 pb-24 lg:pb-0">
       {tab === "home" && (
         <h1 className="mb-4 font-display text-2xl font-extrabold tracking-tight text-[var(--text)]">{t("sd.sellerOverview")}</h1>
+      )}
+      {(notices.data?.freeze?.accountFrozen || notices.data?.freeze?.freezeDeadlineAt) && (
+        <div className="mt-3"><SellerFreezeBanner freeze={notices.data.freeze} onGoOrders={() => { setOrderSection("pending"); setTab("orders"); }} onGoSupport={onGoSupport} /></div>
       )}
       {(notices.data?.notices ?? []).length > 0 && (
         <div className="mt-3 flex flex-col gap-2">
@@ -7779,6 +7835,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const [viewer, setViewer] = useState<{ sellerId: number; kind: DocKind; label: string } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ id: number; role: "seller" | "buyer"; title: string; detail: string } | null>(null);
   const [reviewConfirm, setReviewConfirm] = useState<{ sellerId: number; decision: "approved" | "rejected"; name: string; storeName?: string | null; reason?: string; detail: boolean } | null>(null);
+  const [freezeConfirm, setFreezeConfirm] = useState<{ sellerId: number; name: string; storeName?: string | null; mode: "freeze" | "unfreeze" | "timer" | "cancelTimer"; hours: string; reason: string; orderId?: number | null } | null>(null);
+  const [freezeMsg, setFreezeMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [deleteMsg, setDeleteMsg] = useState<string | null>(null);
   const [creditAmount, setCreditAmount] = useState("");
   const [creditNote, setCreditNote] = useState("Manual credit");
@@ -8333,6 +8391,21 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
       setReviewConfirm(null);
     },
     onError: (e) => setVerifyMsg({ sellerId: selectedSellerId ?? 0, ok: false, text: String((e as Error).message ?? e) }),
+  });
+  const freezeAction = useMutation({
+    mutationFn: async (c: NonNullable<typeof freezeConfirm>) => {
+      if (c.mode === "freeze" || c.mode === "unfreeze") return api.adminSetSellerFreeze({ adminId: user!.id, sellerId: c.sellerId, frozen: c.mode === "freeze", reason: c.reason.trim() || undefined });
+      return api.adminSetFreezeTimer({ adminId: user!.id, sellerId: c.sellerId, orderId: c.orderId ?? null, hours: c.mode === "cancelTimer" ? 0 : Math.max(0.25, parseFloat(c.hours) || 24), reason: c.reason.trim() || undefined });
+    },
+    onSuccess: (r, c) => {
+      if (!r.ok) { setFreezeMsg({ ok: false, text: r.error ?? "Failed." }); return; }
+      invalidateAdmin();
+      queryClient.invalidateQueries({ queryKey: ["seller-notices"] });
+      setFreezeMsg({ ok: true, text: c.mode === "freeze" ? t("freeze.doneFrozen") : c.mode === "unfreeze" ? t("freeze.doneUnfrozen") : c.mode === "timer" ? t("freeze.doneTimer") : t("freeze.doneCancelTimer") });
+      setFreezeConfirm(null);
+      window.setTimeout(() => setFreezeMsg(null), 6000);
+    },
+    onError: (e) => setFreezeMsg({ ok: false, text: String((e as Error).message ?? e) }),
   });
   const deletePendingDeposits = useMutation({ mutationFn: () => api.adminDeletePendingDeposits({ adminId: user!.id }), onSuccess: () => invalidateAdmin() });
   const reviewWallet = useMutation({ mutationFn: (args: { txId: number; decision: "approve" | "reject"; reason?: string }) => api.reviewWalletRequest({ adminId: user!.id, ...args }), onSuccess: (_r, args) => { invalidateAdmin(); markSeen.mutate({ kind: "wallet", refId: args.txId }); setRejectTargetId(null); setRejectReasonText(""); } });
@@ -9575,6 +9648,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               ] as Array<[string, string]>).map(([label, msg]) => (
                 <button key={label} type="button" disabled={sendNotice.isPending} onClick={() => { setNoticeResult(null); setNoticeConfirm({ sellerId: info!.primarySellerId, sellerName: shopName, message: msg, orderId: o.id, key: noticeKey }); }} className="rounded-full border border-[var(--gold)]/70 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text)]">{label}</button>
               ))}
+              {pend && <button type="button" aria-label={`Start freeze timer for order ${o.id}`} onClick={() => setFreezeConfirm({ sellerId: info!.primarySellerId, name: info!.primarySellerName || shopName, storeName: shopName, mode: "timer", hours: "24", reason: "", orderId: o.id })} className="rounded-full bg-rose-600 px-3 py-1.5 text-xs font-bold text-white">{t("freeze.timerBtn")} · #{o.id}</button>}
+              {pend && <button type="button" aria-label={`Freeze seller for order ${o.id}`} onClick={() => setFreezeConfirm({ sellerId: info!.primarySellerId, name: info!.primarySellerName || shopName, storeName: shopName, mode: "freeze", hours: "24", reason: "", orderId: o.id })} className="rounded-full bg-sky-700 px-3 py-1.5 text-xs font-bold text-white">{t("freeze.btn")}</button>}
             </div>
             <textarea value={noticeDraft[o.id] ?? ""} onChange={(e) => setNoticeDraft({ ...noticeDraft, [o.id]: e.target.value })} rows={2} placeholder={t("notice.generalPh")} className={inputCls + " mt-2.5"} aria-label={`Custom notice for order ${o.id}`} />
             <button type="button" disabled={sendNotice.isPending || (noticeDraft[o.id] ?? "").trim().length < 5} onClick={() => { setNoticeResult(null); setNoticeConfirm({ sellerId: info!.primarySellerId, sellerName: shopName, message: `Order #${o.id}: ${(noticeDraft[o.id] ?? "").trim()}`, orderId: o.id, key: noticeKey }); }} className={primaryBtn + " mt-2 px-3 py-2 text-xs disabled:opacity-50"}>{t("notice.send")}</button>
@@ -10028,7 +10103,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               </div>
               {sellerSearch.trim() !== "" && sellerApps.length === 0 && apps.length > 0 && <p className="mt-2 text-sm text-[var(--dim)]">{t("aord.noShopMatch")}</p>}
               {apps.length === 0 ? <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noApplications")}</p> : <div className="mt-3 grid gap-3 xl:grid-cols-2 xl:items-start">{sellerApps.map((a) => (<div key={a.id} className={`rounded-xl border bg-[var(--surface)] p-4 ${a.verificationStatus === "pending" ? "border-2 border-[var(--gold)] shadow-[0_0_0_3px_var(--amber-bg)]" : "border-[var(--border)]"}`}>
-                <div className="flex flex-wrap items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><div className="min-w-0"><strong className="text-[var(--text)]">{a.storeName ?? a.name}</strong><p className="text-xs text-[var(--dim)]">{a.name} · {a.email ?? ""}{a.phone ? ` · ${fmtPhone(a.phone, a.country)}` : ""} · {a.city ?? ""}{a.state ? `, ${a.state}` : ""}</p></div>{a.verificationStatus === "approved" ? <VerifiedBadge /> : <StatusBadge status={a.verificationStatus} />}<PlanBadge planId={(a as any).planId} bonusPct={(a as any).planBonusPct} />{awaitingChat.has(a.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">{t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{t("adm.joined")}: {new Date(a.createdAt).toLocaleDateString()}</span></div>
+                <div className="flex flex-wrap items-center gap-2"><AdminSellerLogo adminId={user.id} sellerId={a.id} hasFile={a.hasLogoFile} fallbackText={a.storeName ?? a.name} /><div className="min-w-0"><strong className="text-[var(--text)]">{a.storeName ?? a.name}</strong><p className="text-xs text-[var(--dim)]">{a.name} · {a.email ?? ""}{a.phone ? ` · ${fmtPhone(a.phone, a.country)}` : ""} · {a.city ?? ""}{a.state ? `, ${a.state}` : ""}</p></div>{a.verificationStatus === "approved" ? <VerifiedBadge /> : <StatusBadge status={a.verificationStatus} />}<PlanBadge planId={(a as any).planId} bonusPct={(a as any).planBonusPct} /><FreezeBadge frozen={(a as any).accountFrozen} deadlineAt={(a as any).freezeDeadlineAt} />{awaitingChat.has(a.id) && <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--alert-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert)]">{t("chat.waiting")}<NewBadge /></span>}<span className="ml-auto text-xs text-[var(--dim)]">{t("adm.joined")}: {new Date(a.createdAt).toLocaleDateString()}</span></div>
                 <div className="mt-3 grid grid-cols-2 gap-2 min-[520px]:grid-cols-5">
                   {[
                     { label: t("w.balance"), value: fmtExact(a.walletBalance), strong: true },
@@ -10046,6 +10121,11 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" aria-label={`View seller ${a.name}`} onClick={() => { setSelectedSellerId(a.id); setSellerTab(a.verificationStatus === "Approved" ? "orders" : "personal"); setCreditOk(null); setCreditErr(null); setQuickQty({}); setQuickErr(null); setQuickOk(null); setNoticeResult(null); setNoticeOpenOrderId(null); setNoticeGeneral(""); setVerifyMsg(null); setRejectReason(""); }} className={primaryBtn + " px-3 py-2 text-xs"}>{t("adm.viewSeller")}</button>
                   {a.verificationStatus === "pending" && <><button type="button" aria-label={`Approve seller ${a.name}`} disabled={review.isPending} onClick={() => setReviewConfirm({ sellerId: a.id, decision: "approved", name: a.name, storeName: a.storeName, detail: false })} className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">✓ {t("adm.approve")}</button><button type="button" aria-label={`Reject seller ${a.name}`} disabled={review.isPending} onClick={() => setReviewConfirm({ sellerId: a.id, decision: "rejected", name: a.name, storeName: a.storeName, detail: false })} className="rounded-lg bg-rose-600 px-3 py-2 text-xs font-bold text-white disabled:opacity-50">✕ {t("adm.reject")}</button></>}
+                  {a.verificationStatus === "approved" && ((a as any).accountFrozen
+                    ? <button type="button" aria-label={`Unfreeze seller ${a.name}`} onClick={() => setFreezeConfirm({ sellerId: a.id, name: a.name, storeName: a.storeName, mode: "unfreeze", hours: "24", reason: "" })} className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white">{t("freeze.unfreezeBtn")}</button>
+                    : <><button type="button" aria-label={`Freeze seller ${a.name}`} onClick={() => setFreezeConfirm({ sellerId: a.id, name: a.name, storeName: a.storeName, mode: "freeze", hours: "24", reason: "" })} className="rounded-lg bg-sky-700 px-3 py-2 text-xs font-bold text-white">{t("freeze.btn")}</button>{(a as any).freezeDeadlineAt
+                      ? <button type="button" aria-label={`Cancel freeze timer for ${a.name}`} onClick={() => setFreezeConfirm({ sellerId: a.id, name: a.name, storeName: a.storeName, mode: "cancelTimer", hours: "24", reason: "" })} className="rounded-lg border border-rose-300 px-3 py-2 text-xs font-bold text-rose-600">{t("freeze.cancelTimerBtn")}</button>
+                      : <button type="button" aria-label={`Start freeze timer for ${a.name}`} onClick={() => setFreezeConfirm({ sellerId: a.id, name: a.name, storeName: a.storeName, mode: "timer", hours: "24", reason: "" })} className="rounded-lg border border-rose-400 px-3 py-2 text-xs font-bold text-rose-600">{t("freeze.timerBtn")}</button>}</>)}
                   <button type="button" aria-label={`Delete seller account ${a.name}`} onClick={() => setDeleteTarget({ id: a.id, role: "seller", title: a.name, detail: `${a.storeName ?? ""} · ${a.email ?? ""} · ${a.phone ? `${fmtPhone(a.phone, a.country)}` : ""}` })} className="rounded-lg border border-rose-300 px-3 py-2 text-xs font-bold text-rose-600">{t("del.sellerBtn")}</button>
                 </div>
               </div>))}</div>}
@@ -10058,7 +10138,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <div className="flex items-start gap-3">
                   <AdminSellerLogo adminId={user.id} sellerId={selectedSeller.id} hasFile={selectedSeller.hasLogoFile} fallbackText={selectedSeller.storeName ?? selectedSeller.name} />
                   <div className="min-w-0 flex-1">
-                    <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold leading-snug text-[var(--text)]">{selectedSeller.storeName ?? selectedSeller.name}{selectedSeller.verificationStatus === "approved" && <VerifiedBadge />}<PlanBadge planId={(selectedSeller as any).planId} bonusPct={(selectedSeller as any).planBonusPct} /></h3>
+                    <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold leading-snug text-[var(--text)]">{selectedSeller.storeName ?? selectedSeller.name}{selectedSeller.verificationStatus === "approved" && <VerifiedBadge />}<PlanBadge planId={(selectedSeller as any).planId} bonusPct={(selectedSeller as any).planBonusPct} /><FreezeBadge frozen={(selectedSeller as any).accountFrozen} deadlineAt={(selectedSeller as any).freezeDeadlineAt} /></h3>
                     <p className="mt-0.5 break-words text-sm font-medium text-[var(--text)]">{selectedSeller.name}</p>
                   </div>
                 </div>
@@ -10084,6 +10164,17 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                     <dd className="mt-0.5 font-display text-base font-extrabold text-[var(--text)]">{fmtExact(selectedSeller.walletBalance)}</dd>
                   </div>
                 </dl>
+                {selectedSeller.verificationStatus === "approved" && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-3">
+                    {(selectedSeller as any).accountFrozen ? (
+                      <><span className="text-sm font-semibold text-sky-800">{t("freeze.badge")}{(selectedSeller as any).freezeReason ? ` · ${(selectedSeller as any).freezeReason}` : ""}</span><button type="button" onClick={() => setFreezeConfirm({ sellerId: selectedSeller.id, name: selectedSeller.name, storeName: selectedSeller.storeName, mode: "unfreeze", hours: "24", reason: "" })} className="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white">{t("freeze.unfreezeBtn")}</button></>
+                    ) : (
+                      <><button type="button" onClick={() => setFreezeConfirm({ sellerId: selectedSeller.id, name: selectedSeller.name, storeName: selectedSeller.storeName, mode: "freeze", hours: "24", reason: "" })} className="rounded-lg bg-sky-700 px-3 py-2 text-xs font-bold text-white">{t("freeze.btn")}</button>{(selectedSeller as any).freezeDeadlineAt
+                        ? <button type="button" onClick={() => setFreezeConfirm({ sellerId: selectedSeller.id, name: selectedSeller.name, storeName: selectedSeller.storeName, mode: "cancelTimer", hours: "24", reason: "" })} className="rounded-lg border border-rose-300 px-3 py-2 text-xs font-bold text-rose-600">{t("freeze.cancelTimerBtn")}</button>
+                        : <button type="button" onClick={() => setFreezeConfirm({ sellerId: selectedSeller.id, name: selectedSeller.name, storeName: selectedSeller.storeName, mode: "timer", hours: "24", reason: "" })} className="rounded-lg border border-rose-400 px-3 py-2 text-xs font-bold text-rose-600">{t("freeze.timerBtn")}</button>}</>
+                    )}
+                  </div>
+                )}
               </div>
               {/* Section tabs — only ONE section's content shows at a time */}
               <div className="scrollbar-none mt-3 flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label={selectedSeller.storeName ?? selectedSeller.name}>
@@ -11200,6 +11291,35 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
           <div className="mt-4 flex flex-col gap-2">
             <button type="button" aria-label={t("adm.removeAdminConfirm")} disabled={removeAdmin.isPending} onClick={() => { setRemoveTouched(true); if (!removePassword) return; removeAdmin.mutate(); }} className="rounded-lg bg-rose-600 px-4 py-2.5 font-display text-sm font-bold text-white disabled:opacity-50">{t("adm.removeAdminConfirm")}</button>
             <button type="button" aria-label={t("del.cancel")} onClick={() => setRemoveTarget(null)} className={ghostBtn}>{t("del.cancel")}</button>
+          </div>
+        </div>
+      </div>)}
+
+      {freezeMsg && !freezeConfirm && (
+        <div role="status" className={`fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-md rounded-xl px-4 py-3 text-sm font-bold shadow-2xl ${freezeMsg.ok ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}`}>{freezeMsg.text}</div>
+      )}
+      {freezeConfirm && (<div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-3 sm:items-center" onClick={() => !freezeAction.isPending && setFreezeConfirm(null)}>
+        <div role="alertdialog" aria-modal="true" aria-label={freezeConfirm.mode === "freeze" ? t("freeze.confirmFreeze") : freezeConfirm.mode === "unfreeze" ? t("freeze.confirmUnfreeze") : freezeConfirm.mode === "timer" ? t("freeze.confirmTimer") : t("freeze.confirmCancelTimer")} className="w-full max-w-md rounded-2xl border-2 border-[var(--gold)] bg-[var(--surface)] p-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <p className="font-display text-base font-extrabold text-[var(--text)]">{freezeConfirm.mode === "freeze" ? t("freeze.confirmFreeze") : freezeConfirm.mode === "unfreeze" ? t("freeze.confirmUnfreeze") : freezeConfirm.mode === "timer" ? t("freeze.confirmTimer") : t("freeze.confirmCancelTimer")}</p>
+          <p className="mt-1 text-sm text-[var(--dim)]">{freezeConfirm.storeName ? `${freezeConfirm.storeName} · ` : ""}{freezeConfirm.name}</p>
+          {(freezeConfirm.mode === "freeze" || freezeConfirm.mode === "timer") && <p className="mt-2 rounded-lg bg-[var(--surface-alt)] px-3 py-2 text-sm text-[var(--text)]">{freezeConfirm.mode === "freeze" ? t("freeze.what") : t("freeze.timerWhat")}</p>}
+          {freezeConfirm.mode === "timer" && (
+            <div className="mt-3 flex flex-wrap items-end gap-2">
+              <label className="flex flex-col gap-1 text-sm font-bold text-[var(--text)]">{t("freeze.hours")}
+                <input type="number" min={0.25} step="any" value={freezeConfirm.hours} onChange={(e) => setFreezeConfirm({ ...freezeConfirm, hours: e.target.value })} className="w-28 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-normal text-[var(--text)]" aria-label={t("freeze.hours")} />
+              </label>
+              {[1, 3, 6, 12, 24, 48].map((h) => <button key={h} type="button" onClick={() => setFreezeConfirm({ ...freezeConfirm, hours: String(h) })} className={`rounded-full px-3 py-1.5 text-xs font-bold ${freezeConfirm.hours === String(h) ? "bg-rose-600 text-white" : "border border-[var(--border)] text-[var(--text)]"}`}>{h}h</button>)}
+            </div>
+          )}
+          {(freezeConfirm.mode === "freeze" || freezeConfirm.mode === "timer") && (
+            <label className="mt-3 flex flex-col gap-1 text-sm font-bold text-[var(--text)]">{t("freeze.reason")}
+              <input value={freezeConfirm.reason} onChange={(e) => setFreezeConfirm({ ...freezeConfirm, reason: e.target.value })} placeholder={t("freeze.reasonPh")} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-normal text-[var(--text)]" aria-label={t("freeze.reason")} />
+            </label>
+          )}
+          {freezeMsg && !freezeMsg.ok && <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {freezeMsg.text}</p>}
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" disabled={freezeAction.isPending} onClick={() => { setFreezeMsg(null); freezeAction.mutate(freezeConfirm); }} className={`${freezeConfirm.mode === "unfreeze" || freezeConfirm.mode === "cancelTimer" ? "bg-emerald-600" : freezeConfirm.mode === "freeze" ? "bg-sky-700" : "bg-rose-600"} rounded-lg px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50`}>{freezeAction.isPending ? t("qs.sending") : freezeConfirm.mode === "freeze" ? t("freeze.btn") : freezeConfirm.mode === "unfreeze" ? t("freeze.unfreezeBtn") : freezeConfirm.mode === "timer" ? t("freeze.timerBtn") : t("freeze.cancelTimerBtn")}</button>
+            <button type="button" disabled={freezeAction.isPending} onClick={() => setFreezeConfirm(null)} className={ghostBtn + " px-4 py-2.5 text-sm"}>{t("adm.cancel")}</button>
           </div>
         </div>
       </div>)}
