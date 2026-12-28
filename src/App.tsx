@@ -264,8 +264,17 @@ function phonePlaceholder(country: string | null | undefined): string {
 // accept any 7–15 digit number.
 function phoneValidForCountry(raw: string, country: string | null | undefined): boolean {
   const d = raw.replace(/\D/g, "");
-  // Example guides format; never reject plausible 7-15 digit number.
-  return d.length >= 7 && d.length <= 15;
+  const spec = clientPhoneSpec(country);
+  // No country chosen yet (login / forgot identifier): only a plausible
+  // length can be checked. With a country, the number MUST fit that
+  // country's format — bare national, trunk-0 local, or full country
+  // code form. A wrong-format number is rejected, never accepted.
+  if (!spec) return d.length >= 7 && d.length <= 15;
+  const trunk = spec.example.startsWith("0");
+  if (d.length === spec.national + spec.dial.length && d.startsWith(spec.dial))
+    return !(trunk && d[spec.dial.length] === "0");
+  if (d.length === spec.national + 1 && d.startsWith("0")) return true;
+  return d.length === spec.national && !(trunk && d.startsWith("0"));
 }// Postal / ZIP length per country (null = no fixed postal system there,
 // the field is optional).
 const CLIENT_POSTAL_LENGTH: Record<string, number | null> = {
@@ -2617,14 +2626,15 @@ function CheckoutView({
           <FieldError msg={coErrFor("customerName")} />
         </Field>
         <Field label={t("co.mobile")}>
-          <input
+          <span className="flex gap-1.5"><span aria-hidden className="flex shrink-0 items-center rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 text-sm font-bold text-[var(--text)]">{clientPhoneSpec(country) ? `+${clientPhoneSpec(country)!.dial}` : "+—"}</span><input
             inputMode="tel"
+            autoComplete="tel"
             value={form.phone}
             onChange={(e) => setForm({ ...form, phone: e.target.value })}
             placeholder={phonePlaceholder(country)}
-            className={errInputCls(!!coErrFor("phone"))}
+            className={`${errInputCls(!!coErrFor("phone"))} min-w-0 flex-1`}
             aria-label="Mobile number"
-          />
+          /></span>
           <FieldError msg={coErrFor("phone")} />
         </Field>
         <Field label={t("co.address")}>
@@ -5115,14 +5125,14 @@ function AccountView({
                 <FieldError msg={authErrFor("email")} />
               </Field>
               <Field label={t("acc.mobileOpt")}>
-                <input autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} inputMode="tel" placeholder={phonePlaceholder(form.country)} className={errInputCls(!!authErrFor("phone"))} aria-label="Mobile number optional" />
+                <span className="flex gap-1.5"><span aria-hidden className="flex shrink-0 items-center rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 text-sm font-bold text-[var(--text)]">{clientPhoneSpec(form.country) ? `+${clientPhoneSpec(form.country)!.dial}` : "+—"}</span><input autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} inputMode="tel" placeholder={phonePlaceholder(form.country)} className={`${errInputCls(!!authErrFor("phone"))} min-w-0 flex-1`} aria-label="Mobile number optional" /></span>
                 <FieldError msg={authErrFor("phone")} />
               </Field>
             </>
           ) : (
             <>
               <Field label={t("acc.mobileReq")}>
-                <input autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} inputMode="tel" placeholder={phonePlaceholder(form.country)} className={errInputCls(!!authErrFor("phone"))} aria-label="Mobile number" />
+                <span className="flex gap-1.5"><span aria-hidden className="flex shrink-0 items-center rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 text-sm font-bold text-[var(--text)]">{clientPhoneSpec(form.country) ? `+${clientPhoneSpec(form.country)!.dial}` : "+—"}</span><input autoComplete="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} inputMode="tel" placeholder={phonePlaceholder(form.country)} className={`${errInputCls(!!authErrFor("phone"))} min-w-0 flex-1`} aria-label="Mobile number" /></span>
                 <FieldError msg={authErrFor("phone")} />
               </Field>
               <Field label={t("acc.emailOpt")}>
