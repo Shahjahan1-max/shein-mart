@@ -3334,6 +3334,26 @@ function FinanceSummary({ finance, compact, hideBalance }: { finance: { availabl
       {finance.totalWithdrawn !== undefined && <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5"><p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("w.withdrawn")}</p><p className="font-display text-base font-extrabold text-[var(--text)]">{fmtExact(finance.totalWithdrawn)}</p></div>}
       {finance.totalDeposited !== undefined && <div className="min-w-0 rounded-xl bg-[var(--surface-alt)] px-3 py-2.5"><p className="truncate text-[11px] font-semibold text-[var(--dim)]">{t("w.deposited")}</p><p className="font-display text-base font-extrabold text-[var(--text)]">{fmtExact(finance.totalDeposited)}</p></div>}
     </div>
+    {/* Withdraw vs actually deposited — compact summary on the Admin
+        Finance Wallet seller cards only (compact). Withdraw received is
+        the total paid out to the seller (money now outside the store);
+        actually deposited is the seller's own money added (approved
+        deposits only — Total Deposited also includes Customer Service
+        Credits, so those are taken out here). */}
+    {compact && finance.totalWithdrawn !== undefined && finance.totalDeposited !== undefined && (() => { const ownDeposited = Math.max(0, finance.totalDeposited - (finance.totalAdminCredit ?? 0)); const netOwn = ownDeposited - finance.totalWithdrawn; return (
+    <div className="mt-2 rounded-xl border border-[var(--gold)]/50 bg-[var(--amber-bg)] px-3 py-2.5">
+      <div className="grid grid-cols-2 gap-2">
+        <div className="min-w-0">
+          <p className="truncate text-[11px] font-semibold text-[var(--dim)]">⬆️ Withdraw received (outside store)</p>
+          <p className="font-display text-base font-extrabold text-[var(--text)]">{fmtExact(finance.totalWithdrawn)}</p>
+        </div>
+        <div className="min-w-0">
+          <p className="truncate text-[11px] font-semibold text-[var(--dim)]">⬇️ Actually deposited (own added)</p>
+          <p className="font-display text-base font-extrabold text-[var(--text)]">{fmtExact(ownDeposited)}</p>
+        </div>
+      </div>
+      <p className="mt-1 text-[11px] font-semibold text-[var(--dim)]">Deposited − Withdrawn: <strong className="text-[var(--text)]">{netOwn < 0 ? "−" : ""}{fmtExact(Math.abs(netOwn))}</strong>{netOwn < 0 ? " (extra taken out)" : " (own money still in store)"}</p>
+    </div>); })()}
     {/* Requests awaiting approval — separate from Pending, no effect on it */}
     {(finance.pendingDeposit > 0 || finance.pendingWithdrawal > 0) && (
     <div className="mt-3 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)] p-3 text-sm">
