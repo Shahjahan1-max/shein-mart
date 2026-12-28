@@ -2,7 +2,7 @@
 // and lets the app shell open offline. Store data is never cached:
 // every API call (/actions) always goes to the network, and pages are
 // network-first so prices and stock are always fresh.
-const CACHE = "sheinmart-v2";
+const CACHE = "sheinmart-v3";
 const SHELL = ["/", "/manifest.json", "/favicon.png", "/icon-512.png", "/apple-touch-icon.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -32,16 +32,21 @@ self.addEventListener("push", (e) => {
     icon: "/icon-512.png",
     badge: "/favicon.png",
     tag: data.tag || "sheinmart-order",
-    data: { url: data.url || "/" },
+    renotify: true,
+    vibrate: [120, 60, 120],
+    data: { url: data.url || "/?seller=orders" },
   }));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || "/";
   e.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (list) => {
       for (const c of list) {
-        if ("focus" in c) return c.focus();
+        if ("focus" in c) {
+          if ("navigate" in c) { try { await c.navigate(url); } catch { /* keep current page */ } }
+          return c.focus();
+        }
       }
       return self.clients.openWindow(url);
     })

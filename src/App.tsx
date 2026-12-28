@@ -6096,7 +6096,7 @@ function SellerView({
             icon: "/icon-512.png",
             badge: "/favicon.png",
             tag: `sheinmart-order-${n.orderId}`,
-            data: { url: "/" },
+            data: { url: "/?seller=orders" },
           };
           if (reg) await reg.showNotification(`sheinmart — ${t("notif.newOrder")}`, opts);
           else new Notification(`sheinmart — ${t("notif.newOrder")}`, opts);
@@ -6105,6 +6105,48 @@ function SellerView({
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [notifs.data, notifPerm, verified, user?.id]);
+  // Closed-app Web Push: register this device with the push service
+  // (VAPID public key from the backend) and save the subscription so
+  // the server can notify even when the app is fully closed.
+  const registerPushSubscription = async () => {
+    try {
+      if (!user || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        const { publicKey } = await api.getPushPublicKey({ sellerId: user.id });
+        if (!publicKey) return;
+        const raw = atob(publicKey.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (publicKey.length % 4)) % 4));
+        const keyBytes = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i += 1) keyBytes[i] = raw.charCodeAt(i);
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes });
+      }
+      const json = sub.toJSON();
+      if (json.endpoint && json.keys?.p256dh && json.keys?.auth) {
+        await api.savePushSubscription({ sellerId: user.id, endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth });
+      }
+    } catch { /* push is best-effort; in-app notifications still work */ }
+  };
+  // Already-granted sellers (incl. earlier installs): make sure this
+  // device is registered for closed-app push, once per dashboard open.
+  useEffect(() => {
+    if (verified && notifPerm === "granted") void registerPushSubscription();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [verified, notifPerm, user?.id]);
+  // Notification tap route: push/local notifications open /?seller=orders
+  // — land straight on the Orders tab, then clean the URL.
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search);
+      if (q.get("seller") === "orders") {
+        setTab("orders");
+        q.delete("seller");
+        const rest = q.toString();
+        window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : ""));
+      }
+    } catch { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const enablePhoneNotifications = async () => {
     try {
       if (typeof Notification === "undefined") { setNotifPerm("unsupported"); return; }
@@ -6116,6 +6158,7 @@ function SellerView({
         if (user && list.length > 0) {
           try { localStorage.setItem(`sheinmart-notif-seen-${user.id}`, String(Math.max(...list.map((n) => n.id)))); } catch { /* ignore */ }
         }
+        await registerPushSubscription();
         const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.ready : null;
         const opts: NotificationOptions = { body: t("notif.enabledBody"), icon: "/icon-512.png", badge: "/favicon.png", tag: "sheinmart-notif-enabled" };
         if (reg) await reg.showNotification("sheinmart", opts);
@@ -6483,7 +6526,7 @@ function SellerView({
       )}
 
       {verified && notifPerm !== "granted" && notifPerm !== "unsupported" && !notifCardHidden && (
-        <div role="dialog" aria-label={t("notif.enableTitle")} className="fixed inset-x-3 bottom-24 z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-xl sm:bottom-6">
+        <div role="dialog" aria-label={t("notif.enableTitle")} className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+88px)] z-50 mx-auto flex w-auto max-w-[min(28rem,calc(100vw-24px))] items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 shadow-xl sm:bottom-6 sm:px-4">
           <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)]">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" /><path d="M13.7 20a2 2 0 0 1-3.4 0" /></svg>
           </span>
