@@ -6091,15 +6091,19 @@ function SellerView({
       try {
         const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.ready : null;
         for (const n of fresh) {
-          const opts: NotificationOptions = {
-            body: `${n.productName} · ${t("notif.orderWord")} #${n.orderId} · ${fmtExact(n.amount)}`,
+          const shortName = n.productName.length > 42 ? `${n.productName.slice(0, 41).trimEnd()}…` : n.productName;
+          const opts = {
+            body: `${t("notif.orderWord")} #${n.orderId} · ${fmtExact(n.amount)} · ${shortName}`,
             icon: "/icon-512.png",
             badge: "/favicon.png",
             tag: `sheinmart-order-${n.orderId}`,
+            renotify: true,
+            vibrate: [120, 60, 120],
+            timestamp: Date.now(),
             data: { url: "/?seller=orders" },
-          };
-          if (reg) await reg.showNotification(`sheinmart — ${t("notif.newOrder")}`, opts);
-          else new Notification(`sheinmart — ${t("notif.newOrder")}`, opts);
+          } as NotificationOptions;
+          if (reg) await reg.showNotification(t("notif.newOrder"), opts);
+          else new Notification(t("notif.newOrder"), opts);
         }
       } catch { /* notification is best-effort */ }
     })();
@@ -6160,7 +6164,7 @@ function SellerView({
         }
         await registerPushSubscription();
         const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.ready : null;
-        const opts: NotificationOptions = { body: t("notif.enabledBody"), icon: "/icon-512.png", badge: "/favicon.png", tag: "sheinmart-notif-enabled" };
+        const opts = { body: t("notif.enabledBody"), icon: "/icon-512.png", badge: "/favicon.png", tag: "sheinmart-notif-enabled", vibrate: [80] } as NotificationOptions;
         if (reg) await reg.showNotification("sheinmart", opts);
         else new Notification("sheinmart", opts);
       }
@@ -6526,8 +6530,8 @@ function SellerView({
       )}
 
       {verified && notifPerm !== "granted" && notifPerm !== "unsupported" && !notifCardHidden && (
-        <div role="dialog" aria-label={t("notif.enableTitle")} className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+88px)] z-50 mx-auto flex w-auto max-w-[min(28rem,calc(100vw-24px))] items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 shadow-xl sm:bottom-6 sm:px-4">
-          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)]">
+        <div role="dialog" aria-label={t("notif.enableTitle")} className="fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-50 mx-auto flex w-auto max-w-[min(28rem,calc(100vw-16px))] items-center gap-2.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-xl min-[380px]:inset-x-3 min-[380px]:gap-3 min-[380px]:px-3.5 min-[380px]:py-3 sm:bottom-6 sm:px-4">
+          <span aria-hidden className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)] min-[380px]:flex">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" /><path d="M13.7 20a2 2 0 0 1-3.4 0" /></svg>
           </span>
           <div className="min-w-0 flex-1">
@@ -6536,9 +6540,9 @@ function SellerView({
           </div>
           <div className="flex shrink-0 flex-col gap-1.5">
             {notifPerm !== "denied" && (
-              <button type="button" onClick={() => void enablePhoneNotifications()} className={primaryBtn + " px-4 py-2 text-xs"}>{t("notif.enableBtn")}</button>
+              <button type="button" onClick={() => void enablePhoneNotifications()} className={primaryBtn + " whitespace-nowrap px-3.5 py-2 text-xs min-[380px]:px-4"}>{t("notif.enableBtn")}</button>
             )}
-            <button type="button" onClick={snoozeNotifPrompt} className="rounded-full border border-[var(--border)] px-4 py-1.5 text-xs font-bold text-[var(--dim)]">{t("notif.laterBtn")}</button>
+            <button type="button" onClick={snoozeNotifPrompt} className="whitespace-nowrap rounded-full border border-[var(--border)] px-3.5 py-1.5 text-xs font-bold text-[var(--dim)] min-[380px]:px-4">{t("notif.laterBtn")}</button>
           </div>
         </div>
       )}

@@ -208,11 +208,11 @@ export const STR = {
   "notif.live": { en: "LIVE", hi: "लाइव" , ar: "مباشر"},
   "notif.pendingAlert": { en: "Needs shipping", hi: "शिपिंग बाकी है" , ar: "يحتاج إلى الشحن"},
   "notif.enableTitle": { en: "Order notifications", hi: "ऑर्डर सूचनाएँ", ar: "إشعارات الطلبات" },
-  "notif.enableBody": { en: "Get a phone notification as soon as a new order arrives for your store.", hi: "जैसे ही आपके स्टोर के लिए नया ऑर्डर आए, फोन पर सूचना पाएं।", ar: "احصل على إشعار على هاتفك فور وصول طلب جديد لمتجرك." },
+  "notif.enableBody": { en: "Get an alert as soon as a new order arrives.", hi: "जैसे ही आपके स्टोर के लिए नया ऑर्डर आए, फोन पर सूचना पाएं।", ar: "احصل على إشعار على هاتفك فور وصول طلب جديد لمتجرك." },
   "notif.enableBtn": { en: "Allow", hi: "अनुमति दें", ar: "سماح" },
   "notif.laterBtn": { en: "Later", hi: "बाद में", ar: "لاحقاً" },
-  "notif.enabledBody": { en: "Notifications are on. New orders will alert you here.", hi: "सूचनाएँ चालू हैं। नए ऑर्डर की सूचना यहाँ मिलेगी।", ar: "الإشعارات مفعّلة. ستصلك تنبيهات الطلبات الجديدة هنا." },
-  "notif.deniedBody": { en: "Notifications are blocked in your browser settings. Allow them for sheinmart to get order alerts.", hi: "ब्राउज़र सेटिंग में सूचनाएँ बंद हैं। ऑर्डर अलर्ट के लिए sheinmart को अनुमति दें।", ar: "الإشعارات محظورة في إعدادات المتصفح. اسمح بها لـ sheinmart لتلقي تنبيهات الطلبات." },
+  "notif.enabledBody": { en: "On — new orders will alert you here.", hi: "सूचनाएँ चालू हैं। नए ऑर्डर की सूचना यहाँ मिलेगी।", ar: "الإشعارات مفعّلة. ستصلك تنبيهات الطلبات الجديدة هنا." },
+  "notif.deniedBody": { en: "Blocked in browser settings. Allow sheinmart to get order alerts.", hi: "ब्राउज़र सेटिंग में सूचनाएँ बंद हैं। ऑर्डर अलर्ट के लिए sheinmart को अनुमति दें।", ar: "الإشعارات محظورة في إعدادات المتصفح. اسمح بها لـ sheinmart لتلقي تنبيهات الطلبات." },
   "fresh.badge": { en: "NEW", hi: "नया" , ar: "جديد"},
 
   // Hamburger drawer menu

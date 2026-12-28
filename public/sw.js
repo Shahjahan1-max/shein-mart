@@ -2,7 +2,7 @@
 // and lets the app shell open offline. Store data is never cached:
 // every API call (/actions) always goes to the network, and pages are
 // network-first so prices and stock are always fresh.
-const CACHE = "sheinmart-v3";
+const CACHE = "sheinmart-v4";
 const SHELL = ["/", "/manifest.json", "/favicon.png", "/icon-512.png", "/apple-touch-icon.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -26,15 +26,32 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("push", (e) => {
   let data = {};
   try { data = e.data ? e.data.json() : {}; } catch { data = {}; }
-  const title = data.title || "sheinmart — New order received";
-  e.waitUntil(self.registration.showNotification(title, {
-    body: data.body || "A new order has arrived for your store.",
+  // Lock-screen safe: short title/body so nothing important is cut
+  // off on narrow phones; order number/amount sit early in the body.
+  const clip = (v, n) => { const t = String(v || "").trim(); return t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t; };
+  const title = clip(data.title || "New order received", 32);
+  const opts = {
+    body: clip(data.body || "A new order has arrived.", 90),
     icon: "/icon-512.png",
     badge: "/favicon.png",
     tag: data.tag || "sheinmart-order",
     renotify: true,
+    requireInteraction: false,
+    silent: false,
     vibrate: [120, 60, 120],
+    timestamp: Date.now(),
     data: { url: data.url || "/?seller=orders" },
+  };
+  // Action buttons only where the platform supports them (Android
+  // Chrome does; desktop/iOS ignore or reject unknown options).
+  try {
+    if (self.Notification && Notification.maxActions > 0) {
+      opts.actions = [{ action: "view-order", title: "View order" }];
+    }
+  } catch { /* actions are optional */ }
+  e.waitUntil(self.registration.showNotification(title, opts).catch(() => {
+    delete opts.actions;
+    return self.registration.showNotification(title, opts);
   }));
 });
 self.addEventListener("notificationclick", (e) => {
