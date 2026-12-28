@@ -1083,6 +1083,7 @@ export const STR = {
   "adm.sec.reviews": { en: "Reviews", hi: "समीक्षाएँ" , ar: "المراجعات"},
   "adm.sec.plans": { en: "Plans", hi: "प्लान" , ar: "الخطط"},
   "adm.viewSeller": { en: "View Details", hi: "विवरण देखें" , ar: "عرض التفاصيل"},
+  "freeze.heading": { en: "Account Freeze", hi: "खाता फ्रीज़", ar: "تجميد الحساب" },
   "freeze.badge": { en: "❄ Account Frozen", hi: "❄ खाता फ्रीज़", ar: "❄ الحساب مجمّد" },
   "freeze.timerBadge": { en: "⏳ Freeze in {time}", hi: "⏳ {time} में फ्रीज़", ar: "⏳ التجميد خلال {time}" },
   "freeze.btn": { en: "❄ Freeze Account", hi: "❄ खाता फ्रीज़ करें", ar: "❄ تجميد الحساب" },
