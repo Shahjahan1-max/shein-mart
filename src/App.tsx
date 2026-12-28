@@ -6046,9 +6046,83 @@ function SellerView({
     queryKey: ["seller-notifications", user?.id],
     queryFn: () => api.listSellerNotifications({ sellerId: user!.id }),
     enabled: verified,
-    refetchInterval: 120000, refetchIntervalInBackground: false,
+    // Background refetch stays on so a new order can raise a phone
+    // notification while the app sits in the background (2-min cadence
+    // keeps Prisma usage low).
+    refetchInterval: 120000, refetchIntervalInBackground: true,
   });
   const unreadCount = notifs.data?.unreadCount ?? 0;
+  // Phone notifications for new orders (professional, opt-in only —
+  // permission is requested solely from the Enable button below, never
+  // forced on load). While the app is open/background the poll above
+  // detects fresh unread orders and raises a system notification via
+  // the service worker. Fully-closed-app push additionally needs
+  // server VAPID keys; the SW push handler is already in place.
+  const [notifPerm, setNotifPerm] = useState<string>(() =>
+    typeof Notification !== "undefined" ? Notification.permission : "unsupported",
+  );
+  // Next-visit permission prompt (incl. users who installed the app
+  // earlier): shown once as a professional bottom prompt; "Later"
+  // snoozes it for 7 days so it never nags. Nothing is enabled
+  // without the seller tapping Allow + granting browser permission.
+  const [notifCardHidden, setNotifCardHidden] = useState<boolean>(() => {
+    try { return Number(localStorage.getItem("sheinmart-notif-prompt-snooze") ?? 0) > Date.now(); } catch { return false; }
+  });
+  const snoozeNotifPrompt = () => {
+    setNotifCardHidden(true);
+    try { localStorage.setItem("sheinmart-notif-prompt-snooze", String(Date.now() + 7 * 24 * 60 * 60 * 1000)); } catch { /* ignore */ }
+  };
+  useEffect(() => {
+    if (!verified || !user || notifPerm !== "granted") return;
+    const list = notifs.data?.notifications ?? [];
+    if (list.length === 0) return;
+    const key = `sheinmart-notif-seen-${user.id}`;
+    const maxId = Math.max(...list.map((n) => n.id));
+    let baseline: number | null = null;
+    try { const v = localStorage.getItem(key); baseline = v === null ? null : Number(v); } catch { /* ignore */ }
+    if (baseline === null) {
+      try { localStorage.setItem(key, String(maxId)); } catch { /* ignore */ }
+      return;
+    }
+    const fresh = list.filter((n) => !n.isRead && n.id > baseline!).slice(0, 3);
+    if (fresh.length === 0) return;
+    try { localStorage.setItem(key, String(maxId)); } catch { /* ignore */ }
+    void (async () => {
+      try {
+        const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.ready : null;
+        for (const n of fresh) {
+          const opts: NotificationOptions = {
+            body: `${n.productName} · ${t("notif.orderWord")} #${n.orderId} · ${fmtExact(n.amount)}`,
+            icon: "/icon-512.png",
+            badge: "/favicon.png",
+            tag: `sheinmart-order-${n.orderId}`,
+            data: { url: "/" },
+          };
+          if (reg) await reg.showNotification(`sheinmart — ${t("notif.newOrder")}`, opts);
+          else new Notification(`sheinmart — ${t("notif.newOrder")}`, opts);
+        }
+      } catch { /* notification is best-effort */ }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [notifs.data, notifPerm, verified, user?.id]);
+  const enablePhoneNotifications = async () => {
+    try {
+      if (typeof Notification === "undefined") { setNotifPerm("unsupported"); return; }
+      const res = await Notification.requestPermission();
+      setNotifPerm(res);
+      if (res === "granted") {
+        // Baseline at grant time so old unread orders don't burst-notify.
+        const list = notifs.data?.notifications ?? [];
+        if (user && list.length > 0) {
+          try { localStorage.setItem(`sheinmart-notif-seen-${user.id}`, String(Math.max(...list.map((n) => n.id)))); } catch { /* ignore */ }
+        }
+        const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.ready : null;
+        const opts: NotificationOptions = { body: t("notif.enabledBody"), icon: "/icon-512.png", badge: "/favicon.png", tag: "sheinmart-notif-enabled" };
+        if (reg) await reg.showNotification("sheinmart", opts);
+        else new Notification("sheinmart", opts);
+      }
+    } catch { /* ignore */ }
+  };
   // Per-order "new" highlight: an order stays highlighted (NEW badge)
   // until the seller opens/views THAT order — opening the Orders tab
   // alone no longer clears anything.
@@ -6405,6 +6479,24 @@ function SellerView({
               {showAllNotices ? "Show less ↑" : `View all ${(notices.data?.notices ?? []).length} notifications ↓`}
             </button>
           )}
+        </div>
+      )}
+
+      {verified && notifPerm !== "granted" && notifPerm !== "unsupported" && !notifCardHidden && (
+        <div role="dialog" aria-label={t("notif.enableTitle")} className="fixed inset-x-3 bottom-24 z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 shadow-xl sm:bottom-6">
+          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)]">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" /><path d="M13.7 20a2 2 0 0 1-3.4 0" /></svg>
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-sm font-bold text-[var(--text)]">{t("notif.enableTitle")}</p>
+            <p className="text-xs leading-relaxed text-[var(--dim)]">{notifPerm === "denied" ? t("notif.deniedBody") : t("notif.enableBody")}</p>
+          </div>
+          <div className="flex shrink-0 flex-col gap-1.5">
+            {notifPerm !== "denied" && (
+              <button type="button" onClick={() => void enablePhoneNotifications()} className={primaryBtn + " px-4 py-2 text-xs"}>{t("notif.enableBtn")}</button>
+            )}
+            <button type="button" onClick={snoozeNotifPrompt} className="rounded-full border border-[var(--border)] px-4 py-1.5 text-xs font-bold text-[var(--dim)]">{t("notif.laterBtn")}</button>
+          </div>
         </div>
       )}
 
