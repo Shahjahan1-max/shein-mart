@@ -212,6 +212,9 @@ export const STR = {
   "notif.enableBtn": { en: "Allow", hi: "अनुमति दें", ar: "سماح" },
   "notif.laterBtn": { en: "Later", hi: "बाद में", ar: "لاحقاً" },
   "notif.enabledBody": { en: "On — new orders will alert you here.", hi: "सूचनाएँ चालू हैं। नए ऑर्डर की सूचना यहाँ मिलेगी।", ar: "الإشعارات مفعّلة. ستصلك تنبيهات الطلبات الجديدة هنا." },
+  "notif.adminTitle": { en: "Admin notifications", hi: "एडमिन सूचनाएँ", ar: "إشعارات المسؤول" },
+  "notif.adminBody": { en: "Order delivered, deposit or withdraw — alert on your lock screen, even if the app is closed.", hi: "ऑर्डर डिलीवर, जमा या निकासी — ऐप बंद हो तब भी लॉक स्क्रीन पर सूचना।", ar: "تسليم طلب أو إيداع أو سحب — تنبيه على شاشة القفل حتى لو كان التطبيق مغلقاً." },
+  "notif.adminEnabledBody": { en: "On — delivery, deposit and withdraw alerts will reach this phone.", hi: "चालू — डिलीवर, जमा और निकासी की सूचना इस फोन पर आएगी।", ar: "مفعّلة — ستصل تنبيهات التسليم والإيداع والسحب إلى هذا الهاتف." },
   "notif.deniedBody": { en: "Blocked in browser settings. Allow sheinmart to get order alerts.", hi: "ब्राउज़र सेटिंग में सूचनाएँ बंद हैं। ऑर्डर अलर्ट के लिए sheinmart को अनुमति दें।", ar: "الإشعارات محظورة في إعدادات المتصفح. اسمح بها لـ sheinmart لتلقي تنبيهات الطلبات." },
   "fresh.badge": { en: "NEW", hi: "नया" , ar: "جديد"},
 

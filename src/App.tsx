@@ -7842,7 +7842,44 @@ function PayWithdrawPanel({
 function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme, onPreviewTheme }: { user: User; settings: ApiResponse<typeof api, "getSettings"> | undefined; onUserUpdated?: (u: NonNullable<User>) => void; onBackToStore?: () => void; previewTheme?: string | null; onPreviewTheme?: (t: string | null) => void }) {
   const { t, fmt, fmtExact, currency, lang } = useUi();
   const queryClient = useQueryClient();
-  const [section, setSection] = useState<AdminSection>("overview");
+  const [section, setSection] = useState<AdminSection>(() => { try { const a = new URLSearchParams(window.location.search).get("admin"); return a === "orders" || a === "wallet" ? a : "overview"; } catch { return "overview"; } });
+  // Admin closed-app push: same Web Push system as sellers, keyed by
+  // the admin's user id. Allow once -> lock-screen alerts for seller
+  // delivery, deposit and withdraw even with the app fully closed.
+  const [adminNotifPerm, setAdminNotifPerm] = useState<string>(() => typeof Notification !== "undefined" ? Notification.permission : "unsupported");
+  const [adminNotifHidden, setAdminNotifHidden] = useState<boolean>(() => { try { return Number(localStorage.getItem("sheinmart-admin-notif-snooze") ?? 0) > Date.now(); } catch { return false; } });
+  const registerAdminPush = async () => {
+    try {
+      if (!user || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        const { publicKey } = await api.getPushPublicKey({ sellerId: user.id });
+        if (!publicKey) return;
+        const raw = atob(publicKey.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (publicKey.length % 4)) % 4));
+        const keyBytes = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i += 1) keyBytes[i] = raw.charCodeAt(i);
+        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes });
+      }
+      const json = sub.toJSON();
+      if (json.endpoint && json.keys?.p256dh && json.keys?.auth) await api.savePushSubscription({ sellerId: user.id, endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth });
+    } catch { /* best-effort */ }
+  };
+  useEffect(() => { if (user?.role === "admin" && adminNotifPerm === "granted") void registerAdminPush(); /* eslint-disable-next-line */ }, [user?.id, adminNotifPerm]);
+  useEffect(() => { try { const q = new URLSearchParams(window.location.search); if (q.has("admin")) { q.delete("admin"); const rest = q.toString(); window.history.replaceState(null, "", window.location.pathname + (rest ? `?${rest}` : "")); } } catch { /* ignore */ } }, []);
+  const enableAdminNotifications = async () => {
+    try {
+      if (typeof Notification === "undefined") { setAdminNotifPerm("unsupported"); return; }
+      const res = await Notification.requestPermission(); setAdminNotifPerm(res);
+      if (res === "granted") {
+        await registerAdminPush();
+        const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.ready : null;
+        const opts = { body: t("notif.adminEnabledBody"), icon: "/icon-512.png", badge: "/favicon.png", tag: "sheinmart-admin-notif-enabled", vibrate: [80] } as NotificationOptions;
+        if (reg) await reg.showNotification("sheinmart Admin", opts); else new Notification("sheinmart Admin", opts);
+      }
+    } catch { /* ignore */ }
+  };
+  const snoozeAdminNotif = () => { setAdminNotifHidden(true); try { localStorage.setItem("sheinmart-admin-notif-snooze", String(Date.now() + 7 * 24 * 60 * 60 * 1000)); } catch { /* ignore */ } };
   // Premium sidebar: open as an overlay drawer on mobile, fixed panel
   // on desktop (sticky within the page).
   const [adminNavOpen, setAdminNavOpen] = useState(false);
@@ -8047,7 +8084,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const [supportChatDeleteUser, setSupportChatDeleteUser] = useState<number | null>(null);
   const [supportTab, setSupportTab] = useState<"live" | "tickets" | "resets">("live");
   const [prodTab, setProdTab] = useState<"list" | "tools">("list");
-  const [walletTab, setWalletTab] = useState<"wallets" | "requests">("wallets");
+  const [walletTab, setWalletTab] = useState<"wallets" | "requests">(() => { try { return new URLSearchParams(window.location.search).get("admin") === "wallet" ? "requests" : "wallets"; } catch { return "wallets"; } });
   const [walletReqFilter, setWalletReqFilter] = useState<"all" | "deposits" | "withdrawals">("all");
 
   const [editing, setEditing] = useState<Product | null>(null);
@@ -9804,6 +9841,21 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
 
   return (
     <div>
+      {adminNotifPerm !== "granted" && adminNotifPerm !== "unsupported" && !adminNotifHidden && (
+        <div role="dialog" aria-label={t("notif.adminTitle")} className="fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-50 mx-auto flex w-auto max-w-[min(28rem,calc(100vw-16px))] items-center gap-2.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-xl min-[380px]:inset-x-3 min-[380px]:gap-3 min-[380px]:px-3.5 min-[380px]:py-3 sm:bottom-6 sm:px-4">
+          <span aria-hidden className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)] min-[380px]:flex">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8" /><path d="M13.7 20a2 2 0 0 1-3.4 0" /></svg>
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-sm font-bold text-[var(--text)]">{t("notif.adminTitle")}</p>
+            <p className="text-xs leading-relaxed text-[var(--dim)]">{adminNotifPerm === "denied" ? t("notif.deniedBody") : t("notif.adminBody")}</p>
+          </div>
+          <div className="flex shrink-0 flex-col gap-1.5">
+            {adminNotifPerm !== "denied" && <button type="button" onClick={() => void enableAdminNotifications()} className={primaryBtn + " whitespace-nowrap px-3.5 py-2 text-xs min-[380px]:px-4"}>{t("notif.enableBtn")}</button>}
+            <button type="button" onClick={snoozeAdminNotif} className="whitespace-nowrap rounded-full border border-[var(--border)] px-3.5 py-1.5 text-xs font-bold text-[var(--dim)] min-[380px]:px-4">{t("notif.laterBtn")}</button>
+          </div>
+        </div>
+      )}
       {/* Mobile sidebar backdrop */}
       {adminNavOpen && (
         <button
@@ -12932,6 +12984,11 @@ export function App() {
     }),
     [effectiveLang, effectiveCurrency, enabledLangs, enabledCurrencies, layoutDesign],
   );
+  // Admin notification tap: /?admin=orders|wallet lands in Admin Panel.
+  useEffect(() => {
+    try { if (new URLSearchParams(window.location.search).has("admin") && user?.role === "admin") setView("admin"); } catch { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
   // Google sign-in return: the backend callback redirects here with a
   // one-time code; exchange it for the user session (or show the error).
   useEffect(() => {
