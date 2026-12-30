@@ -46,6 +46,7 @@ for (const [path, url] of Object.entries(_assetModules)) {
 // fallback behaviour (category photo, then initial-letter tile).
 function resolveProductImage(name: string | null | undefined): string | undefined {
   if (!name) return undefined;
+  if (name.startsWith("http://") || name.startsWith("https://")) return name;
   const webp = name.replace(/\.[^.]+$/, ".webp");
   return IMAGE_MAP[webp] ?? IMAGE_MAP[name];
 }
@@ -8036,6 +8037,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
   const [importResult, setImportResult] = useState<ApiResponse<typeof api, "adminImportTrustedProducts"> | null>(null);
   const [kitchenResult, setKitchenResult] = useState<ApiResponse<typeof api, "adminFixKitchenPhotos"> | null>(null);
   const [real180Result, setReal180Result] = useState<ApiResponse<typeof api, "adminImportReal180"> | null>(null);
+  const [premium30Result, setPremium30Result] = useState<ApiResponse<typeof api, "adminImportPremium30"> | null>(null);
+  const [priceFixResult, setPriceFixResult] = useState<ApiResponse<typeof api, "adminFixCatalogPrices"> | null>(null);
   const [prodSourceFilter, setProdSourceFilter] = useState<"all" | "curated" | "bulk">("all");
   // Theme & Design drafts (saved to settings on Apply)
   const [schemeDraft, setSchemeDraft] = useState<string | null>(null);
@@ -8309,6 +8312,16 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
       }
     },
     onError: (e) => setReal180Result({ ok: false, error: String(e), inserted: 0, skipped: 0, totalNow: products.data?.products.length ?? 0 }),
+  });
+  const importPremium30 = useMutation({
+    mutationFn: () => api.adminImportPremium30({ adminId: user!.id }),
+    onSuccess: (r) => { setPremium30Result(r); if (r.ok) { queryClient.invalidateQueries({ queryKey: ["products"] }); queryClient.invalidateQueries({ queryKey: ["admin-overview"] }); } },
+    onError: (e) => setPremium30Result({ ok: false, error: String(e), inserted: 0, skipped: 0, totalNow: products.data?.products.length ?? 0 }),
+  });
+  const fixPrices = useMutation({
+    mutationFn: () => api.adminFixCatalogPrices({ adminId: user!.id }),
+    onSuccess: (r) => { setPriceFixResult(r); if (r.ok) queryClient.invalidateQueries({ queryKey: ["products"] }); },
+    onError: (e) => setPriceFixResult({ ok: false, error: String(e), updated: 0 }),
   });
   const quickSend = useMutation({
     mutationFn: (args: { productId: number; qty: number; profitPercent: number }) => api.adminQuickSendSellerOrder({
@@ -9168,6 +9181,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         <p className="mt-1 text-sm text-[var(--dim)]">{t("imp.sub")}</p>
         <p className="mt-2 text-sm text-[var(--dim)]">{t("imp.fixSub")}</p>
         <p className="mt-2 text-sm text-[var(--dim)]">{t("imp.sub180")}</p>
+        <p className="mt-2 text-sm text-[var(--dim)]">{t("imp.subPremium")}</p>
         <p className="mt-2 text-sm text-[var(--text)]">{t("bgen.currentTotal")}: <strong className="font-display">{total}</strong></p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" aria-label={t("imp.btn")} disabled={importTrusted.isPending} onClick={() => { setImportResult(null); importTrusted.mutate(); }} className={goldBtn}>
@@ -9178,6 +9192,12 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
           </button>
           <button type="button" aria-label={t("imp.btn180")} disabled={importReal180.isPending} onClick={() => { setReal180Result(null); importReal180.mutate(); }} className={goldBtn}>
             {importReal180.isPending ? t("imp.importing180") : t("imp.btn180")}
+          </button>
+          <button type="button" aria-label={t("imp.btnPremium")} disabled={importPremium30.isPending} onClick={() => { setPremium30Result(null); importPremium30.mutate(); }} className={goldBtn}>
+            {importPremium30.isPending ? t("imp.importing") : t("imp.btnPremium")}
+          </button>
+          <button type="button" aria-label={t("imp.btnPriceFix")} disabled={fixPrices.isPending} onClick={() => { setPriceFixResult(null); fixPrices.mutate(); }} className={goldBtn}>
+            {fixPrices.isPending ? t("imp.fixingPrices") : t("imp.btnPriceFix")}
           </button>
         </div>
         {importResult && !importResult.ok && <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {importResult.error}</p>}
@@ -9190,6 +9210,18 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         {real180Result && real180Result.ok && (
           <div role="status" className="mt-3 rounded-xl bg-[var(--success-bg)] px-3 py-2.5 text-sm text-[var(--success-text)]">
             <p className="font-bold">✓ {real180Result.inserted} {t("imp.done")} · {real180Result.skipped} {t("imp.skipped")} · {t("bgen.totalNow")} {real180Result.totalNow}</p>
+          </div>
+        )}
+        {premium30Result && !premium30Result.ok && <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {premium30Result.error}</p>}
+        {premium30Result && premium30Result.ok && (
+          <div role="status" className="mt-3 rounded-xl bg-[var(--success-bg)] px-3 py-2.5 text-sm text-[var(--success-text)]">
+            <p className="font-bold">✓ {premium30Result.inserted} {t("imp.done")} · {premium30Result.skipped} {t("imp.skipped")} · {t("bgen.totalNow")} {premium30Result.totalNow}</p>
+          </div>
+        )}
+        {priceFixResult && !priceFixResult.ok && <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {priceFixResult.error}</p>}
+        {priceFixResult && priceFixResult.ok && (
+          <div role="status" className="mt-3 rounded-xl bg-[var(--success-bg)] px-3 py-2.5 text-sm text-[var(--success-text)]">
+            <p className="font-bold">✓ {priceFixResult.updated} {t("imp.pricesFixed")}</p>
           </div>
         )}
         {kitchenResult && !kitchenResult.ok && <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {kitchenResult.error}</p>}
