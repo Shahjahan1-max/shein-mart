@@ -2,7 +2,7 @@
 // and lets the app shell open offline. Store data is never cached:
 // every API call (/actions) always goes to the network, and pages are
 // network-first so prices and stock are always fresh.
-const CACHE = "sheinmart-v4";
+const CACHE = "sheinmart-v5";
 const SHELL = ["/", "/manifest.json", "/favicon.png", "/icon-512.png", "/apple-touch-icon.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -42,17 +42,9 @@ self.addEventListener("push", (e) => {
     timestamp: Date.now(),
     data: { url: data.url || "/?seller=orders" },
   };
-  // Action buttons only where the platform supports them (Android
-  // Chrome does; desktop/iOS ignore or reject unknown options).
-  try {
-    if (self.Notification && Notification.maxActions > 0) {
-      opts.actions = [{ action: "view-order", title: "View order" }];
-    }
-  } catch { /* actions are optional */ }
-  e.waitUntil(self.registration.showNotification(title, opts).catch(() => {
-    delete opts.actions;
-    return self.registration.showNotification(title, opts);
-  }));
+  // No action buttons: Chrome adds its own UNSUBSCRIBE next to
+  // custom actions, which looks unprofessional. Tap opens the app.
+  e.waitUntil(self.registration.showNotification(title, opts));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();

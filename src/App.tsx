@@ -8340,6 +8340,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
       if (args.orderId !== null) { setNoticeOpenOrderId(null); setNoticeDraft({ ...noticeDraft, [args.orderId]: "" }); }
       else setNoticeGeneral("");
       queryClient.invalidateQueries({ queryKey: ["seller-notices"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-overview"] });
     },
     onError: (e, args) => setNoticeResult({ key: args.key, ok: false, text: String(e) }),
   });
@@ -8969,6 +8970,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <button key={label} type="button" onClick={() => { setNoticeResult(null); setNoticeConfirm({ sellerId: seller.id, sellerName: seller.storeName ?? seller.name, message: msg }); }} className="rounded-full border border-[var(--gold)]/70 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text)]">{label}</button>
             ))}
           </div>
+          <div className="mt-2 flex flex-wrap gap-1.5">{[["⚠ Complete orders or account freeze", "Warning: Please complete your pending orders immediately. If orders are not completed quickly, your account will be frozen and withdrawals will be stopped until they are completed."], ["Please complete your pending orders", "Notice: You have pending orders. Please complete them as soon as possible."]].map(([label, msg]) => (<button key={label} type="button" disabled={sendNotice.isPending} onClick={() => { setNoticeResult(null); setNoticeConfirm({ sellerId: seller.id, sellerName: seller.storeName ?? seller.name, message: msg }); }} className="rounded-full border border-[var(--gold)]/70 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text)]">{label}</button>))}</div>
           <textarea value={noticeGeneral} onChange={(e) => setNoticeGeneral(e.target.value)} rows={2} placeholder={t("notice.generalPh")} className={inputCls + " mt-2.5"} aria-label="General notice message for this seller" />
           {noticeResult?.key === "general" && (noticeResult.ok
             ? <p role="status" className="mt-2 flex items-center justify-between gap-3 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-bold text-white"><span>✓ {noticeResult.text}</span><button type="button" aria-label="Dismiss" onClick={() => setNoticeResult(null)} className="shrink-0 rounded-full bg-white/20 px-2 py-0.5">×</button></p>
@@ -9691,18 +9693,21 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             <label htmlFor={`status-${o.id}`} className="text-xs font-medium text-[var(--dim)]">{t("adm.statusWord")}</label>
             <select id={`status-${o.id}`} disabled={setStatus.isPending || reviewShip.isPending} value={o.status} aria-label={`Change status of order ${o.id}`} onChange={(e) => { const st = e.target.value as (typeof ORDER_STATUSES)[number]; if (st === "Delivered" || st === "Cancelled") { e.stopPropagation(); setOrderActionOk(null); setReviewErr(null); setOrderActionConfirm({ orderId: o.id, sellerName: shopName, total: o.total, profit: info?.profit ?? null, action: "status", status: st }); } else setStatus.mutate({ orderId: o.id, status: st }); }} className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-sm">{ORDER_STATUSES.map((s) => (<option key={s}>{s}</option>))}</select>
             {canNotice && (
-              <button type="button" aria-label={`Send notice for order ${o.id} to ${shopName}`} aria-expanded={noticeOpenOrderId === o.id} onClick={(e) => { e.stopPropagation(); setNoticeResult(null); setNoticeOpenOrderId(noticeOpenOrderId === o.id ? null : o.id); }} className="ml-auto rounded-full border border-[var(--gold)]/70 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text)]">⚠ Send Notice</button>
+              <button type="button" aria-label={`Send notice for order ${o.id} to ${shopName}`} aria-expanded={noticeOpenOrderId === o.id} onClick={(e) => { e.stopPropagation(); setNoticeResult(null); setNoticeOpenOrderId(noticeOpenOrderId === o.id ? null : o.id); }} className="ml-auto rounded-full border border-[var(--gold)]/70 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text)]">{(info as any)?.noticeCount > 0 ? `⚠ Send Notice · ${(info as any).noticeCount} sent` : "⚠ Send Notice"}</button>
             )}
           </div>
         )}
         {canNotice && noticeOpenOrderId === o.id && (
           <div className="mx-1 mb-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3" onClick={(e) => e.stopPropagation()}>
             <p className="text-xs font-bold text-[var(--text)]">Notice to {shopName} — Order #{o.id}</p>
+            {(info as any)?.noticeCount > 0 ? <p className="mt-1.5 rounded-lg bg-[var(--amber-bg)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text)]">✓ {(info as any).noticeCount} notice{(info as any).noticeCount > 1 ? "s" : ""} already sent for this order{(info as any).lastNoticeAt ? ` · last ${new Date((info as any).lastNoticeAt).toLocaleString()}` : ""}{(info as any).lastNoticeMessage ? <span className="mt-0.5 block font-normal text-[var(--dim)]">“{(info as any).lastNoticeMessage}”</span> : null}</p> : <p className="mt-1 text-[11px] font-semibold text-[var(--dim)]">No notice sent for this order yet.</p>}
             <div className="mt-2 flex flex-wrap gap-1.5">
               {([
                 ["⚠ Order late — deliver today", `Warning: Order #${o.id} is late. Please deliver / complete it today. If there is any problem, contact Customer Service now.`],
                 ["Please complete your pending order", `Notice: Order #${o.id} is still pending. Please complete it as soon as possible.`],
                 ["Complete your order before withdrawal", `Notice: Please complete Order #${o.id} first. Withdrawal will be processed after the order is completed.`],
+                ["⚠ Final warning — account freeze", `Final warning: Order #${o.id} is still not completed. Please complete it immediately, otherwise your account will be frozen and withdrawals will be stopped until the order is completed.`],
+                ["Account will be frozen if delayed", `Warning: If Order #${o.id} is not completed quickly, your account will be frozen. Please complete the order now or contact Customer Service immediately.`],
               ] as Array<[string, string]>).map(([label, msg]) => (
                 <button key={label} type="button" disabled={sendNotice.isPending} onClick={() => { setNoticeResult(null); setNoticeConfirm({ sellerId: info!.primarySellerId, sellerName: shopName, message: msg, orderId: o.id, key: noticeKey }); }} className="rounded-full border border-[var(--gold)]/70 bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text)]">{label}</button>
               ))}
