@@ -5651,7 +5651,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
                 {depMethod === "USDT (Crypto)" && (<>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <Field label={`${t("w.amount")} (${currency === "INR" ? "₹" : currency === "USD" ? "$" : "₮"})`}>
-                    <input required type="number" min={1} step="any" value={dep.amount} onChange={(e) => setDep({ ...dep, amount: e.target.value })} className={inputCls + " font-display text-lg font-bold"} aria-label="Deposit amount" />
+                    <input required type="number" inputMode="decimal" min={1} step="any" value={dep.amount} onChange={(e) => setDep({ ...dep, amount: e.target.value })} className={inputCls + " font-display text-lg font-bold"} aria-label="Deposit amount" />
                     <span className="mt-2 flex flex-wrap gap-1.5">
                       {[50, 100, 200, 500].map((v) => (
                         <button key={v} type="button" onClick={() => setDep({ ...dep, amount: String(v) })} aria-label={`Deposit amount ${v}`} className={`rounded-full px-3.5 py-1.5 text-[13px] font-bold transition ${dep.amount === String(v) ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "bg-[var(--surface-alt)] text-[var(--dim)] hover:text-[var(--text)]"}`}>
@@ -5739,7 +5739,7 @@ function WalletPanel({ user, compact, onGoSupport, initialDeposit, onInitialDepo
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <Field label={`${t("w.amount")} (${currency === "INR" ? "₹" : currency === "USD" ? "$" : "₮"})`}>
-                  <input required type="number" min={1} step="any" value={wd.amount} onChange={(e) => setWd({ ...wd, amount: e.target.value })} className={inputCls + " font-display text-lg font-bold"} aria-label="Withdrawal amount" />
+                  <input required type="number" inputMode="decimal" min={1} step="any" value={wd.amount} onChange={(e) => setWd({ ...wd, amount: e.target.value })} className={inputCls + " font-display text-lg font-bold"} aria-label="Withdrawal amount" />
                 </Field>
                 {wdMethod === "UPI" && (
                   <Field label={t("w.upiId")}>
@@ -7330,10 +7330,10 @@ function AdminPlansSection({ adminId }: { adminId: number }) {
         <p className="mt-1 text-sm text-[var(--dim)]">{t("adm.planSub")}</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <Field label={t("adm.planGrowthPrice")}>
-            <input type="number" min={1} value={growthPrice} onChange={(e) => setGrowthPrice(e.target.value)} className={inputCls} aria-label="Growth plan price in USD" />
+            <input type="number" inputMode="numeric" min={1} value={growthPrice} onChange={(e) => setGrowthPrice(e.target.value)} className={inputCls} aria-label="Growth plan price in USD" />
           </Field>
           <Field label={t("adm.planBusinessPrice")}>
-            <input type="number" min={1} value={businessPrice} onChange={(e) => setBusinessPrice(e.target.value)} className={inputCls} aria-label="Business plan price in USD" />
+            <input type="number" inputMode="numeric" min={1} value={businessPrice} onChange={(e) => setBusinessPrice(e.target.value)} className={inputCls} aria-label="Business plan price in USD" />
           </Field>
           <SwitchRow label={t("adm.planGrowthOn")} checked={growthOn} onToggle={() => setGrowthOn(!growthOn)} switchLabel="Growth plan ON or OFF" />
           <SwitchRow label={t("adm.planBusinessOn")} checked={businessOn} onToggle={() => setBusinessOn(!businessOn)} switchLabel="Business plan ON or OFF" />
@@ -8727,8 +8727,8 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   )}
                   {bulkScopeType === "price_range" && (
                     <div className="mt-3 grid max-w-lg gap-3 sm:grid-cols-2">
-                      <Field label={t("bulk.minPrice")}><input type="number" min={0} value={bulkMinPrice} onChange={(e) => { setBulkMinPrice(e.target.value); setBulkPreview(null); }} placeholder="0" className={errInputCls(!!bulkErrFor("bulkMinPrice"))} aria-label="Bulk minimum base price in rupees" /><FieldError msg={bulkErrFor("bulkMinPrice")} /></Field>
-                      <Field label={t("bulk.maxPrice")}><input type="number" min={0} value={bulkMaxPrice} onChange={(e) => { setBulkMaxPrice(e.target.value); setBulkPreview(null); }} placeholder="4999" className={errInputCls(!!bulkErrFor("bulkMaxPrice"))} aria-label="Bulk maximum base price in rupees" /><FieldError msg={bulkErrFor("bulkMaxPrice")} /></Field>
+                      <Field label={t("bulk.minPrice")}><input type="number" inputMode="numeric" min={0} value={bulkMinPrice} onChange={(e) => { setBulkMinPrice(e.target.value); setBulkPreview(null); }} placeholder="0" className={errInputCls(!!bulkErrFor("bulkMinPrice"))} aria-label="Bulk minimum base price in rupees" /><FieldError msg={bulkErrFor("bulkMinPrice")} /></Field>
+                      <Field label={t("bulk.maxPrice")}><input type="number" inputMode="numeric" min={0} value={bulkMaxPrice} onChange={(e) => { setBulkMaxPrice(e.target.value); setBulkPreview(null); }} placeholder="4999" className={errInputCls(!!bulkErrFor("bulkMaxPrice"))} aria-label="Bulk maximum base price in rupees" /><FieldError msg={bulkErrFor("bulkMaxPrice")} /></Field>
                       <FieldError msg={bulkErrFor("bulkPriceOrder")} />
                     </div>
                   )}
@@ -8742,14 +8742,14 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   </div>
                   {bulkMode === "fixed" && (
                     <div className="mt-3 max-w-xs">
-                      <Field label={t("bulk.fixedPct")}><input type="number" min={0} max={100} value={bulkFixed} onChange={(e) => { setBulkFixed(e.target.value); setBulkPreview(null); }} className={errInputCls(!!bulkErrFor("bulkFixed"))} aria-label="Bulk fixed profit percent" /><FieldError msg={bulkErrFor("bulkFixed")} /></Field>
+                      <Field label={t("bulk.fixedPct")}><input type="number" inputMode="numeric" min={0} max={100} value={bulkFixed} onChange={(e) => { setBulkFixed(e.target.value); setBulkPreview(null); }} className={errInputCls(!!bulkErrFor("bulkFixed"))} aria-label="Bulk fixed profit percent" /><FieldError msg={bulkErrFor("bulkFixed")} /></Field>
                     </div>
                   )}
                   {bulkMode === "random" && (
                     <div className="mt-3">
                       <div className="grid max-w-lg gap-3 sm:grid-cols-2">
-                        <Field label={t("bulk.randomMin")}><input type="number" min={0} max={100} value={bulkRandomMin} onChange={(e) => { setBulkRandomMin(e.target.value); setBulkPreview(null); }} className={errInputCls(!!bulkErrFor("bulkRandomMin"))} aria-label="Bulk random minimum profit percent" /><FieldError msg={bulkErrFor("bulkRandomMin")} /></Field>
-                        <Field label={t("bulk.randomMax")}><input type="number" min={0} max={100} value={bulkRandomMax} onChange={(e) => { setBulkRandomMax(e.target.value); setBulkPreview(null); }} className={errInputCls(!!bulkErrFor("bulkRandomMax"))} aria-label="Bulk random maximum profit percent" /><FieldError msg={bulkErrFor("bulkRandomMax")} /></Field>
+                        <Field label={t("bulk.randomMin")}><input type="number" inputMode="numeric" min={0} max={100} value={bulkRandomMin} onChange={(e) => { setBulkRandomMin(e.target.value); setBulkPreview(null); }} className={errInputCls(!!bulkErrFor("bulkRandomMin"))} aria-label="Bulk random minimum profit percent" /><FieldError msg={bulkErrFor("bulkRandomMin")} /></Field>
+                        <Field label={t("bulk.randomMax")}><input type="number" inputMode="numeric" min={0} max={100} value={bulkRandomMax} onChange={(e) => { setBulkRandomMax(e.target.value); setBulkPreview(null); }} className={errInputCls(!!bulkErrFor("bulkRandomMax"))} aria-label="Bulk random maximum profit percent" /><FieldError msg={bulkErrFor("bulkRandomMax")} /></Field>
                       </div>
                       <FieldError msg={bulkErrFor("bulkRandomRange")} /><FieldError msg={bulkErrFor("bulkRandomOrder")} />
                       <p className="mt-2 text-xs text-[var(--dim)]">{t("bulk.randomHint")}</p>
@@ -8767,10 +8767,10 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                           </label>
                           {s.enabled && (
                             <div className="mt-2 grid gap-2 sm:grid-cols-4">
-                              <Field label={t("bulk.slabFrom")}><input type="number" min={0} value={s.fromPrice} onChange={(e) => { const next = bulkSlabs.slice(); next[idx] = { ...s, fromPrice: e.target.value }; setBulkSlabs(next); setBulkPreview(null); }} className={errInputCls(!!bulkErrFor(`slab${idx}From`))} aria-label={`Slab ${idx + 1} from price`} /><FieldError msg={bulkErrFor(`slab${idx}From`)} /></Field>
-                              <Field label={t("bulk.slabTo")}><input type="number" min={0} value={s.toPrice} onChange={(e) => { const next = bulkSlabs.slice(); next[idx] = { ...s, toPrice: e.target.value }; setBulkSlabs(next); setBulkPreview(null); }} placeholder="∞" className={inputCls} aria-label={`Slab ${idx + 1} to price`} /></Field>
-                              <Field label={t("bulk.slabMin")}><input type="number" min={0} max={100} value={s.minPercent} onChange={(e) => { const next = bulkSlabs.slice(); next[idx] = { ...s, minPercent: e.target.value }; setBulkSlabs(next); setBulkPreview(null); }} className={inputCls} aria-label={`Slab ${idx + 1} minimum profit percent`} /></Field>
-                              <Field label={t("bulk.slabMax")}><input type="number" min={0} max={100} value={s.maxPercent} onChange={(e) => { const next = bulkSlabs.slice(); next[idx] = { ...s, maxPercent: e.target.value }; setBulkSlabs(next); setBulkPreview(null); }} className={inputCls} aria-label={`Slab ${idx + 1} maximum profit percent`} /></Field>
+                              <Field label={t("bulk.slabFrom")}><input type="number" inputMode="numeric" min={0} value={s.fromPrice} onChange={(e) => { const next = bulkSlabs.slice(); next[idx] = { ...s, fromPrice: e.target.value }; setBulkSlabs(next); setBulkPreview(null); }} className={errInputCls(!!bulkErrFor(`slab${idx}From`))} aria-label={`Slab ${idx + 1} from price`} /><FieldError msg={bulkErrFor(`slab${idx}From`)} /></Field>
+                              <Field label={t("bulk.slabTo")}><input type="number" inputMode="numeric" min={0} value={s.toPrice} onChange={(e) => { const next = bulkSlabs.slice(); next[idx] = { ...s, toPrice: e.target.value }; setBulkSlabs(next); setBulkPreview(null); }} placeholder="∞" className={inputCls} aria-label={`Slab ${idx + 1} to price`} /></Field>
+                              <Field label={t("bulk.slabMin")}><input type="number" inputMode="numeric" min={0} max={100} value={s.minPercent} onChange={(e) => { const next = bulkSlabs.slice(); next[idx] = { ...s, minPercent: e.target.value }; setBulkSlabs(next); setBulkPreview(null); }} className={inputCls} aria-label={`Slab ${idx + 1} minimum profit percent`} /></Field>
+                              <Field label={t("bulk.slabMax")}><input type="number" inputMode="numeric" min={0} max={100} value={s.maxPercent} onChange={(e) => { const next = bulkSlabs.slice(); next[idx] = { ...s, maxPercent: e.target.value }; setBulkSlabs(next); setBulkPreview(null); }} className={inputCls} aria-label={`Slab ${idx + 1} maximum profit percent`} /></Field>
                               <div className="sm:col-span-4"><FieldError msg={bulkErrFor(`slab${idx}Order`)} /><FieldError msg={bulkErrFor(`slab${idx}PctMissing`)} /><FieldError msg={bulkErrFor(`slab${idx}PctRange`)} /><FieldError msg={bulkErrFor(`slab${idx}PctOrder`)} /></div>
                             </div>
                           )}
@@ -9141,7 +9141,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
         <div className="mt-3 flex flex-wrap items-end gap-2">
           <div className="w-44">
             <Field label={bgenMode === "add" ? t("bgen.modeAdd") : t("bgen.modeTarget")}>
-              <input type="number" min={1} value={bgenValue} onChange={(e) => { setBgenValue(e.target.value); setBgenResult(null); }} placeholder={t(bgenMode === "add" ? "bgen.addPh" : "bgen.targetPh")} className={inputCls} aria-label={bgenMode === "add" ? t("bgen.modeAdd") : t("bgen.modeTarget")} />
+              <input type="number" inputMode="numeric" min={1} value={bgenValue} onChange={(e) => { setBgenValue(e.target.value); setBgenResult(null); }} placeholder={t(bgenMode === "add" ? "bgen.addPh" : "bgen.targetPh")} className={inputCls} aria-label={bgenMode === "add" ? t("bgen.modeAdd") : t("bgen.modeTarget")} />
             </Field>
           </div>
           <button type="button" aria-label={t("bgen.btn")} disabled={!valid || bulkGen.isPending} onClick={() => bulkGen.mutate()} className={goldBtn}>
@@ -9438,7 +9438,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   ) : resetOpenId === r.id ? (
                     <div className="mt-2 grid gap-2 sm:grid-cols-2">
                       <Field label={t("cp.new")}><span className="flex gap-1"><input type={showTypedPw ? "text" : "password"} value={draft.newPassword} onChange={(e) => setResetPwDraft({ ...resetPwDraft, [r.id]: { ...draft, newPassword: e.target.value } })} className={inputCls} aria-label={`New password for ${r.name}`} /><button type="button" aria-label="Show or hide the new password while typing" onClick={() => setShowTypedPw(!showTypedPw)} className="shrink-0 rounded-lg border border-[var(--border)] px-2.5">{showTypedPw ? aEyeOff : aEye}</button></span></Field>
-                      <Field label={t("cp.confirm")}><input type="password" value={draft.confirmPassword} onChange={(e) => setResetPwDraft({ ...resetPwDraft, [r.id]: { ...draft, confirmPassword: e.target.value } })} className={inputCls} aria-label={`Confirm new password for ${r.name}`} /></Field>
+                      <Field label={t("cp.confirm")}><input type="password" autoComplete="new-password" value={draft.confirmPassword} onChange={(e) => setResetPwDraft({ ...resetPwDraft, [r.id]: { ...draft, confirmPassword: e.target.value } })} className={inputCls} aria-label={`Confirm new password for ${r.name}`} /></Field>
                       <div className="flex flex-wrap gap-2 sm:col-span-2">
                         <button type="button" aria-label={`Complete password reset for ${r.name}`} disabled={completeReset.isPending} onClick={() => { if (!draft.newPassword || draft.newPassword.length < 8) { setResetReqErr(t("adm.val.newPwShort")); return; } if (draft.confirmPassword !== draft.newPassword) { setResetReqErr(t("adm.val.confirmMismatch")); return; } setResetReqErr(null); completeReset.mutate({ requestId: r.id, newPassword: draft.newPassword }); }} className={primaryBtn + " px-3 py-1.5 text-xs"}>{t("adm.resetPwAction")}</button>
                         <button type="button" aria-label={`Cancel password reset for ${r.name}`} onClick={() => setResetOpenId(null)} className={ghostBtn + " px-3 py-1.5 text-xs"}>{t("adm.cancel")}</button>
@@ -10163,7 +10163,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <h3 className="font-display text-lg font-extrabold text-[var(--text)]">{t("adm.sec.sellers")} <span className="text-[var(--dim)]">({apps.length})</span></h3>
                 {pendingSellerCount > 0 && <span className="rounded-full bg-[var(--amber-bg)] px-2.5 py-1 text-xs font-bold text-[var(--gold)]">⏳ {pendingSellerCount} {t("adm.pendingCount")}</span>}
                 <span className="relative ml-auto w-full sm:w-72">
-                  <input value={sellerSearch} onChange={(e) => setSellerSearch(e.target.value)} placeholder={t("aord.searchShopsPh")} className={inputCls + " w-full rounded-full! px-4!"} aria-label="Search sellers by shop name, seller name, email or phone" />
+                  <input type="search" enterKeyHint="search" autoComplete="off" value={sellerSearch} onChange={(e) => setSellerSearch(e.target.value)} placeholder={t("aord.searchShopsPh")} className={inputCls + " w-full rounded-full! px-4!"} aria-label="Search sellers by shop name, seller name, email or phone" />
                   {sellerSearch.trim() !== "" && sellerApps.length > 0 && (
                     <span className="absolute inset-x-0 top-full z-30 mt-1.5 block overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-xl">
                       {sellerApps.slice(0, 6).map((a) => (
@@ -10371,7 +10371,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <form className="mt-5 rounded-xl border-2 border-[var(--accent)]/25 bg-[var(--surface)] p-4" onSubmit={(e) => { e.preventDefault(); setCreditOk(null); const amt = parseFloat(creditAmount) || 0; if (!(amt > 0)) { setCreditErr("Amount must be more than zero — please enter a valid amount."); return; } setCreditErr(null); credit.mutate(); }}>
                 <h4 className="font-display font-bold text-[var(--text)]">{t("adm.addAmount")}</h4>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <Field label={`${t("w.amount")} (${currency === "INR" ? "₹" : currency === "USD" ? "$" : "₮"})`}><input type="number" min={0} step="any" value={creditAmount} onChange={(e) => setCreditAmount(e.target.value)} className={inputCls} aria-label="Amount to add to seller wallet" /></Field>
+                  <Field label={`${t("w.amount")} (${currency === "INR" ? "₹" : currency === "USD" ? "$" : "₮"})`}><input type="number" inputMode="decimal" min={0} step="any" value={creditAmount} onChange={(e) => setCreditAmount(e.target.value)} className={inputCls} aria-label="Amount to add to seller wallet" /></Field>
                   <Field label={t("adm.addAmountNote")}><input value={creditNote} onChange={(e) => setCreditNote(e.target.value)} className={inputCls} aria-label="Reason for adding amount" /></Field>
                 </div>
                 {creditErr && <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {creditErr}</p>}
@@ -10382,7 +10382,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <h4 className="font-display font-bold text-[var(--text)]">🏦 {t("wp.adminWithdraw")}</h4>
                 <p className="mt-1 text-xs leading-snug text-[var(--dim)]">{t("wp.adminWithdrawSub")}</p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <Field label={`${t("w.amount")} (${currency === "INR" ? "₹" : currency === "USD" ? "$" : "₮"})`}><input type="number" min={0} step="any" value={awAmount} onChange={(e) => { setAwAmount(e.target.value); setAwReview(false); }} className={inputCls} aria-label="Amount to withdraw from seller wallet" /></Field>
+                  <Field label={`${t("w.amount")} (${currency === "INR" ? "₹" : currency === "USD" ? "$" : "₮"})`}><input type="number" inputMode="decimal" min={0} step="any" value={awAmount} onChange={(e) => { setAwAmount(e.target.value); setAwReview(false); }} className={inputCls} aria-label="Amount to withdraw from seller wallet" /></Field>
                   <Field label={t("wp.noteReason")}><input value={awNote} onChange={(e) => { setAwNote(e.target.value); setAwReview(false); }} className={inputCls} aria-label="Reason for admin withdrawal" /></Field>
                 </div>
                 {awErr && <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {awErr}</p>}
@@ -10538,7 +10538,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             </>) : (<>
             <div className="flex flex-wrap items-center gap-3">
               <h3 className="font-display text-lg font-extrabold text-[var(--text)]">{t("adm.sec.users")} <span className="text-[var(--dim)]">({ov.users.length})</span></h3>
-              <input value={userSearch} onChange={(e) => setUserSearch(e.target.value)} placeholder={t("adm.searchUsersPh")} className={inputCls + " ml-auto w-full rounded-full! px-4! sm:w-72"} aria-label="Search customers by name, email or phone" />
+              <input type="search" enterKeyHint="search" autoComplete="off" value={userSearch} onChange={(e) => setUserSearch(e.target.value)} placeholder={t("adm.searchUsersPh")} className={inputCls + " ml-auto w-full rounded-full! px-4! sm:w-72"} aria-label="Search customers by name, email or phone" />
             </div>
             {userSearch.trim() !== "" && userList.length === 0 && ov.users.length > 0 && <p className="mt-2 text-sm text-[var(--dim)]">{t("adm.noUserMatch")}</p>}
             <div className="mt-3 grid gap-2 xl:grid-cols-2 xl:items-start">{userList.map((u) => { const st = buyerStatById.get(u.id); return (<div key={u.id} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-3 text-sm">
@@ -10577,10 +10577,10 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <Field label={t("adm.pName")}><input required value={pform.name} onChange={(e) => setPform({ ...pform, name: e.target.value })} className={inputCls} aria-label="Product name" /></Field>
               <Field label={t("adm.pCategory")}><select value={pform.category} onChange={(e) => setPform({ ...pform, category: e.target.value })} className={inputCls} aria-label="Product category">{CATEGORIES.filter((c) => c !== "All").map((c) => (<option key={c}>{c}</option>))}</select></Field>
               <div className="sm:col-span-2"><Field label={t("adm.pDesc")}><textarea value={pform.description} onChange={(e) => setPform({ ...pform, description: e.target.value })} rows={2} className={inputCls} aria-label="Product description" /></Field></div>
-              <Field label={t("adm.pBase")}><input required type="number" min={1} value={pform.basePrice} onChange={(e) => setPform({ ...pform, basePrice: e.target.value })} className={inputCls} aria-label="Base price in rupees" /></Field>
-              <Field label={t("adm.pOld")}><input type="number" min={0} value={pform.oldPrice} onChange={(e) => setPform({ ...pform, oldPrice: e.target.value })} className={inputCls} aria-label="Old price in rupees" /></Field>
-              <Field label={t("adm.pProfit")}><input required type="number" min={0} max={200} value={pform.profitPercent} onChange={(e) => setPform({ ...pform, profitPercent: e.target.value })} className={inputCls} aria-label="Profit percent" /></Field>
-              <Field label={t("adm.pStock")}><input required type="number" min={0} value={pform.stock} onChange={(e) => setPform({ ...pform, stock: e.target.value })} className={inputCls} aria-label="Stock quantity" /></Field>
+              <Field label={t("adm.pBase")}><input required type="number" inputMode="numeric" min={1} value={pform.basePrice} onChange={(e) => setPform({ ...pform, basePrice: e.target.value })} className={inputCls} aria-label="Base price in rupees" /></Field>
+              <Field label={t("adm.pOld")}><input type="number" inputMode="numeric" min={0} value={pform.oldPrice} onChange={(e) => setPform({ ...pform, oldPrice: e.target.value })} className={inputCls} aria-label="Old price in rupees" /></Field>
+              <Field label={t("adm.pProfit")}><input required type="number" inputMode="numeric" min={0} max={200} value={pform.profitPercent} onChange={(e) => setPform({ ...pform, profitPercent: e.target.value })} className={inputCls} aria-label="Profit percent" /></Field>
+              <Field label={t("adm.pStock")}><input required type="number" inputMode="numeric" min={0} value={pform.stock} onChange={(e) => setPform({ ...pform, stock: e.target.value })} className={inputCls} aria-label="Stock quantity" /></Field>
               {pform.basePrice && <p className="text-sm text-[var(--dim)] sm:col-span-2">{t("adm.preview")} {fmt(parseInt(pform.basePrice, 10) || 0)} + {fmt(Math.round(((parseInt(pform.basePrice, 10) || 0) * (parseInt(pform.profitPercent, 10) || 0)) / 100))} = {t("adm.buyerPriceEq")} <strong className="text-[var(--text)]">{fmt((parseInt(pform.basePrice, 10) || 0) + Math.round(((parseInt(pform.basePrice, 10) || 0) * (parseInt(pform.profitPercent, 10) || 0)) / 100))}</strong></p>}
               <div className="flex gap-2 sm:col-span-2"><button type="submit" disabled={upsert.isPending} className={primaryBtn}>{editing ? t("adm.saveChanges") : t("adm.addProduct")}</button><button type="button" onClick={() => { setShowForm(false); setEditing(null); }} className={ghostBtn}>{t("adm.cancel")}</button></div>
               {upsert.error && <p className="text-sm text-rose-600 sm:col-span-2">{String(upsert.error)}</p>}
@@ -10600,7 +10600,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-bold text-[var(--text)]">{t("adm.sec.sellerProducts")} ({spRows.length})</h3>
             <p className="mt-1 text-sm text-[var(--dim)]">{t("sp.sub")}</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <Field label={t("sp.product")}><input value={spSearch} onChange={(e) => setSpSearch(e.target.value)} placeholder={t("sp.searchPh")} className={inputCls} aria-label="Search seller products by product, seller or store" /></Field>
+              <Field label={t("sp.product")}><input type="search" enterKeyHint="search" autoComplete="off" value={spSearch} onChange={(e) => setSpSearch(e.target.value)} placeholder={t("sp.searchPh")} className={inputCls} aria-label="Search seller products by product, seller or store" /></Field>
               <Field label={t("sp.seller")}>
                 <select value={spSellerFilter} onChange={(e) => setSpSellerFilter(e.target.value)} className={inputCls} aria-label="Filter seller products by seller or store">
                   <option value="all">{t("sp.allSellers")}</option>
@@ -10739,7 +10739,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <p className="mt-1 text-sm leading-snug text-[var(--dim)]">{t("aord.shopsSub")}</p>
                 <div className="mt-3">
                   <Field label={t("aord.searchShopsLabel")}>
-                    <input value={ordersSearch} onChange={(e) => setOrdersSearch(e.target.value)} placeholder={t("aord.searchShopsPh")} className={inputCls} aria-label={t("aord.searchShopsLabel")} />
+                    <input type="search" enterKeyHint="search" autoComplete="off" value={ordersSearch} onChange={(e) => setOrdersSearch(e.target.value)} placeholder={t("aord.searchShopsPh")} className={inputCls} aria-label={t("aord.searchShopsLabel")} />
                   </Field>
                 </div>
                 {filteredShopGroups.length === 0 ? (
@@ -10843,7 +10843,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
               <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-center"><p className="font-display text-base font-extrabold min-[400px]:text-lg">{fmtExact(ov.totalUsedAmount)}</p><p className="text-xs text-[var(--dim)]">{t("fin.used")} (all)</p></div>
             </div>
             <div className="relative mt-4">
-              <input value={walletSearch} onChange={(e) => setWalletSearch(e.target.value)} placeholder={t("aord.searchShopsPh")} className={inputCls + " w-full rounded-full! px-4! sm:w-72"} aria-label="Search seller wallets by shop or seller name" />
+              <input type="search" enterKeyHint="search" autoComplete="off" value={walletSearch} onChange={(e) => setWalletSearch(e.target.value)} placeholder={t("aord.searchShopsPh")} className={inputCls + " w-full rounded-full! px-4! sm:w-72"} aria-label="Search seller wallets by shop or seller name" />
               {walletApps.length === 0 ? (
                 <p className="mt-2 text-sm text-[var(--dim)]">{t("aord.noShopMatch")}</p>
               ) : (
@@ -10971,7 +10971,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   {/* Conversation list */}
                   <div className="border-b border-[var(--border)] lg:border-b-0 lg:border-r">
                     <div className="flex flex-col gap-2 border-b border-[var(--border)] p-3">
-                      <input value={chatSearch} onChange={(e) => setChatSearch(e.target.value)} placeholder={t("adm.chatSearchPh")} className={inputCls + " rounded-full! px-4!"} aria-label={t("adm.chatSearchPh")} />
+                      <input type="search" enterKeyHint="search" autoComplete="off" value={chatSearch} onChange={(e) => setChatSearch(e.target.value)} placeholder={t("adm.chatSearchPh")} className={inputCls + " rounded-full! px-4!"} aria-label={t("adm.chatSearchPh")} />
                       <div className="flex gap-2" role="group" aria-label={t("adm.liveChats")}>
                         <button type="button" aria-pressed={chatFilter === "all"} onClick={() => setChatFilter("all")} className={`rounded-full px-3.5 py-1.5 text-[13px] font-bold transition ${chatFilter === "all" ? "bg-[#0b7a5e] text-white shadow" : "bg-[var(--surface-alt)] text-[var(--dim)] hover:text-[var(--text)]"}`}>
                           {t("adm.chatAll")} ({allThreads.length})
@@ -11107,7 +11107,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
             <h3 className="font-display text-lg font-bold text-[var(--text)]">{t("adm.settings")}</h3>
             <form className="mt-3 grid gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); saveSettings.mutate(); }}>
               <Field label={t("adm.storeName")}><input required value={sform.storeName} onChange={(e) => setSform({ ...sform, storeName: e.target.value })} className={inputCls} aria-label="Store name" /></Field>
-              <Field label={t("adm.defaultProfit")}><input type="number" min={0} max={200} value={sform.defaultProfitPercent} onChange={(e) => setSform({ ...sform, defaultProfitPercent: e.target.value })} className={inputCls} aria-label="Default profit percent" /></Field>
+              <Field label={t("adm.defaultProfit")}><input type="number" inputMode="numeric" min={0} max={200} value={sform.defaultProfitPercent} onChange={(e) => setSform({ ...sform, defaultProfitPercent: e.target.value })} className={inputCls} aria-label="Default profit percent" /></Field>
               <Field label={t("adm.waNumber")}><input value={sform.supportWhatsapp} onChange={(e) => setSform({ ...sform, supportWhatsapp: e.target.value })} placeholder="+92 3XX XXXXXXX / +91 98XXX XXXXX" className={inputCls} aria-label="Support WhatsApp number" /></Field>
               <Field label={t("adm.supportEmail")}><input value={sform.supportEmail} onChange={(e) => setSform({ ...sform, supportEmail: e.target.value })} placeholder="support@example.com" className={inputCls} aria-label="Support email" /></Field>
               <Field label={t("adm.telegram")}><input value={sform.supportTelegram} onChange={(e) => setSform({ ...sform, supportTelegram: e.target.value })} placeholder="Telegram username, e.g. sheinmart_support" className={inputCls} aria-label="Support Telegram username" /></Field>
@@ -11287,9 +11287,9 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                           <form className="mt-3 grid gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-3 sm:grid-cols-3" noValidate onSubmit={(e) => { e.preventDefault(); setResetTouched(true); setResetServerErr(null); if (resetErrors().length > 0) return; resetAdminPw.mutate(); }}>
                             <p className="text-xs text-[var(--dim)] sm:col-span-3">{t("adm.resetPwSub")} — {a.email ?? a.name}</p>
                             {resetTouched && resetErrors().length > 0 && <div className="sm:col-span-3"><ValidationSummary sectionLabel={t("adm.resetPwFor")} items={resetErrors().map((e) => ({ label: e.label, msg: e.msg }))} /></div>}
-                            <Field label={t("adm.newPassword")}><input type="password" value={rdraft.newPassword} onChange={(e) => setResetForm({ ...resetForm, newPassword: e.target.value })} className={errInputCls(!!(resetTouched && resetErrors().find((x) => x.key === "newPassword")))} aria-label={`New password for admin ${a.email ?? a.name}`} /><FieldError msg={resetTouched ? resetErrors().find((x) => x.key === "newPassword")?.msg : undefined} /></Field>
-                            <Field label={t("adm.confirmPassword")}><input type="password" value={rdraft.confirmPassword} onChange={(e) => setResetForm({ ...resetForm, confirmPassword: e.target.value })} className={errInputCls(!!(resetTouched && resetErrors().find((x) => x.key === "confirmPassword")))} aria-label="Confirm new password for this admin" /><FieldError msg={resetTouched ? resetErrors().find((x) => x.key === "confirmPassword")?.msg : undefined} /></Field>
-                            <Field label={t("adm.yourPwAuthorize")}><input type="password" value={rdraft.actorPassword} onChange={(e) => setResetForm({ ...resetForm, actorPassword: e.target.value })} className={errInputCls(!!(resetTouched && resetErrors().find((x) => x.key === "actorPassword")))} aria-label="Your current password to authorize the reset" /><FieldError msg={resetTouched ? resetErrors().find((x) => x.key === "actorPassword")?.msg : undefined} /></Field>
+                            <Field label={t("adm.newPassword")}><input type="password" autoComplete="new-password" value={rdraft.newPassword} onChange={(e) => setResetForm({ ...resetForm, newPassword: e.target.value })} className={errInputCls(!!(resetTouched && resetErrors().find((x) => x.key === "newPassword")))} aria-label={`New password for admin ${a.email ?? a.name}`} /><FieldError msg={resetTouched ? resetErrors().find((x) => x.key === "newPassword")?.msg : undefined} /></Field>
+                            <Field label={t("adm.confirmPassword")}><input type="password" autoComplete="new-password" value={rdraft.confirmPassword} onChange={(e) => setResetForm({ ...resetForm, confirmPassword: e.target.value })} className={errInputCls(!!(resetTouched && resetErrors().find((x) => x.key === "confirmPassword")))} aria-label="Confirm new password for this admin" /><FieldError msg={resetTouched ? resetErrors().find((x) => x.key === "confirmPassword")?.msg : undefined} /></Field>
+                            <Field label={t("adm.yourPwAuthorize")}><input type="password" autoComplete="current-password" value={rdraft.actorPassword} onChange={(e) => setResetForm({ ...resetForm, actorPassword: e.target.value })} className={errInputCls(!!(resetTouched && resetErrors().find((x) => x.key === "actorPassword")))} aria-label="Your current password to authorize the reset" /><FieldError msg={resetTouched ? resetErrors().find((x) => x.key === "actorPassword")?.msg : undefined} /></Field>
                             {resetServerErr && <p role="alert" className="text-sm font-semibold text-rose-600 sm:col-span-3">⚠ {resetServerErr}</p>}
                             <div className="flex gap-2 sm:col-span-3"><button type="submit" disabled={resetAdminPw.isPending} className={primaryBtn + " px-3 py-2 text-xs"}>{t("adm.resetPwBtn")}</button><button type="button" onClick={() => setResetTargetId(null)} className={ghostBtn + " px-3 py-2 text-xs"}>{t("adm.cancel")}</button></div>
                           </form>
@@ -11306,7 +11306,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                   {gmailTouched && gmailErrors().length > 0 && <ValidationSummary sectionLabel={t("adm.changeGmail")} items={gmailErrors().map((e) => ({ label: e.label, msg: e.msg }))} />}
                   <Field label={t("adm.currentGmail")}><input value={user.email ?? ""} readOnly className={inputCls + " opacity-70"} aria-label="Your current Gmail" /></Field>
                   <Field label={t("adm.newGmail")}><input type="email" value={gmailForm.newEmail} onChange={(e) => setGmailForm({ ...gmailForm, newEmail: e.target.value })} placeholder="name@gmail.com" className={errInputCls(!!(gmailTouched && gmailErrors().find((x) => x.key === "newEmail")))} aria-label="New Gmail" /><FieldError msg={gmailTouched ? gmailErrors().find((x) => x.key === "newEmail")?.msg : undefined} /></Field>
-                  <Field label={t("adm.currentPassword")}><input type="password" value={gmailForm.currentPassword} onChange={(e) => setGmailForm({ ...gmailForm, currentPassword: e.target.value })} className={errInputCls(!!(gmailTouched && gmailErrors().find((x) => x.key === "currentPassword")))} aria-label="Your current password to change Gmail" /><FieldError msg={gmailTouched ? gmailErrors().find((x) => x.key === "currentPassword")?.msg : undefined} /></Field>
+                  <Field label={t("adm.currentPassword")}><input type="password" autoComplete="current-password" value={gmailForm.currentPassword} onChange={(e) => setGmailForm({ ...gmailForm, currentPassword: e.target.value })} className={errInputCls(!!(gmailTouched && gmailErrors().find((x) => x.key === "currentPassword")))} aria-label="Your current password to change Gmail" /><FieldError msg={gmailTouched ? gmailErrors().find((x) => x.key === "currentPassword")?.msg : undefined} /></Field>
                   {gmailServerErr && <p role="alert" className="text-sm font-semibold text-rose-600">⚠ {gmailServerErr}</p>}
                   {gmailOk && <p role="status" className="rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {gmailOk}</p>}
                   <button type="submit" disabled={changeGmail.isPending} className={primaryBtn + " self-start"}>{t("adm.changeGmailBtn")}</button>
@@ -11315,9 +11315,9 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <form className="flex flex-col gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4" noValidate onSubmit={(e) => { e.preventDefault(); setPwTouched(true); setPwServerErr(null); if (pwErrors().length > 0) return; changePw.mutate(); }}>
                   <div><h4 className="font-display font-bold text-[var(--text)]">{t("adm.changePassword")}</h4><p className="mt-0.5 text-xs text-[var(--dim)]">{t("adm.changePasswordSub")}</p></div>
                   {pwTouched && pwErrors().length > 0 && <ValidationSummary sectionLabel={t("adm.changePassword")} items={pwErrors().map((e) => ({ label: e.label, msg: e.msg }))} />}
-                  <Field label={t("adm.currentPassword")}><input type="password" value={pwForm.currentPassword} onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })} className={errInputCls(!!(pwTouched && pwErrors().find((x) => x.key === "currentPassword")))} aria-label="Your current password" /><FieldError msg={pwTouched ? pwErrors().find((x) => x.key === "currentPassword")?.msg : undefined} /></Field>
-                  <Field label={t("adm.newPassword")}><input type="password" value={pwForm.newPassword} onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })} className={errInputCls(!!(pwTouched && pwErrors().find((x) => x.key === "newPassword")))} aria-label="Your new password" /><FieldError msg={pwTouched ? pwErrors().find((x) => x.key === "newPassword")?.msg : undefined} /></Field>
-                  <Field label={t("adm.confirmPassword")}><input type="password" value={pwForm.confirmPassword} onChange={(e) => setPwForm({ ...pwForm, confirmPassword: e.target.value })} className={errInputCls(!!(pwTouched && pwErrors().find((x) => x.key === "confirmPassword")))} aria-label="Confirm your new password" /><FieldError msg={pwTouched ? pwErrors().find((x) => x.key === "confirmPassword")?.msg : undefined} /></Field>
+                  <Field label={t("adm.currentPassword")}><input type="password" autoComplete="current-password" value={pwForm.currentPassword} onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })} className={errInputCls(!!(pwTouched && pwErrors().find((x) => x.key === "currentPassword")))} aria-label="Your current password" /><FieldError msg={pwTouched ? pwErrors().find((x) => x.key === "currentPassword")?.msg : undefined} /></Field>
+                  <Field label={t("adm.newPassword")}><input type="password" autoComplete="new-password" value={pwForm.newPassword} onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })} className={errInputCls(!!(pwTouched && pwErrors().find((x) => x.key === "newPassword")))} aria-label="Your new password" /><FieldError msg={pwTouched ? pwErrors().find((x) => x.key === "newPassword")?.msg : undefined} /></Field>
+                  <Field label={t("adm.confirmPassword")}><input type="password" autoComplete="new-password" value={pwForm.confirmPassword} onChange={(e) => setPwForm({ ...pwForm, confirmPassword: e.target.value })} className={errInputCls(!!(pwTouched && pwErrors().find((x) => x.key === "confirmPassword")))} aria-label="Confirm your new password" /><FieldError msg={pwTouched ? pwErrors().find((x) => x.key === "confirmPassword")?.msg : undefined} /></Field>
                   {pwServerErr && <p role="alert" className="text-sm font-semibold text-rose-600">⚠ {pwServerErr}</p>}
                   {pwOk && <p role="status" className="rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {pwOk}</p>}
                   <button type="submit" disabled={changePw.isPending} className={primaryBtn + " self-start"}>{t("adm.changePasswordBtn")}</button>
@@ -11330,9 +11330,9 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label={t("adm.newAdminName")}><input value={addAdminForm.name} onChange={(e) => setAddAdminForm({ ...addAdminForm, name: e.target.value })} className={errInputCls(!!(addAdminTouched && addAdminErrors().find((x) => x.key === "name")))} aria-label="New admin name" /><FieldError msg={addAdminTouched ? addAdminErrors().find((x) => x.key === "name")?.msg : undefined} /></Field>
                   <Field label={t("adm.newAdminGmail")}><input type="email" value={addAdminForm.email} onChange={(e) => setAddAdminForm({ ...addAdminForm, email: e.target.value })} placeholder="name@gmail.com" className={errInputCls(!!(addAdminTouched && addAdminErrors().find((x) => x.key === "email")))} aria-label="New admin Gmail" /><FieldError msg={addAdminTouched ? addAdminErrors().find((x) => x.key === "email")?.msg : undefined} /></Field>
-                  <Field label={t("adm.newAdminPassword")}><input type="password" value={addAdminForm.password} onChange={(e) => setAddAdminForm({ ...addAdminForm, password: e.target.value })} className={errInputCls(!!(addAdminTouched && addAdminErrors().find((x) => x.key === "password")))} aria-label="New admin password" /><FieldError msg={addAdminTouched ? addAdminErrors().find((x) => x.key === "password")?.msg : undefined} /></Field>
-                  <Field label={t("adm.confirmAdminPassword")}><input type="password" value={addAdminForm.confirmPassword} onChange={(e) => setAddAdminForm({ ...addAdminForm, confirmPassword: e.target.value })} className={errInputCls(!!(addAdminTouched && addAdminErrors().find((x) => x.key === "confirmPassword")))} aria-label="Confirm new admin password" /><FieldError msg={addAdminTouched ? addAdminErrors().find((x) => x.key === "confirmPassword")?.msg : undefined} /></Field>
-                  <Field label={t("adm.creatorPassword")}><input type="password" value={addAdminForm.creatorPassword} onChange={(e) => setAddAdminForm({ ...addAdminForm, creatorPassword: e.target.value })} className={errInputCls(!!(addAdminTouched && addAdminErrors().find((x) => x.key === "creatorPassword")))} aria-label="Your current password to create the admin" /><FieldError msg={addAdminTouched ? addAdminErrors().find((x) => x.key === "creatorPassword")?.msg : undefined} /></Field>
+                  <Field label={t("adm.newAdminPassword")}><input type="password" autoComplete="new-password" value={addAdminForm.password} onChange={(e) => setAddAdminForm({ ...addAdminForm, password: e.target.value })} className={errInputCls(!!(addAdminTouched && addAdminErrors().find((x) => x.key === "password")))} aria-label="New admin password" /><FieldError msg={addAdminTouched ? addAdminErrors().find((x) => x.key === "password")?.msg : undefined} /></Field>
+                  <Field label={t("adm.confirmAdminPassword")}><input type="password" autoComplete="new-password" value={addAdminForm.confirmPassword} onChange={(e) => setAddAdminForm({ ...addAdminForm, confirmPassword: e.target.value })} className={errInputCls(!!(addAdminTouched && addAdminErrors().find((x) => x.key === "confirmPassword")))} aria-label="Confirm new admin password" /><FieldError msg={addAdminTouched ? addAdminErrors().find((x) => x.key === "confirmPassword")?.msg : undefined} /></Field>
+                  <Field label={t("adm.creatorPassword")}><input type="password" autoComplete="current-password" value={addAdminForm.creatorPassword} onChange={(e) => setAddAdminForm({ ...addAdminForm, creatorPassword: e.target.value })} className={errInputCls(!!(addAdminTouched && addAdminErrors().find((x) => x.key === "creatorPassword")))} aria-label="Your current password to create the admin" /><FieldError msg={addAdminTouched ? addAdminErrors().find((x) => x.key === "creatorPassword")?.msg : undefined} /></Field>
                 </div>
                 {addAdminServerErr && <p role="alert" className="text-sm font-semibold text-rose-600">⚠ {addAdminServerErr}</p>}
                 {addAdminOk && <p role="status" className="rounded-lg bg-[var(--success-bg)] px-3 py-2 text-sm font-semibold text-[var(--success-text)]">✓ {addAdminOk}</p>}
@@ -11366,7 +11366,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
           <p className="text-sm text-[var(--dim)]">{removeTarget.email}</p>
           <p className="mt-3 rounded-lg bg-[var(--danger-bg)] px-3 py-2 text-sm text-[var(--danger-text)]">{t("adm.removeAdminWhat")}</p>
           <div className="mt-3">
-            <Field label={t("adm.yourPwAuthorize")}><input type="password" value={removePassword} onChange={(e) => setRemovePassword(e.target.value)} className={errInputCls(!!(removeTouched && !removePassword))} aria-label="Your current password to remove this admin" /><FieldError msg={removeTouched && !removePassword ? t("adm.val.actorPwMissing") : undefined} /></Field>
+            <Field label={t("adm.yourPwAuthorize")}><input type="password" autoComplete="current-password" value={removePassword} onChange={(e) => setRemovePassword(e.target.value)} className={errInputCls(!!(removeTouched && !removePassword))} aria-label="Your current password to remove this admin" /><FieldError msg={removeTouched && !removePassword ? t("adm.val.actorPwMissing") : undefined} /></Field>
           </div>
           {removeServerErr && <p role="alert" className="mt-2 text-sm font-semibold text-rose-600">⚠ {removeServerErr}</p>}
           <div className="mt-4 flex flex-col gap-2">
@@ -11387,7 +11387,7 @@ function AdminView({ user, settings, onUserUpdated, onBackToStore, previewTheme,
           {freezeConfirm.mode === "timer" && (
             <div className="mt-3 flex flex-wrap items-end gap-2">
               <label className="flex flex-col gap-1 text-sm font-bold text-[var(--text)]">{t("freeze.hours")}
-                <input type="number" min={0.25} step="any" value={freezeConfirm.hours} onChange={(e) => setFreezeConfirm({ ...freezeConfirm, hours: e.target.value })} className="w-28 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-normal text-[var(--text)]" aria-label={t("freeze.hours")} />
+                <input type="number" inputMode="decimal" min={0.25} step="any" value={freezeConfirm.hours} onChange={(e) => setFreezeConfirm({ ...freezeConfirm, hours: e.target.value })} className="w-28 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-normal text-[var(--text)]" aria-label={t("freeze.hours")} />
               </label>
               {[1, 3, 6, 12, 24, 48].map((h) => <button key={h} type="button" onClick={() => setFreezeConfirm({ ...freezeConfirm, hours: String(h) })} className={`rounded-full px-3 py-1.5 text-xs font-bold ${freezeConfirm.hours === String(h) ? "bg-rose-600 text-white" : "border border-[var(--border)] text-[var(--text)]"}`}>{h}h</button>)}
             </div>
@@ -12233,7 +12233,7 @@ function SupportView({
             <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputCls} aria-label="Your name for ticket" />
           </Field>
           <Field label={t("acc.email")}>
-            <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputCls} aria-label="Your email for ticket" />
+            <input required type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputCls} aria-label="Your email for ticket" />
           </Field>
         </div>
         <Field label={t("sup.subject")}>
