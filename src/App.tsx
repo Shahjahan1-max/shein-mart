@@ -900,6 +900,46 @@ const goldBtn =
 const ghostBtn =
   "rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--text)] disabled:opacity-50";
 
+
+// Price-mix order (2026-12-31): bare (high price) aur chhote (low price)
+// products upar se hi sath sath show hon - catalog order grouped tha, is
+// liye top par ya sirf saste ya sirf mehnge ate thay. Products ko price
+// ke 4 bands mein baant kar high, low, mid-high, mid-low round-robin
+// interleave karte hain; band ke andar seed-hash order hai taake har
+// visit par mix thoda badle lekin browsing ke doran stable rahe, aur
+// same category lagatar na aye (home par).
+function mixProductsByPrice<T extends { id: number; buyerPrice: number; category: string }>(list: T[], seed: number): T[] {
+  if (list.length < 4) return list;
+  const hash = (id: number) => {
+    let h = (id * 2654435761 + seed * 40503) >>> 0;
+    h ^= h >> 13; h = (h * 1274126177) >>> 0; h ^= h >> 16;
+    return h;
+  };
+  const byPrice = [...list].sort((a, b) => a.buyerPrice - b.buyerPrice || a.id - b.id);
+  const bands: T[][] = [[], [], [], []];
+  byPrice.forEach((item, i) => {
+    bands[Math.min(3, Math.floor((i / byPrice.length) * 4))]!.push(item);
+  });
+  for (const band of bands) band.sort((a, b) => hash(a.id) - hash(b.id));
+  const order = [3, 0, 2, 1];
+  const out: T[] = [];
+  let remaining = list.length;
+  while (remaining > 0) {
+    for (const b of order) {
+      const next = bands[b]!.shift();
+      if (next) { out.push(next); remaining -= 1; }
+    }
+  }
+  // Same category lagatar aye to aage wale alag category se swap.
+  for (let i = 1; i < out.length; i += 1) {
+    if (out[i]!.category === out[i - 1]!.category) {
+      const j = out.findIndex((x, k) => k > i && x.category !== out[i - 1]!.category && (k + 1 >= out.length || out[k + 1]!.category !== out[i]!.category));
+      if (j > i) { const tmp = out[i]!; out[i] = out[j]!; out[j] = tmp; }
+    }
+  }
+  return out;
+}
+
 /* ------------------------------ Product card ------------------------------ */
 
 function ProductCard({
@@ -1027,11 +1067,7 @@ function ProductCard({
                 {t("shop.addToStore")}
               </button>
             ))}
-          {user?.role === "admin" && (
-            <p className="text-center text-xs text-[var(--dim)]">
-              {t("shop.base")} {fmt(product.basePrice)} · {t("shop.stock")} {product.stock}
-            </p>
-          )}
+
         </div>
       </div>
     </article>
@@ -1375,10 +1411,11 @@ function ShopView({
   const rotatedProducts = useMemo(() => {
     const list = products.data?.products ?? [];
     if (list.length < 2) return list;
-    const start = gridRotationSeed % list.length;
-    if (start === 0) return list;
-    return [...list.slice(start), ...list.slice(0, start)];
-  }, [products.data, gridRotationSeed]);
+    // Search results apni relevance order mein rahen; home + category
+    // grid price-mix hai (bare/chhote sath sath, upar se hi).
+    if (search.trim()) return list;
+    return mixProductsByPrice(list, gridRotationSeed);
+  }, [products.data, gridRotationSeed, search]);
 
   // Filter panel sorting + price range (2026-11-06): applied client-side
   // on the rotated grid list. "Featured" keeps the rotation order.
@@ -1545,10 +1582,12 @@ function ShopView({
         : 0;
     const discounted = [...list].filter((p) => disc(p) > 0).sort((a, b) => disc(b) - disc(a));
     const rest = list.filter((p) => disc(p) === 0);
-    const base = [...discounted, ...rest].slice(0, 8);
+    // Featured row bhi price-mix: bare/chhote sath, sirf discount order nahi.
+    const pool = [...discounted.slice(0, 40), ...rest.slice(0, 20)];
+    const base = mixProductsByPrice(pool, gridRotationSeed + 7).slice(0, 8);
     const seen = new Set(base.map((p) => p.id));
-    return [...base, ...freshArrivals.filter((p) => !seen.has(p.id))];
-  }, [allProducts.data, freshArrivals]);
+    return mixProductsByPrice([...base, ...freshArrivals.filter((p) => !seen.has(p.id))], gridRotationSeed + 11);
+  }, [allProducts.data, freshArrivals, gridRotationSeed]);
   // Homepage section jumps (the sections only render on All + no search,
   // so reset the filter first when coming from a filtered view).
   function goCollections() {
@@ -1747,9 +1786,10 @@ function ShopView({
   ];
 
   if (detailProduct) {
-    const related = (allProducts.data?.products ?? [])
-      .filter((p) => p.category === detailProduct.category && p.id !== detailProduct.id)
-      .slice(0, 8);
+    const related = mixProductsByPrice(
+      (allProducts.data?.products ?? []).filter((p) => p.category === detailProduct.category && p.id !== detailProduct.id),
+      gridRotationSeed + detailProduct.id,
+    ).slice(0, 8);
     return (
       <ProductDetail
         key={detailProduct.id}
