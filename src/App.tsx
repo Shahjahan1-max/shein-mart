@@ -6554,9 +6554,12 @@ function SellerView({
   const sideCls = (active: boolean) =>
     `relative flex items-center gap-3 rounded-xl px-4 py-2.5 text-[15px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${active ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "text-[var(--text)] hover:bg-[var(--surface-alt)]"}`;
   // Products tab list after the local search filter (unfiltered by default).
+  // Seller catalog bhi price-mix (2026-12-31): bare products upar easy
+  // add/show hon, sirf chhote upar na hon. Shop grid jahan se seller
+  // Add to My Store karta hai wo pehle hi mix hai; ye uski apni list hai.
   const shownProducts = productFilter.trim()
     ? d.myProducts.filter((p) => `${p.name} ${p.category}`.toLowerCase().includes(productFilter.trim().toLowerCase()))
-    : d.myProducts;
+    : mixProductsByPrice(d.myProducts, 20261231);
 
   return (
     <div className="lg:flex lg:items-start lg:gap-6">
@@ -6875,8 +6878,7 @@ function SellerView({
                         {t("sd.profit")}{" "}
                         <strong className="text-[var(--accent)]">
                           {fmt(p.profitAmount)} ({p.profitPercent}%)
-                        </strong>{" "}
-                        · {t("shop.stock")}: <strong className="text-[var(--text)]">{p.stock}</strong>
+</strong>
                       </p>
                     </div>
                     {confirmRemoveId === p.id ? (
