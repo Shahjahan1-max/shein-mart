@@ -6820,6 +6820,7 @@ function SellerView({
                     
                   </p>
                   {plan.expiresAt && <p className="mt-0.5 text-xs text-[var(--dim)]">{t("plan.expires").replace("{date}", new Date(plan.expiresAt).toLocaleDateString())}</p>}
+                  {(plan as any).activatedByAdmin && <p className="mt-1 inline-flex flex-wrap items-center gap-1 rounded-full bg-[var(--amber-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--gold)]"><span className="flex [&>svg]:h-3 [&>svg]:w-3" aria-hidden>{aCrown}</span>{t("plan.giftedBy")}{(plan as any).giftReason ? ` · ${t("plan.giftReason").replace("{reason}", (plan as any).giftReason)}` : ""}</p>}
                 </div>
                 <button type="button" onClick={() => setTab("plans")} className={primaryBtn + " px-4 py-2.5 text-sm"}>{t("plan.viewPlans")}</button>
               </div>
@@ -7329,6 +7330,23 @@ function AdminPlansSection({ adminId }: { adminId: number }) {
   const queryClient = useQueryClient();
   const settingsQ = useQuery({ queryKey: ["settings"], queryFn: () => api.getSettings({}) });
   const purchQ = useQuery({ queryKey: ["admin-plan-purchases", adminId], queryFn: () => api.listPlanPurchases({ adminId }) });
+  const sellersQ = useQuery({ queryKey: ["seller-applications", adminId], queryFn: () => api.listSellerApplications({ adminId }) });
+  const giftSellers = (sellersQ.data?.applications ?? []).filter((a: any) => a.verificationStatus === "approved");
+  const [giftSellerId, setGiftSellerId] = useState("");
+  const [giftPlan, setGiftPlan] = useState<"growth" | "business">("business");
+  const [giftMonths, setGiftMonths] = useState("3");
+  const [giftReason, setGiftReason] = useState("Excellent store rating and customer service.");
+  const [giftCustom, setGiftCustom] = useState("");
+  const [giftConfirm, setGiftConfirm] = useState(false);
+  const [giftMsg, setGiftMsg] = useState<string | null>(null);
+  const giftReasons = ["Excellent store rating and customer service.", "Fast and reliable order completion.", "Trusted seller with consistent performance.", "Top sales performance this period.", "Welcome bonus from sheinmart."];
+  const giftSeller = giftSellers.find((a: any) => String(a.id) === giftSellerId);
+  const giftFinalReason = giftReason === "__custom" ? giftCustom.trim() : giftReason;
+  const giftMut = useMutation({
+    mutationFn: () => api.adminActivateSellerPlan({ adminId, sellerId: Number(giftSellerId), planId: giftPlan, months: Math.min(36, Math.max(1, parseInt(giftMonths, 10) || 1)), reason: giftFinalReason }),
+    onSuccess: (r: any) => { setGiftConfirm(false); if (!r.ok) { setGiftMsg(r.error ?? "Failed."); return; } setGiftMsg(t("adm.planGiftDone")); queryClient.invalidateQueries({ queryKey: ["admin-plan-purchases"] }); queryClient.invalidateQueries({ queryKey: ["seller-applications"] }); },
+    onError: (e) => { setGiftConfirm(false); setGiftMsg(String((e as Error).message ?? e)); },
+  });
   const [growthPrice, setGrowthPrice] = useState("");
   const [businessPrice, setBusinessPrice] = useState("");
   const [growthOn, setGrowthOn] = useState(true);
@@ -7386,6 +7404,47 @@ function AdminPlansSection({ adminId }: { adminId: number }) {
           {saveMsg && <span className="text-sm text-[var(--dim)]">{saveMsg}</span>}
         </div>
       </form>
+      <div className="rounded-xl border-2 border-[var(--gold)] bg-[var(--surface)] p-4">
+        <p className="flex items-center gap-2 font-semibold text-[var(--text)]"><span className="flex text-[var(--gold)] [&>svg]:h-5 [&>svg]:w-5" aria-hidden>{aCrown}</span>{t("adm.planGiftTitle")}</p>
+        <p className="mt-1 text-sm text-[var(--dim)]">{t("adm.planGiftSub")}</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <Field label={t("adm.planGiftSeller")}>
+            <select value={giftSellerId} onChange={(e) => setGiftSellerId(e.target.value)} className={inputCls} aria-label={t("adm.planGiftSeller")}>
+              <option value="">—</option>
+              {giftSellers.map((a: any) => <option key={a.id} value={a.id}>{a.storeName ?? a.name} · {a.name}</option>)}
+            </select>
+          </Field>
+          <Field label={t("adm.planGiftPlan")}>
+            <select value={giftPlan} onChange={(e) => setGiftPlan(e.target.value as "growth" | "business")} className={inputCls} aria-label={t("adm.planGiftPlan")}>
+              <option value="business">{t("plan.business")} · +10%</option>
+              <option value="growth">{t("plan.growth")} · +5%</option>
+            </select>
+          </Field>
+          <Field label={t("adm.planGiftMonths")}>
+            <input type="number" inputMode="numeric" min={1} max={36} value={giftMonths} onChange={(e) => setGiftMonths(e.target.value)} className={inputCls} aria-label={t("adm.planGiftMonths")} />
+          </Field>
+          <Field label={t("adm.planGiftReason")}>
+            <select value={giftReason} onChange={(e) => setGiftReason(e.target.value)} className={inputCls} aria-label={t("adm.planGiftReason")}>
+              {giftReasons.map((r) => <option key={r} value={r}>{r}</option>)}
+              <option value="__custom">{t("adm.planGiftCustom")}</option>
+            </select>
+          </Field>
+        </div>
+        {giftReason === "__custom" && <input value={giftCustom} onChange={(e) => setGiftCustom(e.target.value)} placeholder={t("adm.planGiftCustom")} className={inputCls + " mt-3 w-full"} aria-label={t("adm.planGiftCustom")} />}
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <button type="button" disabled={!giftSellerId || !giftFinalReason || giftMut.isPending} onClick={() => { setGiftMsg(null); setGiftConfirm(true); }} className={goldBtn + " px-4 py-2 text-sm disabled:opacity-50"}>{t("adm.planGiftBtn")}</button>
+          {giftMsg && <span className="text-sm font-semibold text-[var(--text)]">{giftMsg}</span>}
+        </div>
+        {giftConfirm && giftSeller && (
+          <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--border)] bg-[var(--surface)] p-4 shadow-2xl">
+            <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-3">
+              <p className="min-w-0 flex-1 text-sm font-semibold text-[var(--text)]">{t("adm.planGiftConfirm").replace("{plan}", t(`plan.${giftPlan}`)).replace("{seller}", giftSeller.storeName ?? giftSeller.name).replace("{months}", String(Math.min(36, Math.max(1, parseInt(giftMonths, 10) || 1))))}<span className="block text-xs font-normal text-[var(--dim)]">{giftFinalReason}</span></p>
+              <button type="button" onClick={() => setGiftConfirm(false)} className="rounded-full border border-[var(--border)] px-4 py-2 text-sm font-bold text-[var(--text)]">Cancel</button>
+              <button type="button" disabled={giftMut.isPending} onClick={() => giftMut.mutate()} className={goldBtn + " px-4 py-2 text-sm disabled:opacity-50"}>{giftMut.isPending ? "Sending…" : t("adm.planGiftBtn")}</button>
+            </div>
+          </div>
+        )}
+      </div>
       <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
         <p className="font-semibold text-[var(--text)]">{t("adm.planPurchases")}</p>
         {purchases.length === 0 ? (
@@ -7395,8 +7454,8 @@ function AdminPlansSection({ adminId }: { adminId: number }) {
             {purchases.map((p: any) => (
               <li key={p.id} className="flex flex-wrap items-center gap-2 rounded-lg bg-[var(--surface-alt)] px-3 py-2 text-sm">
                 <span className="min-w-0 flex-1 text-[var(--text)]"><strong>{p.sellerName}</strong>{p.storeName ? ` · ${p.storeName}` : ""} · {t(`plan.${p.planId}`)}</span>
-                <span className="font-bold text-[var(--text)]">${p.amountUsd}</span>
-                <span className="text-[var(--dim)]">{p.method}</span>
+                <span className="font-bold text-[var(--text)]">{p.method === "Admin Gift" ? t("plan.giftedBy") : `$${p.amountUsd}`}</span>
+                <span className="text-[var(--dim)]">{p.method}{p.note ? ` · ${p.note}` : ""}{p.expiresAt ? ` · ${t("plan.expires").replace("{date}", new Date(p.expiresAt).toLocaleDateString())}` : ""}</span>
                 <span className="text-[var(--dim)]">{p.status}</span>
                 <span className="text-xs text-[var(--dim)]">{new Date(p.createdAt).toLocaleDateString()}</span>
               </li>
