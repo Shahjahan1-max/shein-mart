@@ -668,6 +668,15 @@ function PlanBadge({ planId, bonusPct }: { planId?: string; bonusPct?: number })
   );
 }
 
+/* Plan theme (2027-01-01): Growth emerald / Business gold accent used
+   across profile header, dashboard sidebar, wallet + plan cards so a
+   paid plan is felt everywhere, not only on the plan card. */
+function planTheme(planId?: string) {
+  if (planId === "growth") return { paid:true, ring:"ring-emerald-400", bar:"bg-emerald-400", active:"bg-gradient-to-r from-emerald-700 to-teal-600 text-white shadow-sm", soft:"bg-gradient-to-br from-emerald-600/15 via-teal-500/10 to-[var(--surface)]", border:"border-emerald-500/60", text:"text-emerald-600", chip:"bg-emerald-600 text-white" };
+  if (planId === "business") return { paid:true, ring:"ring-amber-400", bar:"bg-amber-400", active:"bg-gradient-to-r from-amber-500 to-yellow-500 text-amber-950 shadow-sm", soft:"bg-gradient-to-br from-amber-500/20 via-yellow-400/10 to-[var(--surface)]", border:"border-amber-400/80", text:"text-amber-600", chip:"bg-amber-500 text-amber-950" };
+  return { paid:false, ring:"ring-white", bar:"bg-[var(--gold)]", active:"bg-[var(--accent)] text-[var(--accent-ink)]", soft:"bg-[#E2F1EE]", border:"border-[var(--border)]", text:"text-[var(--accent)]", chip:"bg-[var(--surface-alt)] text-[var(--dim)]" };
+}
+
 // Seller account freeze (2026-12-28): professional badge + live countdown.
 function fmtCountdown(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -4544,6 +4553,9 @@ function AccountView({
   // Google sign-in availability comes from the backend (env-configured);
   // the button stays hidden until the owner sets it up.
   const googleSettingsQ = useQuery({ queryKey: ["settings"], queryFn: () => api.getSettings({}) });
+  const myPlanQ = useQuery({ queryKey: ["seller-plan", user?.id], queryFn: () => api.getSellerPlan({ sellerId: user!.id }), enabled: !!user && user.role === "seller" });
+  const myPlan = myPlanQ.data ?? null;
+  const myTheme = planTheme(myPlan?.planId);
   const googleEnabled = googleSettingsQ.data?.googleSignInEnabled ?? false;
   const [mode, setMode] = useState<"login" | "register" | "admin">("login");
   const [role, setRole] = useState<"buyer" | "seller">("buyer");
@@ -4727,7 +4739,7 @@ function AccountView({
               kind="photo"
               hasFile={user.hasPhotoFile}
               fallbackText={user.name}
-              className="h-16 w-16 shrink-0 rounded-full text-2xl ring-4 ring-[var(--surface-alt)]"
+              className={`h-16 w-16 shrink-0 rounded-full text-2xl ring-4 ${myTheme.ring}`}
             />
             <div className="min-w-0">
               <h2 className="font-display text-2xl font-extrabold leading-tight text-[var(--text)]">
@@ -4737,6 +4749,7 @@ function AccountView({
                 {user.name}
                 <VerifiedNamePill user={user} />
                 {user.role === "seller" && user.storeName ? ` · ${user.storeName}` : ""}
+                {myTheme.paid && <span className="ml-2 align-middle"><PlanBadge planId={myPlan?.planId} bonusPct={myPlan?.commissionBonusPct} /></span>}
               </p>
               <p className="truncate text-sm text-[var(--dim)]">
                 <span className="capitalize">{user.role}</span> {t("acc.accountWord")}{loginId ? ` · ${loginId}` : ""}
@@ -4849,7 +4862,7 @@ function AccountView({
     // the Profile section above.
     return (
       <div>
-        <div className="rounded-3xl bg-[#E2F1EE] p-5 sm:p-6">
+        <div className={`overflow-hidden rounded-3xl border-2 ${myTheme.border} ${myTheme.soft} p-5 shadow-sm sm:p-6`}>
           <div className="flex items-center gap-4">
             {user.hasPhotoFile ? (
               <SellerMediaImage
@@ -4857,7 +4870,7 @@ function AccountView({
                 kind="photo"
                 hasFile={user.hasPhotoFile}
                 fallbackText={user.name}
-                className="h-16 w-16 shrink-0 rounded-full text-2xl ring-4 ring-white sm:h-20 sm:w-20"
+                className={`h-16 w-16 shrink-0 rounded-full text-2xl ring-4 ${myTheme.ring} sm:h-20 sm:w-20`}
               />
             ) : (
               <span aria-hidden className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#0E4F53] font-display text-3xl font-extrabold text-white ring-4 ring-white sm:h-20 sm:w-20">
@@ -4871,10 +4884,12 @@ function AccountView({
               <p className="mt-1 text-sm font-semibold text-[#3D6B68]">
                 <span className="capitalize">{user.role}</span> {t("acc.accountWord")}
               </p>
-              <p className="mt-0.5 truncate text-sm font-semibold text-[#0E4F53]">
-                {user.name}
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-[#0E4F53]">
+                <span className="truncate">{user.name}</span>
                 <VerifiedNamePill user={user} />
+                {myTheme.paid && <PlanBadge planId={myPlan?.planId} bonusPct={myPlan?.commissionBonusPct} />}
               </p>
+              {myTheme.paid && myPlan?.expiresAt && <p className={`mt-1 text-xs font-bold ${myTheme.text}`}>{t("plan.expires").replace("{date}", new Date(myPlan.expiresAt).toLocaleDateString())} · {Math.max(0, Math.ceil((new Date(myPlan.expiresAt).getTime() - Date.now()) / 86400000))} days left</p>}
             </div>
           </div>
         </div>
@@ -6327,6 +6342,7 @@ function SellerView({
     enabled: isSeller,
   });
   const plan = planQ.data ?? null;
+  const pTheme = planTheme(plan?.planId);
   // Buy result, shown INLINE under the clicked plan card (2026-11-07):
   // the old message sat at the top of the Plans tab, so a seller who
   // clicked a card low on the page saw nothing happen until scrolling
@@ -6554,7 +6570,7 @@ function SellerView({
   // Sidebar row style (desktop seller nav): the active row is the navy
   // accent pill with a gold left bar, matching the drawer active style.
   const sideCls = (active: boolean) =>
-    `relative flex items-center gap-3 rounded-xl px-4 py-2.5 text-[15px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${active ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "text-[var(--text)] hover:bg-[var(--surface-alt)]"}`;
+    `relative flex items-center gap-3 rounded-xl px-4 py-2.5 text-[15px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)] ${active ? pTheme.active : "text-[var(--text)] hover:bg-[var(--surface-alt)]"}`;
   // Products tab list after the local search filter (unfiltered by default).
   // Seller catalog bhi price-mix (2026-12-31): bare products upar easy
   // add/show hon, sirf chhote upar na hon. Shop grid jahan se seller
@@ -6570,31 +6586,35 @@ function SellerView({
           Customer Support / Back to Shop. Mobile uses the bottom bar
           below instead, so the two never show at once. */}
       <aside className="hidden w-64 shrink-0 self-start lg:sticky lg:top-[calc(var(--header-h,56px)+16px)] lg:block">
-        <nav aria-label={t("acc.sellerDash")} className="flex flex-col gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 shadow-sm">
+        <nav aria-label={t("acc.sellerDash")} className={`flex flex-col gap-1 rounded-2xl border-2 ${pTheme.border} bg-[var(--surface)] p-3 shadow-sm`}>
+          <div className={`mb-1.5 rounded-xl px-3 py-2.5 ${pTheme.soft}`}>
+            <p className="truncate font-display text-[15px] font-extrabold text-[var(--text)]">{user.storeName ?? user.name}</p>
+            <p className="mt-1 flex flex-wrap items-center gap-1.5"><VerifiedNamePill user={user} />{pTheme.paid ? <PlanBadge planId={plan?.planId} bonusPct={plan?.commissionBonusPct} /> : <span className="text-xs font-semibold text-[var(--dim)]">{user.name}</span>}</p>
+          </div>
           <button type="button" aria-current={tab === "home" ? "page" : undefined} onClick={() => setTab("home")} className={sideCls(tab === "home")}>
-            {tab === "home" && <span aria-hidden className="absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full bg-[var(--gold)]" />}
+            {tab === "home" && <span aria-hidden className={`absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full ${pTheme.bar}`} />}
             {aHome}<span>{t("sd.tabHome")}</span>
           </button>
           <button type="button" aria-current={tab === "products" ? "page" : undefined} onClick={() => setTab("products")} className={sideCls(tab === "products")}>
-            {tab === "products" && <span aria-hidden className="absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full bg-[var(--gold)]" />}
+            {tab === "products" && <span aria-hidden className={`absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full ${pTheme.bar}`} />}
             {aBag}<span>{t("sd.tabProducts")}</span>
           </button>
           <button type="button" aria-current={tab === "orders" ? "page" : undefined} onClick={() => setTab("orders")} className={sideCls(tab === "orders")}>
-            {tab === "orders" && <span aria-hidden className="absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full bg-[var(--gold)]" />}
+            {tab === "orders" && <span aria-hidden className={`absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full ${pTheme.bar}`} />}
             {aReceipt}<span>{t("sd.tabOrders")}</span>
             {d.pendingShipment > 0 && <span className="ml-auto rounded-full bg-[var(--alert)] px-2 py-0.5 text-[11px] font-bold text-[var(--alert-ink)]">{d.pendingShipment}</span>}
           </button>
           <button type="button" aria-current={tab === "wallet" ? "page" : undefined} onClick={() => setTab("wallet")} className={sideCls(tab === "wallet")}>
-            {tab === "wallet" && <span aria-hidden className="absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full bg-[var(--gold)]" />}
+            {tab === "wallet" && <span aria-hidden className={`absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full ${pTheme.bar}`} />}
             {aWallet}<span>{t("sd.tabWallet")}</span>
             {walletUnread > 0 && <span aria-hidden className="ml-auto h-2 w-2 rounded-full bg-[var(--gold)]" />}
           </button>
           <button type="button" aria-current={tab === "plans" ? "page" : undefined} onClick={() => setTab("plans")} className={sideCls(tab === "plans")}>
-            {tab === "plans" && <span aria-hidden className="absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full bg-[var(--gold)]" />}
-            {aCrown}<span>{t("sd.tabPlans")}</span>
+            {tab === "plans" && <span aria-hidden className={`absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full ${pTheme.bar}`} />}
+            {aCrown}<span>{t("sd.tabPlans")}</span>{pTheme.paid && <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${pTheme.chip}`}>{t(`plan.${plan?.planId}`)}</span>}
           </button>
           <button type="button" aria-current={tab === "my" ? "page" : undefined} onClick={() => setTab("my")} className={sideCls(tab === "my")}>
-            {tab === "my" && <span aria-hidden className="absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full bg-[var(--gold)]" />}
+            {tab === "my" && <span aria-hidden className={`absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full ${pTheme.bar}`} />}
             {aUser}<span>{t("sd.myProfile")}</span>
           </button>
           {onGoSupport && (
@@ -6614,7 +6634,7 @@ function SellerView({
       </aside>
       <div className="min-w-0 flex-1 pb-24 lg:pb-0">
       {tab === "home" && (
-        <h1 className="mb-4 font-display text-2xl font-extrabold tracking-tight text-[var(--text)]">{t("sd.sellerOverview")}</h1>
+        <h1 className="mb-4 flex flex-wrap items-center gap-2.5 font-display text-2xl font-extrabold tracking-tight text-[var(--text)]">{t("sd.sellerOverview")}{pTheme.paid && <PlanBadge planId={plan?.planId} bonusPct={plan?.commissionBonusPct} />}</h1>
       )}
       {(notices.data?.freeze?.accountFrozen || notices.data?.freeze?.freezeDeadlineAt) && (
         <div className="mt-3"><SellerFreezeBanner freeze={notices.data.freeze} onGoOrders={() => { setOrderSection("pending"); setTab("orders"); }} onGoSupport={onGoSupport} /></div>
@@ -6797,7 +6817,7 @@ function SellerView({
 
           {/* Wallet summary card — the balance at a glance; all wallet
               detail (deposit, withdraw, history) lives in the Wallet page. */}
-          <section aria-label={t("seller.walletCardTitle")} className="mt-5 rounded-2xl bg-[var(--accent)] p-4 text-[var(--accent-ink)] shadow-sm">
+          <section aria-label={t("seller.walletCardTitle")} className={`mt-5 rounded-2xl p-4 text-white shadow-sm ${plan?.planId === "growth" ? "bg-gradient-to-br from-emerald-700 via-teal-700 to-[#0E4F53]" : plan?.planId === "business" ? "bg-gradient-to-br from-amber-600 via-yellow-600 to-[#7c4a03]" : "bg-[var(--accent)] text-[var(--accent-ink)]"}`}>
             <div className="flex flex-wrap items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--accent-ink)]"><span className="flex [&>svg]:h-4 [&>svg]:w-4" aria-hidden>{aWallet}</span> {t("seller.walletCardTitle")} · {t("fin.total")}</p>
@@ -6953,9 +6973,9 @@ function SellerView({
             ] as const).map((c) => {
               const isCurrent = plan?.planId === c.id;
               return (
-                <div key={c.id} className={`relative flex flex-col rounded-2xl border-2 bg-[var(--surface)] p-5 shadow-sm ${isCurrent ? "border-[var(--gold)] ring-2 ring-[var(--gold)]/40" : "border-[var(--border)]"}`}>
-                  {isCurrent && <span className="absolute -top-3 left-4 rounded-full bg-[var(--gold)] px-3 py-0.5 text-xs font-extrabold text-[var(--gold-ink)]">✦ {t("plan.current")}</span>}
-                  <h3 className="font-display text-xl font-extrabold text-[var(--text)]">{t(`plan.${c.id}`)}</h3>
+                <div key={c.id} className={`relative flex flex-col overflow-hidden rounded-2xl border-2 p-5 shadow-sm ${c.id === "growth" ? "border-emerald-500/60 bg-gradient-to-b from-emerald-600/15 via-[var(--surface)] to-[var(--surface)]" : c.id === "business" ? "border-amber-400/80 bg-gradient-to-b from-amber-500/20 via-[var(--surface)] to-[var(--surface)]" : "border-[var(--border)] bg-[var(--surface)]"} ${isCurrent ? (c.id === "growth" ? "ring-2 ring-emerald-400/60" : "ring-2 ring-amber-400/60") : ""}`}>
+                  {isCurrent && <span className={`absolute right-4 top-4 rounded-full px-3 py-0.5 text-xs font-extrabold ${c.id === "growth" ? "bg-emerald-600 text-white" : "bg-amber-500 text-amber-950"}`}>✦ {t("plan.current")}</span>}
+                  <h3 className="flex items-center gap-2 font-display text-xl font-extrabold text-[var(--text)]">{c.id !== "free" && <span className={`flex h-8 w-8 items-center justify-center rounded-full text-white [&>svg]:h-4 [&>svg]:w-4 ${c.id === "growth" ? "bg-gradient-to-br from-emerald-600 to-teal-500" : "bg-gradient-to-br from-amber-500 to-yellow-500 text-amber-950"}`} aria-hidden>{aCrown}</span>}{t(`plan.${c.id}`)}</h3>
                   <p className="mt-0.5 text-sm text-[var(--dim)]">{t(`plan.${c.id}Desc`)}</p>
                   <p className="mt-3 font-display text-3xl font-extrabold text-[var(--text)]">
                     {c.priceUsd === 0 ? t("plan.free") : `$${c.priceUsd}`}
@@ -6963,9 +6983,10 @@ function SellerView({
                   </p>
                   {c.priceUsd > 0 && <p className="mt-0.5 text-xs text-[var(--dim)]">{t("plan.walletPrice").replace("{inr}", fmtExact(c.priceInr))}</p>}
                   <ul className="mt-3 flex flex-col gap-1.5 text-sm text-[var(--text)]">
-                    <li>{c.limit === null ? t("plan.unlimited") : `${c.limit} ${t("plan.products")}`}</li>
-                    <li>{c.bonus === 0 ? t("plan.bonusNone") : t("plan.bonus").replace("{pct}", String(c.bonus))}</li>
-                    <li>📅 {c.priceUsd === 0 ? t("plan.noExpiry") : t("plan.validity")}</li>
+                    <li>✓ {c.limit === null ? t("plan.unlimited") : `${c.limit} ${t("plan.products")}`}</li>
+                    <li>✓ {c.bonus === 0 ? t("plan.bonusNone") : t("plan.bonus").replace("{pct}", String(c.bonus))}</li>
+                    {c.id !== "free" && <li>✓ Priority seller badge</li>}
+                    <li>✓ {c.priceUsd === 0 ? t("plan.noExpiry") : t("plan.validity")}</li>
                   </ul>
                   <div className="mt-4">
                     {isCurrent ? (
@@ -13192,6 +13213,9 @@ export function App() {
     refetchInterval: 120000, refetchIntervalInBackground: false,
   });
   const sellerUnread = sellerNotifs.data?.unreadCount ?? 0;
+  const headerPlanQ = useQuery({ queryKey: ["seller-plan", user?.id], queryFn: () => api.getSellerPlan({ sellerId: user!.id }), enabled: !!user && user.role === "seller" });
+  const headerPlan = headerPlanQ.data ?? null;
+  const headerTheme = planTheme(headerPlan?.planId);
   const markSellerSeen = useMutation({
     mutationFn: () => api.markSellerNotificationsSeen({ sellerId: user!.id }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["seller-notifications"] }),
@@ -13666,9 +13690,10 @@ const NAV: NavItem[] =
                     onClick={() => setView("account")}
                     aria-label="My account"
                     title={user.name}
-                    className="hdr-user shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
+                    className="hdr-user relative shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
                   >
-                    <SellerMediaImage sellerId={user.id} kind="photo" hasFile={user.hasPhotoFile} fallbackText={user.name} className="h-10 w-10 rounded-full ring-2 ring-[var(--gold)] sm:h-12 sm:w-12" />
+                    <SellerMediaImage sellerId={user.id} kind="photo" hasFile={user.hasPhotoFile} fallbackText={user.name} className={`h-10 w-10 rounded-full ring-2 sm:h-12 sm:w-12 ${headerTheme.paid ? headerTheme.ring : "ring-[var(--gold)]"}`} />
+                    {headerTheme.paid && <span aria-hidden className={`absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full ring-2 ring-[var(--surface)] [&>svg]:h-3 [&>svg]:w-3 ${headerTheme.chip}`}>{aCrown}</span>}
                   </button>
                 ) : (
                   <button
@@ -13677,7 +13702,7 @@ const NAV: NavItem[] =
                     aria-label="My account"
                     className="hdr-user max-w-[26vw] shrink-0 truncate rounded-lg bg-[var(--accent)] px-3 sm:px-3.5 font-semibold text-[var(--accent-ink)] min-h-11 py-0.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
                   >
-                    {user.name.split(" ")[0]}
+                    <span className="flex items-center gap-1.5">{user.name.split(" ")[0]}{headerTheme.paid && <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full [&>svg]:h-3 [&>svg]:w-3 ${headerTheme.chip}`}>{aCrown}</span>}</span>
                   </button>
                 )
               ) : (
@@ -13819,7 +13844,7 @@ const NAV: NavItem[] =
                   {ui.t("menu.title")}
                 </p>
                 <button type="button" onClick={() => (user?.role === "seller" ? goSellerTab("home") : goShopCategory("All"))} className={drawerRowCls + (drawerHomeActive ? " bg-[var(--accent-soft)]" : "")}>
-                  {drawerHomeActive && <span aria-hidden className="absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full bg-[var(--gold)]" />}
+                  {drawerHomeActive && <span aria-hidden className={`absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full ${pTheme.bar}`} />}
                   {dHome} <span>{ui.t("menu.home")}</span>
                 </button>
                 {!isInstalled && (
