@@ -650,20 +650,16 @@ function PlanBadge({ planId, bonusPct }: { planId?: string; bonusPct?: number })
   const pid = planId === "growth" || planId === "business" ? planId : "free";
   const pct = bonusPct ?? (pid === "growth" ? 5 : pid === "business" ? 10 : 0);
   return (
-    <span className="inline-flex shrink-0 flex-wrap items-center gap-1">
-      <span className={pid === "free"
-        ? "inline-flex items-center rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold text-[var(--dim)]"
+    <span
+      title={pct > 0 ? t("plan.bonus").replace("{pct}", String(pct)) : undefined}
+      className={pid === "free"
+        ? "inline-flex h-[18px] shrink-0 items-center rounded-full border border-[var(--border)] bg-[var(--surface-alt)] px-1.5 text-[10px] font-semibold uppercase leading-none tracking-[0.08em] text-[var(--dim)]"
         : pid === "growth"
-          ? "inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-emerald-600 to-teal-500 px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-sm ring-1 ring-emerald-300/60"
-          : "inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-950 shadow-sm ring-1 ring-amber-300/70"}>
-        {pid !== "free" && <span className="flex [&>svg]:h-3 [&>svg]:w-3" aria-hidden>{aCrown}</span>}
-        {t(`plan.${pid}`)}
-      </span>
-      {pct > 0 && (
-        <span className={pid === "growth" ? "inline-flex items-center rounded-full border border-emerald-500/60 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-extrabold text-emerald-600" : "inline-flex items-center rounded-full border border-[var(--gold)] bg-[var(--amber-bg)] px-2 py-0.5 text-[11px] font-extrabold text-[var(--gold)]"}>
-          {t("plan.bonus").replace("{pct}", String(pct))}
-        </span>
-      )}
+          ? "inline-flex h-[18px] shrink-0 items-center gap-1 rounded-full border border-emerald-700/25 bg-emerald-600/10 px-1.5 text-[10px] font-semibold uppercase leading-none tracking-[0.08em] text-emerald-700"
+          : "inline-flex h-[18px] shrink-0 items-center gap-1 rounded-full border border-amber-700/25 bg-amber-500/10 px-1.5 text-[10px] font-semibold uppercase leading-none tracking-[0.08em] text-amber-700"}>
+      {pid !== "free" && <span className="flex [&>svg]:h-2.5 [&>svg]:w-2.5" aria-hidden>{aCrown}</span>}
+      {t(`plan.${pid}`)}
+      {pct > 0 && <span className="font-medium normal-case tracking-normal opacity-80">· +{pct}%</span>}
     </span>
   );
 }
@@ -672,8 +668,8 @@ function PlanBadge({ planId, bonusPct }: { planId?: string; bonusPct?: number })
    across profile header, dashboard sidebar, wallet + plan cards so a
    paid plan is felt everywhere, not only on the plan card. */
 function planTheme(planId?: string) {
-  if (planId === "growth") return { paid:true, ring:"ring-emerald-400", bar:"bg-emerald-400", active:"bg-gradient-to-r from-emerald-700 to-teal-600 text-white shadow-sm", soft:"bg-gradient-to-br from-emerald-600/15 via-teal-500/10 to-[var(--surface)]", border:"border-emerald-500/60", text:"text-emerald-600", chip:"bg-emerald-600 text-white" };
-  if (planId === "business") return { paid:true, ring:"ring-amber-400", bar:"bg-amber-400", active:"bg-gradient-to-r from-amber-500 to-yellow-500 text-amber-950 shadow-sm", soft:"bg-gradient-to-br from-amber-500/20 via-yellow-400/10 to-[var(--surface)]", border:"border-amber-400/80", text:"text-amber-600", chip:"bg-amber-500 text-amber-950" };
+  if (planId === "growth") return { paid:true, ring:"ring-emerald-400", bar:"bg-emerald-400", active:"bg-gradient-to-r from-emerald-700 to-teal-600 text-white shadow-sm", soft:"bg-gradient-to-br from-emerald-600/15 via-teal-500/10 to-[var(--surface)]", border:"border-emerald-500/60", text:"text-emerald-600", chip:"border border-emerald-700/25 bg-emerald-600/10 text-emerald-700" };
+  if (planId === "business") return { paid:true, ring:"ring-amber-400", bar:"bg-amber-400", active:"bg-gradient-to-r from-amber-500 to-yellow-500 text-amber-950 shadow-sm", soft:"bg-gradient-to-br from-amber-500/20 via-yellow-400/10 to-[var(--surface)]", border:"border-amber-400/80", text:"text-amber-600", chip:"border border-amber-700/25 bg-amber-500/10 text-amber-700" };
   return { paid:false, ring:"ring-white", bar:"bg-[var(--gold)]", active:"bg-[var(--accent)] text-[var(--accent-ink)]", soft:"bg-[#E2F1EE]", border:"border-[var(--border)]", text:"text-[var(--accent)]", chip:"bg-[var(--surface-alt)] text-[var(--dim)]" };
 }
 
@@ -6611,7 +6607,7 @@ function SellerView({
           </button>
           <button type="button" aria-current={tab === "plans" ? "page" : undefined} onClick={() => setTab("plans")} className={sideCls(tab === "plans")}>
             {tab === "plans" && <span aria-hidden className={`absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full ${pTheme.bar}`} />}
-            {aCrown}<span>{t("sd.tabPlans")}</span>{pTheme.paid && <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${pTheme.chip}`}>{t(`plan.${plan?.planId}`)}</span>}
+            {aCrown}<span>{t("sd.tabPlans")}</span>{pTheme.paid && <span className={`ml-auto inline-flex h-[18px] items-center rounded-full px-1.5 text-[10px] font-semibold uppercase leading-none tracking-[0.08em] ${pTheme.chip}`}>{t(`plan.${plan?.planId}`)}</span>}
           </button>
           <button type="button" aria-current={tab === "my" ? "page" : undefined} onClick={() => setTab("my")} className={sideCls(tab === "my")}>
             {tab === "my" && <span aria-hidden className={`absolute bottom-2.5 left-0 top-2.5 w-1 rounded-full ${pTheme.bar}`} />}
@@ -6974,8 +6970,8 @@ function SellerView({
               const isCurrent = plan?.planId === c.id;
               return (
                 <div key={c.id} className={`relative flex flex-col overflow-hidden rounded-2xl border-2 p-5 shadow-sm ${c.id === "growth" ? "border-emerald-500/60 bg-gradient-to-b from-emerald-600/15 via-[var(--surface)] to-[var(--surface)]" : c.id === "business" ? "border-amber-400/80 bg-gradient-to-b from-amber-500/20 via-[var(--surface)] to-[var(--surface)]" : "border-[var(--border)] bg-[var(--surface)]"} ${isCurrent ? (c.id === "growth" ? "ring-2 ring-emerald-400/60" : "ring-2 ring-amber-400/60") : ""}`}>
-                  {isCurrent && <span className={`absolute right-4 top-4 rounded-full px-3 py-0.5 text-xs font-extrabold ${c.id === "growth" ? "bg-emerald-600 text-white" : "bg-amber-500 text-amber-950"}`}>✦ {t("plan.current")}</span>}
-                  <h3 className="flex items-center gap-2 font-display text-xl font-extrabold text-[var(--text)]">{c.id !== "free" && <span className={`flex h-8 w-8 items-center justify-center rounded-full text-white [&>svg]:h-4 [&>svg]:w-4 ${c.id === "growth" ? "bg-gradient-to-br from-emerald-600 to-teal-500" : "bg-gradient-to-br from-amber-500 to-yellow-500 text-amber-950"}`} aria-hidden>{aCrown}</span>}{t(`plan.${c.id}`)}</h3>
+                  {isCurrent && <span className={`absolute right-4 top-4 inline-flex h-[18px] items-center rounded-full border px-1.5 text-[10px] font-semibold uppercase leading-none tracking-[0.08em] ${c.id === "growth" ? "border-emerald-700/25 bg-emerald-600/10 text-emerald-700" : "border-amber-700/25 bg-amber-500/10 text-amber-700"}`}>{t("plan.current")}</span>}
+                  <h3 className="flex items-center gap-2 font-display text-xl font-extrabold text-[var(--text)]">{c.id !== "free" && <span className={`flex h-7 w-7 items-center justify-center rounded-full border [&>svg]:h-3.5 [&>svg]:w-3.5 ${c.id === "growth" ? "border-emerald-700/25 bg-emerald-600/10 text-emerald-700" : "border-amber-700/25 bg-amber-500/10 text-amber-700"}`} aria-hidden>{aCrown}</span>}{t(`plan.${c.id}`)}</h3>
                   <p className="mt-0.5 text-sm text-[var(--dim)]">{t(`plan.${c.id}Desc`)}</p>
                   <p className="mt-3 font-display text-3xl font-extrabold text-[var(--text)]">
                     {c.priceUsd === 0 ? t("plan.free") : `$${c.priceUsd}`}
@@ -13693,7 +13689,7 @@ const NAV: NavItem[] =
                     className="hdr-user relative shrink-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
                   >
                     <SellerMediaImage sellerId={user.id} kind="photo" hasFile={user.hasPhotoFile} fallbackText={user.name} className={`h-10 w-10 rounded-full ring-2 sm:h-12 sm:w-12 ${headerTheme.paid ? headerTheme.ring : "ring-[var(--gold)]"}`} />
-                    {headerTheme.paid && <span aria-hidden className={`absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full ring-2 ring-[var(--surface)] [&>svg]:h-3 [&>svg]:w-3 ${headerTheme.chip}`}>{aCrown}</span>}
+                    {headerTheme.paid && <span aria-hidden className={`absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full ring-2 ring-[var(--surface)] [&>svg]:h-2.5 [&>svg]:w-2.5 ${headerTheme.chip}`}>{aCrown}</span>}
                   </button>
                 ) : (
                   <button
@@ -13702,7 +13698,7 @@ const NAV: NavItem[] =
                     aria-label="My account"
                     className="hdr-user max-w-[26vw] shrink-0 truncate rounded-lg bg-[var(--accent)] px-3 sm:px-3.5 font-semibold text-[var(--accent-ink)] min-h-11 py-0.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--gold)]"
                   >
-                    <span className="flex items-center gap-1.5">{user.name.split(" ")[0]}{headerTheme.paid && <span aria-hidden className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full [&>svg]:h-3 [&>svg]:w-3 ${headerTheme.chip}`}>{aCrown}</span>}</span>
+                    <span className="flex items-center gap-1.5">{user.name.split(" ")[0]}{headerTheme.paid && <span aria-hidden className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full [&>svg]:h-2.5 [&>svg]:w-2.5 ${headerTheme.chip}`}>{aCrown}</span>}</span>
                   </button>
                 )
               ) : (
