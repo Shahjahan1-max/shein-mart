@@ -653,12 +653,14 @@ function PlanBadge({ planId, bonusPct }: { planId?: string; bonusPct?: number })
     <span className="inline-flex shrink-0 flex-wrap items-center gap-1">
       <span className={pid === "free"
         ? "inline-flex items-center rounded-full bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold text-[var(--dim)]"
-        : "inline-flex items-center gap-1 rounded-full bg-[var(--gold)] px-2 py-0.5 text-[11px] font-extrabold text-white shadow-sm"}>
+        : pid === "growth"
+          ? "inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-emerald-600 to-teal-500 px-2.5 py-0.5 text-[11px] font-extrabold text-white shadow-sm ring-1 ring-emerald-300/60"
+          : "inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-950 shadow-sm ring-1 ring-amber-300/70"}>
         {pid !== "free" && <span className="flex [&>svg]:h-3 [&>svg]:w-3" aria-hidden>{aCrown}</span>}
         {t(`plan.${pid}`)}
       </span>
       {pct > 0 && (
-        <span className="inline-flex items-center rounded-full border border-[var(--gold)] bg-[var(--amber-bg)] px-2 py-0.5 text-[11px] font-extrabold text-[var(--gold)]">
+        <span className={pid === "growth" ? "inline-flex items-center rounded-full border border-emerald-500/60 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-extrabold text-emerald-600" : "inline-flex items-center rounded-full border border-[var(--gold)] bg-[var(--amber-bg)] px-2 py-0.5 text-[11px] font-extrabold text-[var(--gold)]"}>
           {t("plan.bonus").replace("{pct}", String(pct))}
         </span>
       )}
@@ -6809,7 +6811,7 @@ function SellerView({
           {/* Your Plan card — current plan + usage + expiry + bonus at a
               glance; the full plan list lives in the Plans tab. */}
           {plan && (
-            <section aria-label={t("plan.yourPlan")} className="mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+            <section aria-label={t("plan.yourPlan")} className={plan.planId === "business" ? "mt-5 rounded-2xl border-2 border-amber-400/70 bg-gradient-to-br from-amber-500/10 via-[var(--surface)] to-[var(--surface)] p-4 shadow-sm" : plan.planId === "growth" ? "mt-5 rounded-2xl border-2 border-emerald-500/50 bg-gradient-to-br from-emerald-500/10 via-[var(--surface)] to-[var(--surface)] p-4 shadow-sm" : "mt-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm"}>
               <div className="flex flex-wrap items-center gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--dim)]"><span className="flex text-[var(--gold)] [&>svg]:h-4 [&>svg]:w-4" aria-hidden>{aCrown}</span> {t("plan.yourPlan")} <PlanBadge planId={plan.planId} bonusPct={plan.commissionBonusPct} /></p>
@@ -6819,7 +6821,9 @@ function SellerView({
                       : t("plan.usage").replace("{used}", String(plan.productsUsed)).replace("{limit}", String(plan.productLimit))}
                     
                   </p>
-                  {plan.expiresAt && <p className="mt-0.5 text-xs text-[var(--dim)]">{t("plan.expires").replace("{date}", new Date(plan.expiresAt).toLocaleDateString())}</p>}
+                  {plan.expiresAt && <p className="mt-0.5 text-xs font-semibold text-[var(--dim)]">{t("plan.expires").replace("{date}", new Date(plan.expiresAt).toLocaleDateString())} · {Math.max(0, Math.ceil((new Date(plan.expiresAt).getTime() - Date.now()) / 86400000))} days left</p>}
+                  {plan.productLimit !== null && <div className="mt-2 h-2 max-w-xs overflow-hidden rounded-full bg-[var(--surface-alt)]" role="progressbar" aria-valuenow={plan.productsUsed} aria-valuemax={plan.productLimit}><div className={plan.planId === "growth" ? "h-full rounded-full bg-gradient-to-r from-emerald-600 to-teal-400" : "h-full rounded-full bg-[var(--gold)]"} style={{ width: `${Math.min(100, Math.round((plan.productsUsed / Math.max(1, plan.productLimit)) * 100))}%` }} /></div>}
+                  {plan.planId !== "free" && <p className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-bold text-[var(--dim)]"><span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5">{plan.productLimit === null ? t("plan.unlimited") : `${plan.productLimit} ${t("plan.products")}`}</span><span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5">{t("plan.bonus").replace("{pct}", String(plan.commissionBonusPct ?? (plan.planId === "growth" ? 5 : 10)))}</span><span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5">Priority seller badge</span></p>}
                   {(plan as any).activatedByAdmin && <p className="mt-1 inline-flex flex-wrap items-center gap-1 rounded-full bg-[var(--amber-bg)] px-2 py-0.5 text-[11px] font-bold text-[var(--gold)]"><span className="flex [&>svg]:h-3 [&>svg]:w-3" aria-hidden>{aCrown}</span>{t("plan.giftedBy")}{(plan as any).giftReason ? ` · ${t("plan.giftReason").replace("{reason}", (plan as any).giftReason)}` : ""}</p>}
                 </div>
                 <button type="button" onClick={() => setTab("plans")} className={primaryBtn + " px-4 py-2.5 text-sm"}>{t("plan.viewPlans")}</button>
